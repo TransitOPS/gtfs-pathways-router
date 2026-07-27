@@ -60,18 +60,116 @@ Then: `weight = time_seconds * reluctance` (C62).
 
 The slope test uses `abs(edgeSlope)` (C66), so a reverse edge with negated slope is penalised identically. `slopeExceededReluctance == 0` disables the slope term entirely (C67).
 
-## Tie-breaking
+## Ordering (ordering-v1)
 
-Graph planning must be independent of row insertion order (AC-33).
+Graph planning must be independent of pathway-row insertion order (AC-33). `ordering-v1`
+is the immutable, cross-language byte-order contract for every vertex, edge, and
+priority-queue tiebreaker. Compare all encoded values by unsigned lexicographic byte
+order.
 
-- **Vertex keys**: every vertex key serializes to a canonical string via `sort_key/1`. The key scheme is `{:stop | :entrance | :pathway_node | :boarding_area, id}` and `{:elevator_hop, element_key, pathway_id}`.
-- **Outgoing edges**: visited in a documented canonical edge order (sorted by edge `sort_key/1`).
-- **Priority queue**: ordered by `{weight, vertex_sort_key}`.
-- **Equal-weight arrivals**: a second equal-weight arrival at the same vertex increments the tie measurement counter and is discarded. The first canonical arrival wins. Duplicate queue keys cannot reintroduce row order.
+### Grammar and identity fields
 
-OTP's heap order under equal cost is not part of its contract; fixing ours makes all implementations agree with each other. Step 18 measures how often it matters.
+```
+encode(key)   = concat(frame(field) for field in fields(key))
+frame(s)      = escape(utf8(s)) ++ <<0x00>>
+escape(bytes) = replace each 0x00 byte with 0x00 0xFF
+```
+
+Every field is a well-formed Unicode scalar sequence encoded as UTF-8. The field
+sequence has a mandatory leading namespace token:
+
+| Identity | Fields, in order |
+| --- | --- |
+| Vertex — stop / entrance / pathway node / boarding area | `"v"`, kind token, `id` |
+| Vertex — elevator hop | `"v"`, `"elevator_hop"`, element kind token, element id, `pathway_id` |
+| Edge — pathway | `"e"`, `"pathway"`, from-vertex fields (without `"v"`), to-vertex fields (without `"v"`), `pathway_id` |
+| Edge — elevator board / hop / alight | `"e"`, kind token, from-vertex fields (without `"v"`), to-vertex fields (without `"v"`) |
+
+Kind tokens are the existing ASCII names: `stop`, `entrance`, `pathway_node`,
+`boarding_area`, `elevator_hop`, `pathway`, `elevator_board`, and
+`elevator_alight`. An empty field is valid: `frame("") = <<0x00>>`.
+
+### Why this framing is the contract
+
+`0x00` is the terminator because it is the only byte below every possible content
+byte: content can include `0x00` for U+0000. A proper-prefix field must therefore end
+below the longer field's next content byte. Embedded NUL is escaped as `0x00 0xFF`.
+`0xFF` is not a valid UTF-8 byte, so for well-formed content that pair is unambiguous,
+and its second byte sorts above every valid UTF-8 byte. The escape rule and the
+well-formedness requirement are one contract: accepting malformed bytes would break
+this proof.
+
+The `"v"` / `"e"` namespace tokens are structural, not decorative. In particular,
+`elevator_hop` is both a vertex and edge kind; the namespace prevents injectivity from
+depending on an incidental property of the tag set. Edge identities include both
+`from` and `to`, plus `pathway_id` for pathway edges. This makes edge identity globally
+total; `from` is constant inside one adjacency list, so it does not change traversal
+order there. Injectivity follows from terminated fields, arity determined by the
+leading namespace and kind tokens, and the fact that no kind token is a prefix of
+another token in its namespace.
+
+Do not replace the grammar with field-wise string comparison. Elixir compares UTF-8
+binaries by bytes, Python compares `str` by code point, and JavaScript compares UTF-16
+code units. For example, JavaScript orders `"\u{10000}"` before `"�"` because
+`0xD800 < 0xFFFD`, while UTF-8 byte order gives `"�" < "\u{10000}"`. A single
+framed UTF-8 byte representation is what gives all ports the same order.
+
+### Preservation limits and deterministic route choice
+
+`ordering-v1` has the same relative order as the former colon-joined scheme for all
+cross-kind comparisons and for comparisons whose first differing field is the final
+field of both keys. It can differ only when matching fields precede position *i*, field
+*i* in one key is a proper prefix of field *i* in the other, that field is not final,
+and the next byte of the longer value is below `0x3A` (for example digits, `-`, `.`,
+`+`, `,`, or `/`).
+
+For example, `{:elevator_hop, {:stop, "A"}, "x"}` and
+`{:elevator_hop, {:stop, "A1"}, "a"}` compare `":"` with `"1"` under the old
+scheme, but `0x00` with `"1"` under this grammar. This class is not assumed empty:
+the synthetic corpus contains the prefix pair `D` / `D-E` and is measured separately.
+
+Equal-weight arrivals use the encoded vertex bytes as the tiebreaker; the first
+canonical arrival wins and a second equal-weight arrival at that vertex increments the
+tie measurement counter and is discarded. Consequently, a tie-broken route is a
+function of ID spelling: renaming a stop can change which equal-cost itinerary wins.
+That result is deterministic and intended. OTP's equal-cost heap order is not part of
+its contract; the byte order makes ports agree with one another.
 
 **Measured tie frequency** (`mix pathways.ties --seed 1 --feeds 100`, 3–10 elements per feed): 2771 reachable queries, 29 with at least one equal-cost alternative (1.05%), of which 22 (0.79%) occur in feeds containing elevator pathways. Ties are rare but non-negligible; canonical ordering is load-bearing.
+
+### Unicode boundary
+
+The loader, not the ordering layer, validates primary stop, pathway, and level entity
+identifiers before string normalization. An ill-formed identifier emits warning
+`ill_formed_id` and drops that entity, preserving the project's diagnostic-not-build-
+abort policy. Invalid reference fields retain their existing missing-reference path
+because they never become ordering identity. `ordering-v1` implementations treat
+well-formed Unicode as a precondition; direct internal misuse is an invariant violation
+and must be rejected rather than silently repaired or substituted.
+
+### Priority-queue key
+
+The priority key is one byte string:
+
+```
+queue_key(weight, vertex) = encode_weight(weight) ++ encode_vertex(vertex)
+```
+
+Reject NaN and both infinities. Canonicalize both `-0.0` and `+0.0` to `+0.0`, then
+write the binary64 bits as eight big-endian bytes. If the sign bit is set, invert all
+64 bits; otherwise XOR the bits with `0x8000_0000_0000_0000`. Unsigned byte order now
+equals numeric order, so the queue has one comparison primitive. In Elixir,
+`:gb_sets` stores `{queue_key_binary, vertex}`; the vertex term cannot be reached as a
+tiebreaker because the byte key is unique for `(weight, vertex)`.
+
+### Compatibility policy
+
+The version identifier is exactly `ordering-v1`. Any change to bytes produced for any
+input is a new version with a new vectors file (for example, `ordering-v2`); never
+amend `ordering-v1` in place. Vector files declare both their format and
+`ordering_version`; an implementation that does not declare support for that version
+must fail closed. Corpus artifacts record the ordering version that produced their
+expectations.
 
 ## Step Dispatch Order
 
@@ -117,19 +215,25 @@ Consequences:
 
 - `trunc/1` truncates toward zero (matches Java `(long)`/`(int)`). `Float.floor/1` rounds toward negative infinity. On negative values they diverge. All cost-path casts must use `trunc/1`.
 - Erlang `:math.pow/2` is not the same as `a * a`; use multiplication directly.
-- `:gb_sets` for the priority queue; ordering is term-order on tuples, which gives `{weight, sort_key}` the right semantics.
+- `<>` concatenates invalid bytes silently. Validate identity strings with `String.valid?/1` at the loader boundary; ordering must reject direct invalid input rather than repairing it.
+- `:gb_sets` for the priority queue stores `{queue_key_binary, vertex}`. The byte key, not Erlang term order, supplies the complete ordering.
 
 ### Python
 
 - `/` is true division (returns float); `//` is floor division. The cost model needs true division followed by `int()` (which truncates toward zero, matching Java). Never use `//` for `time_ms` computation.
 - Python integers are arbitrary precision. A `(long)` cast in Java silently truncates at 2^63; Python never does. This is irrelevant for station-scale values but must not mask an overflow bug in a port.
 - `math.trunc()` truncates toward zero; `math.floor()` rounds toward negative infinity.
+- `str` can hold lone surrogates (for example through `surrogateescape`); `.encode("utf-8")` must surface that failure. Do not use `errors=` or `surrogatepass` for ordering fields.
+- Do not push `(weight, bytes, vertex_tuple)` into `heapq`: that reintroduces a runtime fallback and can fail on heterogeneous tuples. Push the single encoded queue key plus payload.
 
 ### JavaScript
 
 - A single `number` type (IEEE-754 double) where OTP distinguishes `int`, `long`, and `double`. Integer truncation must be explicit: `Math.trunc()` or `|0` (the latter only for values in int32 range).
 - `Math.ceil()` on a float division is not the same as integer `div(n + 999, 1000)` for large values. Use integer arithmetic for duration.
 - No `long` type; values above 2^53 lose precision. Station-scale costs are well within range, but elapsed epoch milliseconds are not — keep them as integers via `BigInt` or ensure they never exceed 2^53.
+- `TextEncoder` silently replaces unpaired UTF-16 surrogates with U+FFFD. Pre-scan and reject unpaired surrogates before encoding or the encoder is non-injective.
+- `Uint8Array` has no lexicographic `<`; write an explicit unsigned bytewise comparator.
+- Iterating a JavaScript string by UTF-16 code unit produces the wrong bytes for U+10000 and above; use scalar iteration (`for...of`) when validating strings.
 
 ## Smoke Values
 
