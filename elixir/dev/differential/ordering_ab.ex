@@ -29,15 +29,29 @@ defmodule PathwaysRouter.Dev.Differential.OrderingAB do
 
     Enum.reduce(0..(feeds - 1), empty_report(), fn offset, report ->
       {stops, pathways, levels} = Generator.random_feed(seed + offset)
-      {feed, _diagnostics} = Loader.load(stops: stops, pathways: pathways, levels: levels)
-      {graph, _diagnostics} = Builder.build(feed)
+      accumulate_feed([stops: stops, pathways: pathways, levels: levels], report)
+    end)
+  end
 
-      graph
-      |> reachable_queries()
-      |> Enum.reduce(report, fn {from, to}, acc ->
-        classify_query(graph, from, to, Preferences.default(), false)
-        |> increment(acc)
-      end)
+  @doc """
+  Classifies every reachable query in one explicitly supplied feed.
+
+  The seeded corpus reports whatever the generator happens to produce; this entry point
+  lets a caller hand the harness a feed built to reach a specific classification, so a
+  class can be covered deliberately rather than waited for.
+  """
+  @spec measure_feed(keyword()) :: report()
+  def measure_feed(feed_opts), do: accumulate_feed(feed_opts, empty_report())
+
+  defp accumulate_feed(feed_opts, report) do
+    {feed, _diagnostics} = Loader.load(feed_opts)
+    {graph, _diagnostics} = Builder.build(feed)
+
+    graph
+    |> reachable_queries()
+    |> Enum.reduce(report, fn {from, to}, acc ->
+      classify_query(graph, from, to, Preferences.default(), false)
+      |> increment(acc)
     end)
   end
 

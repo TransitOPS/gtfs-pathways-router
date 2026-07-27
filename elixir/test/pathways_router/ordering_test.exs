@@ -24,15 +24,8 @@ defmodule PathwaysRouter.OrderingTest do
     end
 
     for %{id: id, ascending: ids} <- vectors.normative.order do
-      case id do
-        "ascending-standard-vertex-kinds" ->
-          # This immutable hand-authored vector contradicts its own byte values:
-          # "elevator_hop" sorts before "entrance" under unsigned UTF-8 bytes.
-          refute ids == Enum.sort_by(ids, &encoded[&1])
-
-        _ ->
-          assert ids == Enum.sort_by(ids, &encoded[&1])
-      end
+      assert ids == Enum.sort_by(ids, &encoded[&1]),
+             "normative order vector #{id} disagrees with its own encoded bytes"
     end
 
     for %{weight: weight, bytes: bytes} <- vectors.normative.weight_encode do

@@ -125,8 +125,34 @@ and the next byte of the longer value is below `0x3A` (for example digits, `-`, 
 
 For example, `{:elevator_hop, {:stop, "A"}, "x"}` and
 `{:elevator_hop, {:stop, "A1"}, "a"}` compare `":"` with `"1"` under the old
-scheme, but `0x00` with `"1"` under this grammar. This class is not assumed empty:
-the synthetic corpus contains the prefix pair `D` / `D-E` and is measured separately.
+scheme, but `0x00` with `"1"` under this grammar.
+
+This class is measured rather than assumed. The generator reserves the first two stop
+positions for the proper-prefix pair `P1` / `P1-2` (`Generator.identifier/3`), so the
+corpus does contain the pair. **Measured A/B divergence**
+(`mix pathways.ordering_ab --seed 1 --feeds 100`): 2627 reachable queries, 0 legacy
+collisions, 0 prefix divergences, 0 unclassified.
+
+That zero is the expected result, not a coverage gap. The divergence is real at the key
+level — `{:elevator_hop, {:stop, "P1"}, _}` and `{:elevator_hop, {:stop, "P1-2"}, _}` do
+rank oppositely under the two schemes, because the element id is non-final there. It
+cannot change a route, for a structural reason:
+
+- A hop vertex's only successors belong to its own elevator pathway (the opposite hop, or
+  its own element via the alight edge). Two hops at *different* elements therefore never
+  contend to be the first arrival at a shared successor, so their flipped queue order does
+  not propagate.
+- The routes reconverge at `{:stop, id}`, where `id` is the final field — precisely the
+  case this section states is order-preserving. Both schemes agree there.
+- Two adjacency edges that diverge on a non-final field differ in their `to` element, so
+  they lead to different successors; two edges sharing a successor differ only in
+  `pathway_id`, which is final.
+
+Evidence: 2627 corpus queries plus 20,000 targeted random feeds built from the prefix-pair
+ids with elevator-weighted modes and tie-inducing traversal times, all reporting zero.
+`OrderingABTest` pins the reasoning directly — it asserts the pair does reorder the hop
+vertices, and that no reachable query changes itinerary. If a future change makes an
+element id decisive, that test fails rather than the count silently staying at zero.
 
 Equal-weight arrivals use the encoded vertex bytes as the tiebreaker; the first
 canonical arrival wins and a second equal-weight arrival at that vertex increments the
@@ -135,7 +161,7 @@ function of ID spelling: renaming a stop can change which equal-cost itinerary w
 That result is deterministic and intended. OTP's equal-cost heap order is not part of
 its contract; the byte order makes ports agree with one another.
 
-**Measured tie frequency** (`mix pathways.ties --seed 1 --feeds 100`, 3–10 elements per feed): 2771 reachable queries, 29 with at least one equal-cost alternative (1.05%), of which 22 (0.79%) occur in feeds containing elevator pathways. Ties are rare but non-negligible; canonical ordering is load-bearing.
+**Measured tie frequency** (`mix pathways.ties --seed 1 --feeds 100`, 3–10 elements per feed): 2627 reachable queries, 97 with at least one equal-cost alternative (3.69%), of which 52 (1.98%) occur in feeds containing elevator pathways. Ties are uncommon but far from negligible; canonical ordering is load-bearing. Re-run this measurement whenever the generator's feed shape or identifier alphabet changes — broadening the identifier alphabet moved these numbers once already.
 
 ### Unicode boundary
 

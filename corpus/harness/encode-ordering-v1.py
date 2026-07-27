@@ -8,6 +8,7 @@ the Elixir implementation: agreement is established by the vector consumer tests
 import argparse
 import json
 import random
+import struct
 import sys
 from pathlib import Path
 
@@ -16,9 +17,17 @@ VERSION = "ordering-v1"
 STANDARD_KINDS = ("stop", "entrance", "pathway_node", "boarding_area")
 EDGE_KINDS = ("pathway", "elevator_board", "elevator_hop", "elevator_alight")
 
+# Language-neutral rejection codes shared with every port; vectors carry these, not prose.
+ILL_FORMED_UNICODE = "ill_formed_unicode"
+NON_FINITE_WEIGHT = "non_finite_weight"
+
 
 class DescriptorError(ValueError):
     """A supplied descriptor is not a valid ordering-v1 identity."""
+
+    def __init__(self, message, code=None):
+        super().__init__(message)
+        self.code = code
 
 
 def frame(field):
@@ -27,7 +36,7 @@ def frame(field):
     try:
         encoded = field.encode("utf-8")
     except UnicodeEncodeError as error:
-        raise DescriptorError("field is not well-formed Unicode") from error
+        raise DescriptorError("field is not well-formed Unicode", ILL_FORMED_UNICODE) from error
     return encoded.replace(b"\x00", b"\x00\xff") + b"\x00"
 
 
@@ -73,6 +82,53 @@ def identity_fields(key):
 
 def encode(key):
     return b"".join(frame(field) for field in identity_fields(key))
+
+
+def encode_weight_bits(raw):
+    if not isinstance(raw, (bytes, bytearray)) or len(raw) != 8:
+        raise DescriptorError("invalid IEEE-754 binary64")
+    bits = int.from_bytes(raw, "big")
+    if (bits >> 52) & 0x7FF == 0x7FF:
+        raise DescriptorError("weight is NaN or infinite", NON_FINITE_WEIGHT)
+    # Order-preserving transform: negatives invert fully, positives flip only the sign bit,
+    # so unsigned byte order equals numeric order.
+    bits ^= (1 << 64) - 1 if bits >> 63 else 1 << 63
+    return bits.to_bytes(8, "big")
+
+
+def encode_weight(weight):
+    if isinstance(weight, bool) or not isinstance(weight, (int, float)):
+        raise DescriptorError("weight must be a JSON number")
+    if weight == 0:  # also catches -0.0, which canonicalizes to +0.0
+        weight = 0.0
+    return encode_weight_bits(struct.pack(">d", weight))
+
+
+def ill_formed_field(spec):
+    """Reproduce an identifier a port must reject, or raise if Python cannot hold it."""
+    if not isinstance(spec, dict):
+        raise DescriptorError("ill_formed spec must be an object")
+    encoding = spec.get("encoding")
+    if encoding == "utf16-code-units":
+        # surrogatepass lets the lone surrogate into a str; utf-8 encoding must then fail.
+        return bytes.fromhex(spec["units_hex"]).decode("utf-16-be", errors="surrogatepass")
+    if encoding == "utf8-bytes":
+        raw = bytes.fromhex(spec["bytes_hex"])
+        try:
+            raw.decode("utf-8")
+        except UnicodeDecodeError as error:
+            raise DescriptorError("field is not well-formed Unicode", ILL_FORMED_UNICODE) from error
+        raise DescriptorError("vector claims ill-formed bytes that decode cleanly")
+    raise DescriptorError(f"unknown ill-formed encoding: {encoding}")
+
+
+def materialize(value):
+    """Replace {"ill_formed": ...} placeholders with the values they stand for."""
+    if isinstance(value, dict):
+        if set(value) == {"ill_formed"}:
+            return ill_formed_field(value["ill_formed"])
+        return {key: materialize(item) for key, item in value.items()}
+    return value
 
 
 def generated_field(index, salt):
@@ -155,10 +211,88 @@ def load_document(path):
         raise DescriptorError(f"JSON parse error: {error.msg}") from error
 
 
+def check_normative(document):
+    """Verify the hand-authored block: encodings, rejections, orderings, and weights.
+
+    The generated conformance block cannot cover this: its expectations come from this
+    encoder, so it can only detect drift, never an authoring mistake.  These vectors are
+    authored independently, so re-deriving every byte and re-sorting every order vector
+    from those bytes is what catches a vector that contradicts itself.
+    """
+    normative = document.get("normative")
+    if not isinstance(normative, dict):
+        raise DescriptorError("normative schema error")
+    for section in ("encode", "reject", "order", "weight_encode"):
+        if not isinstance(normative.get(section), list):
+            raise DescriptorError(f"normative schema error: {section}")
+
+    problems = []
+    encoded = {}
+
+    for vector in normative["encode"]:
+        try:
+            actual = encode(materialize(vector["key"])).hex()
+        except (DescriptorError, KeyError, ValueError) as error:
+            problems.append(f"encode {vector.get('id')}: {error}")
+            continue
+        if actual != vector["bytes_hex"]:
+            problems.append(
+                f"encode {vector['id']}: expected {vector['bytes_hex']}, derived {actual}"
+            )
+        encoded[vector["id"]] = bytes.fromhex(actual)
+
+    for vector in normative["reject"]:
+        try:
+            if "weight" in vector:
+                encode_weight_bits(bytes.fromhex(vector["weight"]["non_finite_bits_hex"]))
+            else:
+                encode(materialize(vector["key"]))
+        except DescriptorError as error:
+            if error.code != vector["reason"]:
+                problems.append(
+                    f"reject {vector['id']}: expected {vector['reason']}, raised {error.code}"
+                )
+            continue
+        except (KeyError, ValueError) as error:
+            problems.append(f"reject {vector.get('id')}: malformed vector: {error}")
+            continue
+        problems.append(f"reject {vector['id']}: accepted input that must be rejected")
+
+    for vector in normative["order"]:
+        ids = vector["ascending"]
+        missing = [name for name in ids if name not in encoded]
+        if missing:
+            problems.append(f"order {vector['id']}: unknown ids {missing}")
+            continue
+        actual = sorted(ids, key=lambda name: encoded[name])
+        if actual != ids:
+            problems.append(
+                f"order {vector['id']}: byte order is {actual}, vector claims {ids}"
+            )
+
+    for vector in normative["weight_encode"]:
+        try:
+            actual = encode_weight(vector["weight"]).hex()
+        except (DescriptorError, KeyError) as error:
+            problems.append(f"weight {vector.get('id')}: {error}")
+            continue
+        if actual != vector["bytes_hex"]:
+            problems.append(
+                f"weight {vector['id']}: expected {vector['bytes_hex']}, derived {actual}"
+            )
+
+    if problems:
+        raise DescriptorError(
+            "normative drift: independently derived values disagree with the vectors; "
+            "check mode does not rewrite files\n  " + "\n  ".join(problems)
+        )
+
+
 def check(path):
     document = load_document(path)
     if not isinstance(document, dict) or document.get("ordering_version") != VERSION:
         raise DescriptorError("unsupported ordering version")
+    check_normative(document)
     conformance = document.get("conformance")
     if not isinstance(conformance, dict):
         raise DescriptorError("conformance schema error")

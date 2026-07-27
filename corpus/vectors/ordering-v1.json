@@ -44,7 +44,7 @@
       {"id":"ascending-nonfinal-prefix-divergence","ascending":["vertex-hop-nonfinal-prefix-short","vertex-hop-nonfinal-prefix-long"],"note":"ordering-v1 puts the terminated A field before A1; the former colon join put A1 first."},
       {"id":"ascending-namespaces","ascending":["edge-hop-corresponding","vertex-hop-defect-left"]},
       {"id":"ascending-edge-kinds","ascending":["edge-elevator-alight","edge-elevator-board","edge-elevator-hop","edge-pathway"]},
-      {"id":"ascending-standard-vertex-kinds","ascending":["vertex-boarding-area","vertex-entrance","vertex-hop-defect-left","vertex-pathway-node","vertex-stop-simple"]},
+      {"id":"ascending-standard-vertex-kinds","ascending":["vertex-boarding-area","vertex-hop-defect-left","vertex-entrance","vertex-pathway-node","vertex-stop-simple"]},
       {"id":"ascending-pathway-id","ascending":["edge-pathway","edge-pathway-other-id"]},
       {"id":"ascending-hop-pathway-id","ascending":["vertex-hop-pathway-c40","vertex-hop-pathway-c40-other"]},
       {"id":"ascending-alight-from","ascending":["edge-elevator-alight","edge-elevator-alight-other-from"]}

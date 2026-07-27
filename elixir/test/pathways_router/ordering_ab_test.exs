@@ -3,6 +3,7 @@ defmodule PathwaysRouter.Dev.Differential.OrderingABTest do
 
   alias PathwaysRouter.Dev.Differential.OrderingAB
   alias PathwaysRouter.Dev.Differential.Generator
+  alias PathwaysRouter.Ordering
 
   test "new strategy matches the public planner for every sampled query" do
     {stops, pathways, levels} = Generator.random_feed(17)
@@ -36,6 +37,82 @@ defmodule PathwaysRouter.Dev.Differential.OrderingABTest do
 
     assert :divergence ==
              OrderingAB.classify_keys([], [{"elevator_hop:stop:A:x", "elevator_hop:stop:A1:a"}])
+  end
+
+  test "a proper-prefix elevator pair reorders hop vertices without changing any route" do
+    left = {:elevator_hop, {:stop, "P1"}, "EA"}
+    right = {:elevator_hop, {:stop, "P1-2"}, "EB"}
+
+    # The pair is a genuine key-level divergence: the element id is non-final here, so the
+    # legacy colon terminator and the ordering-v1 NUL terminator rank the two hops oppositely.
+    assert :divergence ==
+             OrderingAB.classify_keys(
+               [],
+               [{OrderingAB.legacy_vertex_key(left), OrderingAB.legacy_vertex_key(right)}]
+             )
+
+    legacy_first = OrderingAB.legacy_vertex_key(left) <= OrderingAB.legacy_vertex_key(right)
+    bytes_first = Ordering.encode_vertex(left) <= Ordering.encode_vertex(right)
+    refute legacy_first == bytes_first
+
+    # Yet no reachable query changes itinerary. A hop's only successors belong to its own
+    # elevator pathway, so two hops at different elements never contend for one successor;
+    # the routes reconverge at {:stop, id}, where the id is the final field and both schemes
+    # agree. That is why the seeded corpus reports zero, and it is the expected result.
+    report = OrderingAB.measure_feed(prefix_divergence_feed())
+
+    assert report.total > 0
+    assert report.divergence == 0
+    assert report.unclassified == 0
+  end
+
+  # Two equal-cost elevator routes whose hop vertices sit at "P1" and "P1-2".  The element
+  # id is a non-final field there, so the old colon terminator (0x3A) loses to "-" (0x2D)
+  # while the ordering-v1 terminator (0x00) beats it: the strategies pick opposite routes.
+  # The seeded corpus reserves this pair but never lands it in a non-final field, so this
+  # is what actually exercises the class.
+  defp prefix_divergence_feed do
+    stops =
+      Enum.map([{"O", 40.0}, {"P1", 40.0001}, {"P1-2", 40.0001}, {"D", 40.0002}], fn {id, lat} ->
+        %{
+          id: id,
+          name: "Stop #{id}",
+          code: nil,
+          lat: lat,
+          lon: -75.0,
+          location_type: 0,
+          wheelchair_boarding: 0,
+          level_id: nil,
+          parent_station: nil
+        }
+      end)
+
+    pathways = [
+      pathway("EA", 5, "O", "P1"),
+      pathway("EB", 5, "O", "P1-2"),
+      pathway("WA", 1, "P1", "D"),
+      pathway("WB", 1, "P1-2", "D")
+    ]
+
+    [stops: stops, pathways: pathways, levels: []]
+  end
+
+  # Signage differs per branch so the two equal-cost routes yield distinguishable
+  # itineraries; it carries no cost, so the branches stay tied on weight.
+  defp pathway(id, mode, from, to) do
+    %{
+      pathway_id: id,
+      pathway_mode: mode,
+      from_stop_id: from,
+      to_stop_id: to,
+      is_bidirectional: 0,
+      traversal_time: 60,
+      length: 10.0,
+      stair_count: 0,
+      max_slope: 0.0,
+      signposted_as: "Via #{to}",
+      reversed_signposted_as: nil
+    }
   end
 
   test "mix task formats all counts and rejects unclassified results" do
