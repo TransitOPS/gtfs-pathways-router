@@ -71,6 +71,8 @@ Graph planning must be independent of row insertion order (AC-33).
 
 OTP's heap order under equal cost is not part of its contract; fixing ours makes all implementations agree with each other. Step 18 measures how often it matters.
 
+**Measured tie frequency** (`mix pathways.ties --seed 1 --feeds 100`, 3–10 elements per feed): 2771 reachable queries, 62 with at least one equal-cost alternative (2.24%), of which 55 (1.98%) occur in feeds containing elevator pathways. Ties are rare but non-negligible; canonical ordering is load-bearing.
+
 ## Step Dispatch Order
 
 The C140 chain, in evaluation order. Arms marked **unreachable** never fire for GTFS pathways (they require OSM street edges):
