@@ -20,6 +20,28 @@ defmodule PathwaysRouter.Feed.LoaderTest do
   end
 
   describe "diagnostics" do
+    test ":ill_formed_id carries the message the spec mandates" do
+      {_feed, [diagnostic]} = load(stops: [FeedBuilder.stop(id: <<0xFF>>)], pathways: [])
+
+      assert diagnostic.code == :ill_formed_id
+      assert diagnostic.message == "Entity id is not valid UTF-8"
+    end
+
+    test ":ill_formed_id drops non-binary ids instead of aborting the build" do
+      {feed, diags} =
+        load(
+          stops: [
+            FeedBuilder.stop(id: "s1"),
+            FeedBuilder.stop(id: 123),
+            FeedBuilder.stop(id: nil)
+          ],
+          pathways: []
+        )
+
+      assert Enum.map(diags, & &1.code) == [:ill_formed_id, :ill_formed_id]
+      assert Map.keys(feed.stops) == ["s1"]
+    end
+
     test ":ill_formed_id drops invalid stop, pathway, and level entities" do
       invalid_id = <<0xFF>>
 

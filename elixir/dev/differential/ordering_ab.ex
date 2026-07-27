@@ -153,7 +153,10 @@ defmodule PathwaysRouter.Dev.Differential.OrderingAB do
       if Itinerary.from_states(new_states) == Itinerary.from_states(old_states) do
         :identical
       else
-        classify_keys(legacy_keys(graph), differing_key_pairs(new_states, old_states))
+        classify_keys(
+          compared_legacy_keys(new_states, old_states),
+          differing_key_pairs(new_states, old_states)
+        )
       end
     else
       # A query is reachable exactly when the new production-equivalent strategy reaches it.
@@ -177,9 +180,13 @@ defmodule PathwaysRouter.Dev.Differential.OrderingAB do
 
   defp empty_report, do: %{total: 0, identical: 0, collision: 0, divergence: 0, unclassified: 0}
 
+  # Mirrors PathwaysRouter.resolve_element/2: kinds are tried in this fixed order so a
+  # reused id resolves to the same vertex the public planner would pick. Map.keys/1 has
+  # no defined order and would make the parity comparison depend on map internals.
   defp element_key(graph, id) do
-    Enum.find(Map.keys(graph.vertices), fn {kind, vertex_id} ->
-      kind in [:stop, :entrance, :pathway_node, :boarding_area] and vertex_id == id
+    Enum.find_value([:stop, :entrance, :pathway_node, :boarding_area], fn kind ->
+      key = Vertex.element_key(kind, id)
+      if Map.has_key?(graph.vertices, key), do: key
     end)
   end
 
@@ -287,23 +294,41 @@ defmodule PathwaysRouter.Dev.Differential.OrderingAB do
   defp reconstruct(nil, states), do: states
   defp reconstruct(state, states), do: reconstruct(state.back_state, [state | states])
 
-  defp legacy_keys(graph) do
-    Map.keys(graph.vertices)
-    |> Enum.map(&legacy_vertex_key/1)
-    |> Kernel.++(
-      graph.out_edges
-      |> Map.values()
-      |> List.flatten()
+  # Only entities on the two compared paths can have decided this difference. Scanning
+  # every key in the graph would let a collision somewhere unrelated relabel the cause.
+  # Distinct entities are deduplicated first, so a vertex shared by both paths does not
+  # read as a collision with itself.
+  defp compared_legacy_keys(new_states, old_states) do
+    states = new_states ++ old_states
+
+    vertex_keys =
+      states |> Enum.map(& &1.vertex) |> Enum.uniq() |> Enum.map(&legacy_vertex_key/1)
+
+    edge_keys =
+      states
+      |> Enum.map(& &1.back_edge)
+      |> Enum.reject(&is_nil/1)
+      |> Enum.uniq()
       |> Enum.map(&legacy_edge_key/1)
-    )
+
+    vertex_keys ++ edge_keys
   end
 
+  # A difference driven by adjacency order leaves the vertex sequences identical, so the
+  # deciding comparison is only visible in the traversed edges.
   defp differing_key_pairs(new_states, old_states) do
     Enum.zip(new_states, old_states)
     |> Enum.flat_map(fn {new_state, old_state} ->
-      [{legacy_vertex_key(new_state.vertex), legacy_vertex_key(old_state.vertex)}]
+      [{legacy_vertex_key(new_state.vertex), legacy_vertex_key(old_state.vertex)}] ++
+        edge_key_pair(new_state.back_edge, old_state.back_edge)
     end)
   end
+
+  defp edge_key_pair(nil, _old_edge), do: []
+  defp edge_key_pair(_new_edge, nil), do: []
+
+  defp edge_key_pair(new_edge, old_edge),
+    do: [{legacy_edge_key(new_edge), legacy_edge_key(old_edge)}]
 
   # §4.3: an old colon terminator loses to a low next byte in a non-final field.
   defp non_final_prefix_divergence?(left, right) do

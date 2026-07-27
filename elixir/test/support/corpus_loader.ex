@@ -59,6 +59,9 @@ defmodule PathwaysRouter.CorpusLoader do
     end
   end
 
+  defp validate_otp_pin(%{"ordering_version" => _version}),
+    do: {:error, "ordering_version must be a string"}
+
   defp validate_otp_pin(_), do: {:error, "missing ordering_version"}
 
   @spec validate_query(map()) :: {:ok, map()} | {:error, String.t()}

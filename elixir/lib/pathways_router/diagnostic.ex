@@ -67,7 +67,7 @@ defmodule PathwaysRouter.Diagnostic do
   end
 
   defp message_for_code(:blank_pathway_id), do: "Pathway has a blank or missing pathway_id"
-  defp message_for_code(:ill_formed_id), do: "Entity has an ill-formed identifier"
+  defp message_for_code(:ill_formed_id), do: "Entity id is not valid UTF-8"
 
   defp message_for_code(:invalid_endpoint_location_type),
     do: "Pathway endpoint has an invalid location_type"

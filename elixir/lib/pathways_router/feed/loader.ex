@@ -24,7 +24,9 @@ defmodule PathwaysRouter.Feed.Loader do
       Enum.reduce(rows, {[], []}, fn row, {raw_stops, id_diags} ->
         id = fetch(row, :id)
 
-        if ill_formed_id?(id) do
+        # A stop has no blank-id diagnostic of its own, and a nil id would otherwise reach
+        # Vertex.element_key/2 and abort the build, so it is dropped here with a warning.
+        if is_nil(id) or ill_formed_id?(id) do
           diag = Diagnostic.new(:warning, :ill_formed_id, "stop", nil)
           {raw_stops, [diag | id_diags]}
         else
@@ -178,7 +180,8 @@ defmodule PathwaysRouter.Feed.Loader do
   end
 
   defp ill_formed_id?(value) when is_binary(value), do: not String.valid?(value)
-  defp ill_formed_id?(_value), do: false
+  defp ill_formed_id?(nil), do: false
+  defp ill_formed_id?(_value), do: true
 
   defp fetch(row, key) when is_map(row) do
     case fetch_value(row, key) do

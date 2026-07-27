@@ -8,7 +8,11 @@ defmodule PathwaysRouter.CorpusTest do
 
   if File.dir?(@corpus_root) do
     @external_resource @otp_pin
-    {:ok, _pin} = CorpusLoader.load_otp_pin(@otp_pin)
+    case CorpusLoader.load_otp_pin(@otp_pin) do
+      {:ok, _pin} -> :ok
+      {:error, reason} -> raise "corpus/otp-pin.json is unusable: #{reason}"
+    end
+
     @query_files CorpusLoader.discover_queries(@corpus_root)
 
     for path <- @query_files do

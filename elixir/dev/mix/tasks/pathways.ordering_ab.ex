@@ -9,8 +9,16 @@ defmodule Mix.Tasks.Pathways.OrderingAb do
 
   @impl Mix.Task
   def run(args) do
-    {opts, _remaining, _invalid} =
+    {opts, remaining, invalid} =
       OptionParser.parse(args, strict: [seed: :integer, feeds: :integer])
+
+    # Falling back to defaults on a typo would silently report a different measurement
+    # than the one asked for.
+    unless invalid == [] and remaining == [] do
+      Mix.raise(
+        "unsupported arguments: #{inspect(Enum.map(invalid, &elem(&1, 0)) ++ remaining)}"
+      )
+    end
 
     report =
       OrderingAB.run(seed: Keyword.get(opts, :seed, 1), feeds: Keyword.get(opts, :feeds, 100))

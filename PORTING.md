@@ -120,8 +120,15 @@ framed UTF-8 byte representation is what gives all ports the same order.
 cross-kind comparisons and for comparisons whose first differing field is the final
 field of both keys. It can differ only when matching fields precede position *i*, field
 *i* in one key is a proper prefix of field *i* in the other, that field is not final,
-and the next byte of the longer value is below `0x3A` (for example digits, `-`, `.`,
-`+`, `,`, or `/`).
+and the next byte of the longer value is at most `0x3A` (for example digits, `-`, `.`,
+`+`, `,`, `/`, or `:` itself).
+
+A next byte strictly below `0x3A` always flips the order: the old scheme compares it
+against the separator `:` and ranks the longer value first, while `0x00` ranks the
+shorter value first. A next byte *equal* to `0x3A` does not resolve the legacy
+comparison at that position at all — it matches the separator, so the old scheme keeps
+reading into the following field and may still disagree with this grammar depending on
+that content. Treat `0x3A` as part of the divergence class, not as a safe boundary.
 
 For example, `{:elevator_hop, {:stop, "A"}, "x"}` and
 `{:elevator_hop, {:stop, "A1"}, "a"}` compare `":"` with `"1"` under the old
@@ -155,8 +162,10 @@ vertices, and that no reachable query changes itinerary. If a future change make
 element id decisive, that test fails rather than the count silently staying at zero.
 
 Equal-weight arrivals use the encoded vertex bytes as the tiebreaker; the first
-canonical arrival wins and a second equal-weight arrival at that vertex increments the
-tie measurement counter and is discarded. Consequently, a tie-broken route is a
+canonical arrival wins and a second equal-weight arrival at that vertex is discarded and
+marks that vertex as tied. `tie_count` is therefore the number of *vertices* holding at
+least one equal-weight alternative, not the number of redundant arrivals, and a vertex
+later reached by a strictly cheaper path stops being counted. Consequently, a tie-broken route is a
 function of ID spelling: renaming a stop can change which equal-cost itinerary wins.
 That result is deterministic and intended. OTP's equal-cost heap order is not part of
 its contract; the byte order makes ports agree with one another.

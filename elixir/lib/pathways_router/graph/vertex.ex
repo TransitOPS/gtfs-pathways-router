@@ -35,8 +35,9 @@ defmodule PathwaysRouter.Graph.Vertex do
   @doc """
   Serializes a vertex key to canonical ordering-v1 bytes for deterministic ordering.
 
-  The priority queue orders by `{weight, sort_bytes(vertex)}` and outgoing edges
-  use this for tie-breaking.
+  The priority queue orders by the single packed byte key
+  `Ordering.queue_key(weight, sort_bytes(vertex))`, not by a `{weight, bytes}` tuple;
+  outgoing edges use this for tie-breaking.
   """
   @spec sort_bytes(key()) :: binary()
   def sort_bytes(key), do: Ordering.encode_vertex(key)

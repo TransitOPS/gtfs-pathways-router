@@ -41,12 +41,15 @@ def frame(field):
 
 
 def element_fields(element):
-    if not isinstance(element, dict) or set(element) != {"kind", "id"}:
-        raise DescriptorError("element must contain exactly kind and id")
-    kind = element["kind"]
-    if kind not in STANDARD_KINDS:
-        raise DescriptorError("element kind must be a standard vertex kind")
-    return [kind, element["id"]]
+    if not isinstance(element, dict):
+        raise DescriptorError("element must be an object")
+    kind = element.get("kind")
+    if kind in STANDARD_KINDS and set(element) == {"kind", "id"}:
+        return [kind, element["id"]]
+    # An edge endpoint may itself be an elevator-hop vertex, so element fields nest.
+    if kind == "elevator_hop" and set(element) == {"kind", "element", "pathway_id"}:
+        return [kind, *element_fields(element["element"]), element["pathway_id"]]
+    raise DescriptorError("invalid element descriptor")
 
 
 def vertex_fields(key):
@@ -290,7 +293,13 @@ def check_normative(document):
 
 def check(path):
     document = load_document(path)
-    if not isinstance(document, dict) or document.get("ordering_version") != VERSION:
+    if not isinstance(document, dict):
+        raise DescriptorError("vector document must be an object")
+    # The Elixir loader requires format 1; accepting anything else here would report a
+    # false green for a file that then fails to load.
+    if document.get("format") != 1:
+        raise DescriptorError("unsupported vector format")
+    if document.get("ordering_version") != VERSION:
         raise DescriptorError("unsupported ordering version")
     check_normative(document)
     conformance = document.get("conformance")

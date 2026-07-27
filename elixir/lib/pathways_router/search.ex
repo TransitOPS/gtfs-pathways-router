@@ -91,6 +91,12 @@ defmodule PathwaysRouter.Search do
     relax_edges(rest_edges, state, prefs, wheelchair?, graph, queue, known, tied)
   end
 
+  # Both insertion sites build the entry here so the queue can never hold mixed shapes.
+  defp queue_entry(new_state, graph) do
+    {Ordering.queue_key(new_state.weight, Map.fetch!(graph.sort_bytes, new_state.vertex)),
+     new_state.vertex}
+  end
+
   defp maybe_update(new_state, graph, queue, known, tied) do
     vertex = new_state.vertex
 
@@ -98,10 +104,7 @@ defmodule PathwaysRouter.Search do
       :error ->
         known = Map.put(known, vertex, new_state)
 
-        entry =
-          {Ordering.queue_key(new_state.weight, Map.fetch!(graph.sort_bytes, vertex)), vertex}
-
-        {:gb_sets.add(entry, queue), known, tied}
+        {:gb_sets.add(queue_entry(new_state, graph), queue), known, tied}
 
       {:ok, existing} ->
         cond do
@@ -109,10 +112,7 @@ defmodule PathwaysRouter.Search do
             known = Map.put(known, vertex, new_state)
             tied = Map.delete(tied, vertex)
 
-            entry =
-              {Ordering.queue_key(new_state.weight, Map.fetch!(graph.sort_bytes, vertex)), vertex}
-
-            {:gb_sets.add(entry, queue), known, tied}
+            {:gb_sets.add(queue_entry(new_state, graph), queue), known, tied}
 
           new_state.weight == existing.weight ->
             {queue, known, Map.put(tied, vertex, true)}
