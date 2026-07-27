@@ -22,7 +22,7 @@ This document explains how each pathway field from the GTFS specification is han
 - **When it matters:** Only when the field is non-empty in the GTFS feed. If blank, the step will show a generic name like `"pathway"` instead.
 - **Where it appears:** In the API response as the `streetName` field on a walk step, paired with `relativeDirection: "FOLLOW_SIGNS"`. This is the primary way pathway sign information reaches the end user.
 
-### `reverse_signposted_as`
+### `reversed_signposted_as`
 
 - **Used?** Yes
 - **What it does:** Same as `signposted_as`, but for travel in the reverse direction on a bidirectional pathway.
@@ -67,7 +67,7 @@ This document explains how each pathway field from the GTFS specification is han
 ### `is_bidirectional`
 
 - **Used?** Yes
-- **What it does:** When set to `1`, OTP creates edges in both directions (using `reverse_signposted_as` for the return direction and negating `stair_count` and `max_slope`). When `0`, the pathway is one-way only.
+- **What it does:** When set to `1`, OTP creates edges in both directions (using `reversed_signposted_as` for the return direction and negating `stair_count` and `max_slope`). When `0`, the pathway is one-way only.
 - **When it matters:** During graph building. A one-way pathway (like a fare gate entry) will only be usable in one direction.
 - **Where it appears:** Not directly shown in the API response. Its effect is structural — it determines which routes through a station are possible.
 
@@ -215,5 +215,5 @@ The scenario below shows a trip that starts with a bus ride, then requires the r
 - **"Elevator to Platform Level"** — `pathway_mode = ELEVATOR`, shown with `relativeDirection: "ELEVATOR"` and zero distance. The `level` data determines the floor change and routing cost.
 - **"Tap card at fare gate"** — `pathway_mode = FARE_GATE` with `signposted_as` providing the action description.
 - **"Follow signs to Platform 7"** — Another `signposted_as` pathway guiding the rider to their platform.
-- **"Follow signs to Main Exit"** — `reverse_signposted_as` in action. The rider is walking the pathway in the opposite direction, so the reverse sign text is used.
+- **"Follow signs to Main Exit"** — `reversed_signposted_as` in action. The rider is walking the pathway in the opposite direction, so the reverse sign text is used.
 - **Transfer walk duration of 390s** — Reflects `traversal_time` values from the GTFS feed. If the rider had requested wheelchair-accessible routing, `max_slope` and `stair_count` would influence which route was chosen and its cost.

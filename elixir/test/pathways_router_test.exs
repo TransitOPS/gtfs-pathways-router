@@ -43,12 +43,16 @@ defmodule PathwaysRouterTest do
       %{graph: graph}
     end
 
-    test "resolves an entrance ID as origin (D1)", %{graph: graph} do
+    @tag contract: ["C119", "C121", "C138"]
+    test "resolves an entrance ID as origin and returns a flat itinerary (D1, D7)", %{
+      graph: graph
+    } do
       assert {:ok, %Itinerary{} = itin} =
                PathwaysRouter.plan(graph, from: "ENT1", to: "PLAT1")
 
       assert itin.duration_seconds == 60
       assert itin.distance_meters == 80.0
+      refute Map.has_key?(itin, :legs)
     end
 
     test "returns {:error, :same_origin_and_destination}", %{graph: graph} do
@@ -59,6 +63,14 @@ defmodule PathwaysRouterTest do
     test "returns {:error, {:unknown_element, id}}", %{graph: graph} do
       assert {:error, {:unknown_element, "NOPE"}} =
                PathwaysRouter.plan(graph, from: "NOPE", to: "PLAT1")
+    end
+
+    @tag contract: ["C120"]
+    test "does not reinterpret a coordinate-like origin as a station element (D2)", %{
+      graph: graph
+    } do
+      assert {:error, {:unknown_element, "40.0,-75.0"}} =
+               PathwaysRouter.plan(graph, from: "40.0,-75.0", to: "PLAT1")
     end
 
     test "returns {:error, :no_path} when disconnected", %{graph: _graph} do
@@ -90,6 +102,83 @@ defmodule PathwaysRouterTest do
 
       assert default_itin.duration_seconds == fast_itin.duration_seconds
       assert default_itin.distance_meters == fast_itin.distance_meters
+    end
+
+    @tag contract: ["C13"]
+    test "separately built feed versions isolate identical local IDs (D8)" do
+      [pathway] = simple_feed_opts()[:pathways]
+
+      graph_for_time = fn traversal_time ->
+        feed_opts =
+          Keyword.put(
+            simple_feed_opts(),
+            :pathways,
+            [%{pathway | traversal_time: traversal_time}]
+          )
+
+        {:ok, feed, []} = PathwaysRouter.load(feed_opts)
+        {:ok, graph, []} = PathwaysRouter.build(feed)
+        graph
+      end
+
+      first_graph = graph_for_time.(30)
+      second_graph = graph_for_time.(90)
+
+      assert {:ok, first} = PathwaysRouter.plan(first_graph, from: "ENT1", to: "PLAT1")
+      assert {:ok, second} = PathwaysRouter.plan(second_graph, from: "ENT1", to: "PLAT1")
+      assert {:ok, first_again} = PathwaysRouter.plan(first_graph, from: "ENT1", to: "PLAT1")
+
+      assert first.duration_seconds == 30
+      assert second.duration_seconds == 90
+      assert first_again == first
+    end
+
+    @tag contract: ["C119", "C121"]
+    test "resolves pathway nodes and boarding areas as public endpoints (D1)" do
+      feed_opts = [
+        stops: [
+          FeedBuilder.stop(id: "ENT", location_type: 2),
+          FeedBuilder.stop(id: "NODE", location_type: 3),
+          FeedBuilder.stop(id: "PLAT", location_type: 0, wheelchair_boarding: 1),
+          FeedBuilder.stop(
+            id: "BOARD",
+            location_type: 4,
+            parent_station: "PLAT",
+            wheelchair_boarding: 1
+          )
+        ],
+        pathways: [
+          FeedBuilder.pathway(
+            pathway_id: "P1",
+            from_stop_id: "ENT",
+            to_stop_id: "NODE",
+            is_bidirectional: 1,
+            traversal_time: 20,
+            length: 25.0
+          ),
+          FeedBuilder.pathway(
+            pathway_id: "P2",
+            from_stop_id: "NODE",
+            to_stop_id: "PLAT",
+            is_bidirectional: 1,
+            traversal_time: 30,
+            length: 35.0
+          )
+        ],
+        levels: []
+      ]
+
+      {:ok, feed, []} = PathwaysRouter.load(feed_opts)
+      {:ok, graph, []} = PathwaysRouter.build(feed)
+
+      assert {:ok, node_to_boarding_area} =
+               PathwaysRouter.plan(graph, from: "NODE", to: "BOARD")
+
+      assert {:ok, boarding_area_to_entrance} =
+               PathwaysRouter.plan(graph, from: "BOARD", to: "ENT")
+
+      assert node_to_boarding_area.duration_seconds == 30
+      assert boarding_area_to_entrance.duration_seconds == 50
     end
   end
 

@@ -32,7 +32,7 @@ The preparation command verifies:
 The transitive closure contains 87 stops, 112 pathways, and 3 levels. Loading
 and building that closure emits zero diagnostics.
 
-## Results
+## Stop-to-platform parity results
 
 Both routes run from stop `32627` to platform `32156`.
 
@@ -57,6 +57,29 @@ has the documented D6/C147 difference: OTP's zag-removal post-processing
 coalesces some pathway instructions into 6 steps, while the library preserves
 10 deterministic instructions. Route choice, duration, distance, and
 generalized cost agree.
+
+## Entrance-to-platform D1 results
+
+The official closure contains seven `location_type=2` entrances. The executable
+D1 cases start at accessible Entrance A
+`32095_entrance_a_busway_01` and end at platform stop `32156`.
+
+| Mode | Duration | Distance | Generalized cost | Library steps | OTP result |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Walking | 103 s | 136.82 m | 239 | 9 | `no_route` |
+| Wheelchair | 283 s | 61.75 m | 598 | 11 | `no_route` |
+
+The external integration test first proves that the origin loaded from the
+official feed is an accessible entrance (`location_type=2`) and the destination
+is a platform stop (`location_type=0`). It then asserts both complete
+entrance-origin itineraries. Because D1 prevents OTP from producing an
+itinerary, these are protected hand-computed goldens rather than parity
+captures. The cost formulas and entrance-ID behavior are independently covered
+by the synthetic corpus and unit tests.
+
+A separate reference case was captured against the same official GTFS ZIP and
+pinned OTP build. It uses the actual Entrance A ID and records OTP's `no_route`
+response. No coordinate or OSM workaround is involved.
 
 ## Generated differential oracle
 

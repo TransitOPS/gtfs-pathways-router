@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "id": "olney-entrance-a-to-32156-walking",
+  "execution": "library",
+  "request": {
+    "from": "32095_entrance_a_busway_01",
+    "to": "32156",
+    "wheelchair": false,
+    "preferences": {}
+  },
+  "contract_items": ["C57", "C119", "C121", "C141", "C142", "C147"],
+  "expected": {
+    "source": "hand-computed",
+    "distance_tolerance_meters": 0.01,
+    "itinerary": {
+      "duration_seconds": 103,
+      "distance_meters": 136.8203028986906,
+      "generalized_cost": 239,
+      "steps": [
+        {
+          "relative_direction": "follow_signs",
+          "street_name": "B1, B2, B3 Northbound & Southbound",
+          "distance_meters": 3.15
+        },
+        {
+          "relative_direction": "hard_right",
+          "street_name": "pathway",
+          "distance_meters": 19.751734517627572
+        },
+        {
+          "relative_direction": "follow_signs",
+          "street_name": "B1, B2, B3 Northbound & Southbound",
+          "distance_meters": 15.9
+        },
+        {
+          "relative_direction": "follow_signs",
+          "street_name": "B1, B2, B3 Northbound & Southbound",
+          "distance_meters": 8.37
+        },
+        {
+          "relative_direction": "continue",
+          "street_name": "pathway",
+          "distance_meters": 13.97
+        },
+        {
+          "relative_direction": "follow_signs",
+          "street_name": "B1, B2, B3 Northbound Fern Rock Transit Center",
+          "distance_meters": 14.56
+        },
+        {
+          "relative_direction": "slightly_right",
+          "street_name": "pathway",
+          "distance_meters": 10.06856838106303
+        },
+        {
+          "relative_direction": "follow_signs",
+          "street_name": "B2, B3 Northbound Fern Rock Transit Center",
+          "distance_meters": 51.05
+        },
+        {
+          "relative_direction": "hard_right",
+          "street_name": "pathway",
+          "distance_meters": 0.0
+        }
+      ]
+    },
+    "error": null
+  },
+  "feed_provenance": {
+    "publisher": "SEPTA",
+    "release_version": "v202606282",
+    "station_root": "32095"
+  },
+  "note": "D1 prevents OTP from producing this itinerary. The exact route is a reviewed golden expectation over the hash-pinned official feed; independent synthetic tests verify the entrance-ID resolution and every cost-model branch."
+}

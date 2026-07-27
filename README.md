@@ -6,11 +6,11 @@ When a transit agency produces GTFS Pathways data, the team that made it wants t
 
 Three implementations are planned:
 
-| Language | Reason |
-| --- | --- |
-| Elixir | Integration into Pathways Studio, an Elixir GTFS Pathways editing tool |
-| Python | In-station planning for the transit-data community without a Java service |
-| JavaScript | Same, in the browser and in Node |
+| Language | Status | Reason |
+| --- | --- | --- |
+| Elixir | Implemented and release-gated | Integration into Pathways Studio, an Elixir GTFS Pathways editing tool |
+| Python | Planned; not yet developed | In-station planning for the transit-data community without a Java service |
+| JavaScript | Planned; not yet developed | Same, in the browser and in Node |
 
 Related documents in this folder:
 
@@ -44,9 +44,12 @@ What remains after the bypass is a closed set of rules: three input files, expli
 
 ### A smaller point: OTP cannot plan from an entrance
 
-OTP's stop-ID index contains only `location_type=0` stops (see `StreetIndex.java`: the `stopVertices` map is built exclusively from `TransitStopVertex`). Entrances, pathway nodes, and boarding areas cannot be named as an origin or destination; a query by entrance ID returns `LOCATION_NOT_FOUND`. The fallback is coordinates, and coordinate linking snaps only to street edges, never to pathways, so the workaround for "plan from this entrance" is loading an OpenStreetMap extract for the entire surrounding area. We verified this: the entrance ID fails identically with and without OSM loaded, while the entrance's coordinates work only when a 44 MB citywide street network is present.
+OTP's stop-ID index contains only `location_type=0` stops (see `StreetIndex.java`: the `stopVertices` map is built exclusively from `TransitStopVertex`). Entrances, pathway nodes, and boarding areas cannot be named as an origin or destination. A pinned, GTFS-only OTP capture using Olney's real Entrance A ID returns no route. Coordinate fallback would require a street graph; this library intentionally accepts station-element IDs instead and never downloads or uses OSM.
 
-This is a known, fixable limitation rather than a reason to leave OTP. But it blocks the query an in-station tool asks most, entrance to platform, so the libraries make every station element addressable from day one.
+This is a known, fixable limitation rather than a reason to leave OTP. But it
+blocks the query an in-station tool asks most, entrance to platform, so the
+Elixir library makes every station element addressable. Future ports must
+preserve that D1 behavior.
 
 ---
 
@@ -56,7 +59,7 @@ GTFS only. No OSM.
 
 **`stops.txt`**: `stop_id`, `location_type` (0–4), `parent_station`, `level_id`, `wheelchair_boarding`, `stop_lat`, `stop_lon`, `stop_name`.
 
-**`pathways.txt`**: every field except `min_width` and `wheelchair_traversal_time`, which OTP does not read. `PathwayMapper` maps mode, from/to stop, `signposted_as`, `reverse_signposted_as`, `is_bidirectional`, and the four optional numerics (`traversal_time`, `length`, `stair_count`, `max_slope`), each only when the source marks it as set.
+**`pathways.txt`**: every field except `min_width` and `wheelchair_traversal_time`, which OTP does not read. `PathwayMapper` maps mode, from/to stop, `signposted_as`, `reversed_signposted_as`, `is_bidirectional`, and the four optional numerics (`traversal_time`, `length`, `stair_count`, `max_slope`), each only when the source marks it as set.
 
 **`levels.txt`**: `level_index` and `level_name`, joined via `level_id`. Consulted only to count elevator hops.
 
@@ -102,7 +105,7 @@ Full formulas (reluctance composition, elevator weight accumulation, slope penal
 
 ### What each contributes
 
-**Graph construction** (`AddTransitEntitiesToGraph`): one vertex per station element. Non-elevator pathways become a `PathwayEdge`; when `length` is absent or zero, the distance is the great-circle distance between the two vertices. Bidirectional pathways get a reverse edge carrying `reverse_signposted_as` and negated `stair_count` and `max_slope`. Boarding areas get implicit low-cost pathway edges to and from their parent stop. Elevator pathways decompose into board, hop, and alight edges, one triple per direction, with the hop level count taken from the `levels.txt` indexes (falling back to 1 level when either end has no level).
+**Graph construction** (`AddTransitEntitiesToGraph`): one vertex per station element. Non-elevator pathways become a `PathwayEdge`; when `length` is absent or zero, the distance is the great-circle distance between the two vertices. Bidirectional pathways get a reverse edge carrying `reversed_signposted_as` and negated `stair_count` and `max_slope`. Boarding areas get implicit low-cost pathway edges to and from their parent stop. Elevator pathways decompose into board, hop, and alight edges, one triple per direction, with the hop level count taken from the `levels.txt` indexes (falling back to 1 level when either end has no level).
 
 **Traversal time precedence** (`PathwayEdge.traverse`), in order:
 
@@ -131,6 +134,11 @@ Each divergence is intentional and recorded here, not discovered later:
 - **No street network.** Coordinate-based origins are out of scope; queries address station elements by ID.
 - **No A\*.** Dijkstra only, for portability.
 - **Levels resolve for all station elements.** OTP's `findStopLevel` looks up `getRegularStop`, so a level on an entrance or pathway node never reaches the elevator hop count. The libraries read the level from whichever element carries it.
+- **Bad data produces diagnostics.** Invalid in-progress editor data drops only the unusable entity or edge rather than aborting the entire build.
+- **No zag-removal post-processing.** The library preserves deterministic pathway instructions that OTP may coalesce.
+- **Flat itinerary output.** An in-station route is returned directly rather than wrapped in a one-leg transit itinerary.
+- **Feed-local string IDs.** A graph represents one feed version; separately built versions cannot contaminate one another.
+- **Structured errors.** No-path and same-origin requests return explicit Elixir error tuples instead of OTP's empty itinerary list or transit-oriented routing error.
 
 Everything not on this list is a parity target.
 
@@ -138,7 +146,8 @@ Everything not on this list is a parity target.
 
 ## 4. Testing: golden tests against a pinned OTP
 
-One corpus, shared by all three implementations.
+One corpus is designed to be shared by all three planned implementations. It is
+currently executed only by the Elixir implementation.
 
 ### Setup
 
@@ -170,3 +179,111 @@ The station feed we verified against is the first corpus entry. It exercises sig
 - **Descending stairs get no stairs reluctance.** `isStairs()` is `steps > 0`, and the reverse edge carries a negated `stair_count`, so downward stairs are treated as flat.
 - **Empty pathways add weight 1 with zero elapsed time.** A pathway with no time, length, or stairs still costs something and takes nothing.
 - **Elevator levels default to 1** when either endpoint has no resolvable level, and OTP resolves levels only for `location_type=0` stops.
+
+---
+
+## 5. Current implementation and production verification
+
+### Implementation status
+
+Only the Elixir package under `elixir/` has been developed. It provides GTFS
+CSV loading, validated station-graph construction, deterministic Dijkstra
+search, walking and wheelchair costs, elevator decomposition, signage steps,
+diagnostics, and a reusable `plan/2` API.
+
+The Python and JavaScript implementations are still planned work. There is no
+Python package, JavaScript/TypeScript package, browser build, Node package, or
+cross-language release artifact in this repository today. `PORTING.md` records
+the invariants and language-specific traps those future implementations must
+follow; it is guidance, not evidence that either port exists.
+
+### How the Elixir implementation is verified
+
+The verification strategy uses independent layers so that a single snapshot or
+test helper cannot establish correctness by itself:
+
+1. **Unit and integration tests** cover CSV parsing, diagnostics, graph
+   construction, every traversal-time branch, preference normalization,
+   wheelchair penalties, elevator edges, deterministic tie-breaking, public
+   errors, step generation, and row-order independence.
+2. **The synthetic corpus** contains minimal, exact golden cases for the
+   behavioral contract. Successful queries assert duration, distance,
+   generalized cost, and every step's direction, name, and distance.
+3. **Contract coverage** parses all 152 items in `CONTRACT.md` and fails unless
+   every parity item has a qualifying unit test or synthetic-corpus reference.
+   External data alone cannot satisfy this gate.
+4. **Official SEPTA data** is downloaded only to a caller-created temporary
+   directory. Both the outer release and inner `google_bus.zip` hashes are
+   verified before slicing the Olney Transit Center closure: 87 stops, 112
+   pathways, and 3 levels. No GTFS publisher bytes or OSM data are committed.
+5. **Olney stop-to-platform parity** compares walking and wheelchair totals
+   against the pinned OTP build and asserts the library's complete step
+   sequences. The wheelchair sequence is exact; the walking sequence retains
+   the documented D6 instructions that OTP's zag removal coalesces.
+6. **Olney entrance-to-platform divergence** starts at real SEPTA
+   `location_type=2` Entrance A and routes to platform stop `32156` in walking
+   and wheelchair modes. Exact totals and steps are protected as hand-computed
+   D1 goldens. A separate pinned-OTP capture records `no_route` for that same
+   entrance ID, proving that the library supplies the intended capability.
+7. **Generated differential testing** creates deterministic valid GTFS feeds,
+   builds a real graph with the pinned OTP JAR, and compares the same queries
+   with the Elixir library. Duration, generalized cost, availability, and full
+   step sequences are compared. One-sided ordinary-stop failures, malformed
+   batches, and oracle-process failures are hard mismatches; only the narrowly
+   detected D1 and D4 cases may be skipped.
+8. **Release gates** include strict formatting, Credo, Dialyzer, coverage,
+   performance, a real-JVM capture smoke test, production compilation with
+   warnings as errors, documentation generation, an unpacked Hex-package
+   inspection, JSON and shell validation, and committed-data guards.
+
+The deliberate divergences have explicit evidence rather than being hidden
+inside parity skips:
+
+| Divergence | Verification |
+| --- | --- |
+| D1 — any station element is addressable | Direct public tests for entrances, pathway nodes, and boarding areas; CSV and synthetic multi-hop cases; official Olney entrance walking/wheelchair routes; pinned OTP `no_route` reference |
+| D2 — no street/coordinate origins | Public API accepts element IDs only and explicitly returns `unknown_element` for a coordinate-like origin; every official and differential graph is GTFS-only |
+| D3 — Dijkstra rather than A* | Search unit tests, deterministic equal-cost tie tests, measured random-feed tie frequency, and the performance budget |
+| D4 — resolve levels on all station elements | Builder tests for entrance levels and a differential regression that permits a D4 skip only when OTP-bug emulation fully explains the result |
+| D5 — diagnostics rather than build abort | Loader fault tests and a degraded-feed integration case that routes the unaffected graph while asserting every diagnostic |
+| D6 — no zag removal | Exact official Olney walking steps retained beside OTP's shorter captured sequence |
+| D7 — flat itinerary | Public entrance route asserts an `Itinerary` with no `legs` wrapper |
+| D8 — feed-local IDs | Separate graphs with identical IDs and different costs are planned repeatedly and proven isolated |
+| D9 — structured errors | Public tests assert `no_path`, `same_origin_and_destination`, and `unknown_element` tuples |
+
+Current release evidence:
+
+| Gate | Result |
+| --- | --- |
+| `mix check` | 1 doctest and 309 tests, 0 failures; 95.99% coverage; 96/96 parity contracts; Credo and Dialyzer clean |
+| Official SEPTA/Olney suite | 51 tests, 0 failures; 1 intentional pinned-OTP D1 reference skip |
+| Generated real-OTP differential | 198 queries; 33 comparable matches; 0 mismatches; 109 both-unavailable and 56 D1 endpoint skips |
+| Real-JVM capture smoke | 1 test, 0 failures against the pinned OTP JAR and Java 21 |
+| Performance | 1,000-pathway graph build remains below the 250 ms budget |
+| Release artifact | Production compile, ExDoc generation, and unpacked Hex-package inspection pass |
+| Data policy | Repository and staged-content guards find no committed GTFS ZIP, OSM, PBF, or generated Python cache data |
+
+The exact official-feed commands, hashes, route totals, and current
+differential results are recorded in
+[`docs/SEPTA-Olney-Verification.md`](docs/SEPTA-Olney-Verification.md).
+
+### How the OTP parity target stays current
+
+OTP is an explicit compatibility target, not a floating dependency:
+
+1. `corpus/otp-pin.json` records the upstream repository, branch, exact commit,
+   commit date, shaded-JAR name, serialization version, and required JDK.
+2. The capture and differential tasks refuse a JAR whose filename, reported
+   commit, serialization version, or Java major version differs from that pin.
+3. Updating OTP starts by selecting and reviewing a new upstream commit. The
+   pin is changed only together with a JAR rebuilt from that exact commit.
+4. The maintainer reruns the real-JVM smoke, recaptures eligible OTP golden
+   cases, executes the generated differential matrix, and reruns the official
+   Olney routes. Hand-computed D1/D4 cases cannot be overwritten by capture.
+5. Every output change is classified as an upstream correction, an
+   implementation defect, or a deliberate divergence. `CONTRACT.md`,
+   `PORTING.md`, corpus expectations, and tests are updated together; a newly
+   accepted divergence receives a stable divergence ID.
+6. The full release gate must pass before merging or publishing. A compatibility
+   change that affects public behavior requires the corresponding package
+   version change and release notes.

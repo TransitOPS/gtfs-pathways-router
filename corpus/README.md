@@ -36,7 +36,9 @@ Each case directory contains one or more `query.json` files:
 
 Every expectation declares its source:
 
-- `hand-computed` — immutable; capture refuses to overwrite.
+- `hand-computed` — immutable; capture refuses to overwrite. This includes D1
+  entrance-origin goldens over the hash-pinned official feed, because OTP
+  cannot address the same entrance ID.
 - `otp-capture` — produced by `harness/capture.sh` against the pinned OTP oracle.
 - `official-septa-gtfs+pinned-otp` — exact library steps over an official,
   hash-pinned SEPTA feed, with pinned-OTP totals and raw OTP steps retained in
@@ -95,6 +97,11 @@ SEPTA_OLNEY_CASE_DIR="$septa_tmp/olney" \
   test/corpus_test.exs \
   test/integration/septa_olney_test.exs
 ```
+
+The external suite executes four exact library routes: stop-to-platform and
+real Entrance A-to-platform, each in walking and wheelchair modes. It also
+retains a pinned-OTP reference capture showing `no_route` for that actual
+`location_type=2` entrance ID.
 
 Remove the temporary directory when finished:
 

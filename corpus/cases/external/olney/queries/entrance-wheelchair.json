@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "id": "olney-entrance-a-to-32156-wheelchair",
+  "execution": "library",
+  "request": {
+    "from": "32095_entrance_a_busway_01",
+    "to": "32156",
+    "wheelchair": true,
+    "preferences": {}
+  },
+  "contract_items": ["C57", "C119", "C121", "C141", "C142", "C145", "C146", "C147"],
+  "expected": {
+    "source": "hand-computed",
+    "distance_tolerance_meters": 0.01,
+    "itinerary": {
+      "duration_seconds": 283,
+      "distance_meters": 61.75,
+      "generalized_cost": 598,
+      "steps": [
+        {
+          "relative_direction": "follow_signs",
+          "street_name": "Olney Transit Center | Elevator",
+          "distance_meters": 6.93
+        },
+        {
+          "relative_direction": "right",
+          "street_name": "ElevatorBoardEdge",
+          "distance_meters": 0.0
+        },
+        {
+          "relative_direction": "elevator",
+          "street_name": "elevator",
+          "distance_meters": 0.0
+        },
+        {
+          "relative_direction": "right",
+          "street_name": "pathway",
+          "distance_meters": 12.93
+        },
+        {
+          "relative_direction": "follow_signs",
+          "street_name": "B1, B2, B3 Northbound & Southbound",
+          "distance_meters": 15.9
+        },
+        {
+          "relative_direction": "follow_signs",
+          "street_name": "B1, B2, B3 Northbound & Southbound",
+          "distance_meters": 8.37
+        },
+        {
+          "relative_direction": "follow_signs",
+          "street_name": "Northbound B1, B2, B3 | Elevator",
+          "distance_meters": 12.53
+        },
+        {
+          "relative_direction": "slightly_right",
+          "street_name": "ElevatorBoardEdge",
+          "distance_meters": 0.0
+        },
+        {
+          "relative_direction": "elevator",
+          "street_name": "elevator",
+          "distance_meters": 0.0
+        },
+        {
+          "relative_direction": "follow_signs",
+          "street_name": "B2, B3 Northbound Fern Rock Transit Center",
+          "distance_meters": 5.09
+        },
+        {
+          "relative_direction": "hard_right",
+          "street_name": "pathway",
+          "distance_meters": 0.0
+        }
+      ]
+    },
+    "error": null
+  },
+  "feed_provenance": {
+    "publisher": "SEPTA",
+    "release_version": "v202606282",
+    "station_root": "32095"
+  },
+  "note": "D1 prevents OTP from producing this itinerary. The accessible route begins at a real SEPTA location_type=2 entrance and exercises both elevators before reaching platform stop 32156."
+}

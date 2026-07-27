@@ -50,5 +50,6 @@ use OSM data, transit schedules, or a running OTP service.
 The repository includes executable external tests using SEPTA's official GTFS
 release and Olney Transit Center. No SEPTA bytes are committed. Follow the
 [temporary download instructions](../corpus/README.md#official-septa-olney-verification)
-to prepare the hash-verified station closure and run both walking and wheelchair
-routes.
+to prepare the hash-verified station closure and run walking and wheelchair
+routes for both stop-to-platform OTP parity and the deliberate real
+entrance-to-platform D1 capability.

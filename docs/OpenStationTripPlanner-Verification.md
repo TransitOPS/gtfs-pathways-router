@@ -1,6 +1,14 @@
 # Empirical Verification: SEPTA Olney Transportation Center
 
-Live verification of the OTP behaviors documented in [OpenStationTripPlanner.md](OpenStationTripPlanner.md)
+> **Historical research note:** This document records an earlier OTP
+> investigation that used an OSM extract to characterize coordinate fallback.
+> It is not part of the current release gate and should not be used as the
+> reproduction procedure for this library. Current verification is GTFS-only,
+> downloads no OSM data, and is documented in
+> [SEPTA Olney Verification](SEPTA-Olney-Verification.md).
+
+Live verification of the OTP behaviors documented in
+[GTFS Pathways in OTP](GTFS-Pathways-in-OTP.md)
 and [OpenStationTripPlanner-Analysis.md](OpenStationTripPlanner-Analysis.md), run against a locally built
 OTP (`dev-2.x`, `otp-shaded-2.9.0-SNAPSHOT`) using SEPTA's published GTFS Pathways data for
 Olney Transportation Center.

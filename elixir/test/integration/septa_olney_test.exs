@@ -125,6 +125,87 @@ defmodule PathwaysRouter.Integration.SeptaOlneyTest do
     end
   end
 
+  @tag contract: ["C119", "C121"]
+  test "a real location_type=2 entrance routes to a platform while pinned OTP cannot address it",
+       %{case_dir: case_dir} do
+    {:ok, feed, load_diagnostics} = PathwaysRouter.load_files(Path.join(case_dir, "feed"))
+    {:ok, graph, build_diagnostics} = PathwaysRouter.build(feed)
+    otp_pin = @otp_pin |> File.read!() |> Jason.decode!()
+
+    entrance_id = "32095_entrance_a_busway_01"
+    platform_id = "32156"
+
+    assert load_diagnostics == []
+    assert build_diagnostics == []
+    assert feed.stops[entrance_id].location_type == 2
+    assert feed.stops[entrance_id].wheelchair_boarding == :possible
+    assert feed.stops[platform_id].location_type == 0
+
+    for filename <- ["entrance-walking.json", "entrance-wheelchair.json"] do
+      {:ok, query} = CorpusLoader.load_query_file(Path.join(@query_dir, filename))
+      request = query["request"]
+      expected = query["expected"]
+
+      assert request["from"] == entrance_id
+      assert request["to"] == platform_id
+      assert expected["source"] == "hand-computed"
+
+      assert {:ok, itinerary} =
+               PathwaysRouter.plan(graph,
+                 from: request["from"],
+                 to: request["to"],
+                 wheelchair: request["wheelchair"],
+                 preferences: CorpusLoader.build_preferences(request["preferences"])
+               )
+
+      assert itinerary.duration_seconds == expected["itinerary"]["duration_seconds"]
+      assert itinerary.generalized_cost == expected["itinerary"]["generalized_cost"]
+
+      assert_in_delta itinerary.distance_meters,
+                      expected["itinerary"]["distance_meters"],
+                      expected["distance_tolerance_meters"]
+
+      actual_steps =
+        Enum.map(itinerary.steps, fn step ->
+          %{
+            "relative_direction" => Atom.to_string(step.relative_direction),
+            "street_name" => step.street_name,
+            "distance_meters" => step.distance_meters
+          }
+        end)
+
+      assert_steps(
+        actual_steps,
+        expected["itinerary"]["steps"],
+        expected["distance_tolerance_meters"]
+      )
+
+      assert_in_delta Enum.sum(Enum.map(actual_steps, & &1["distance_meters"])),
+                      itinerary.distance_meters,
+                      1.0e-9
+
+      elevator_steps =
+        Enum.count(actual_steps, &(&1["relative_direction"] == "elevator"))
+
+      expected_elevator_steps = if request["wheelchair"], do: 2, else: 0
+      assert elevator_steps == expected_elevator_steps
+    end
+
+    {:ok, otp_failure} =
+      CorpusLoader.load_query_file(Path.join(@query_dir, "entrance-id-failure.json"))
+
+    assert otp_failure["request"]["from"] == entrance_id
+    assert otp_failure["request"]["to"] == platform_id
+    assert otp_failure["expected"]["source"] == "otp-capture"
+    assert otp_failure["expected"]["error"] == "no_route"
+    assert otp_failure["otp_provenance"]["commit"] == otp_pin["commit"]
+
+    assert otp_failure["otp_provenance"]["serialization_version_id"] ==
+             otp_pin["serialization_version_id"]
+
+    assert otp_failure["otp_provenance"]["required_jdk"] == otp_pin["required_jdk"]
+  end
+
   defp assert_steps(actual, expected, tolerance) do
     assert length(actual) == length(expected)
 
