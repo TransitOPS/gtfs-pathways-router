@@ -13,36 +13,28 @@ defmodule PathwaysRouter.Feed.Loader do
 
     {stops, stop_diags} = load_stops(stop_rows)
     {pathways, pathway_diags} = load_pathways(pathway_rows, stops)
-    levels = load_levels(level_rows, stops)
+    {levels, level_diags} = load_levels(level_rows, stops)
 
     feed = %Feed{stops: stops, pathways: pathways, levels: levels}
-    {feed, stop_diags ++ pathway_diags}
+    {feed, stop_diags ++ pathway_diags ++ level_diags}
   end
 
   defp load_stops(rows) do
-    raw_stops =
-      Enum.map(rows, fn row ->
+    {reversed_raw_stops, reversed_id_diags} =
+      Enum.reduce(rows, {[], []}, fn row, {raw_stops, id_diags} ->
         id = fetch(row, :id)
-        parent = fetch(row, :parent_station)
-        lat = to_optional_float(fetch_first(row, [:stop_lat, :lat]))
-        lon = to_optional_float(fetch_first(row, [:stop_lon, :lon]))
-        location_type = to_integer(fetch(row, :location_type)) || 0
 
-        stop = %Stop{
-          id: id,
-          name: blank_to_nil(fetch(row, :name)),
-          code: blank_to_nil(fetch(row, :code)),
-          desc: blank_to_nil(fetch(row, :desc)),
-          lat: lat,
-          lon: lon,
-          location_type: location_type,
-          wheelchair_boarding: :no_information,
-          level_id: blank_to_nil(fetch(row, :level_id)),
-          parent_station: blank_to_nil(parent)
-        }
-
-        {stop, fetch(row, :wheelchair_boarding)}
+        if ill_formed_id?(id) do
+          diag = Diagnostic.new(:warning, :ill_formed_id, "stop", nil)
+          {raw_stops, [diag | id_diags]}
+        else
+          raw_stop = build_raw_stop(row, id)
+          {[raw_stop | raw_stops], id_diags}
+        end
       end)
+
+    raw_stops = Enum.reverse(reversed_raw_stops)
+    id_diags = Enum.reverse(reversed_id_diags)
 
     stop_map = Map.new(raw_stops, fn {stop, _wheelchair_boarding} -> {stop.id, stop} end)
 
@@ -69,19 +61,47 @@ defmodule PathwaysRouter.Feed.Loader do
       end)
 
     final_map = Map.new(resolved, &{&1.id, &1})
-    {final_map, diags ++ coord_diags}
+    {final_map, id_diags ++ diags ++ coord_diags}
+  end
+
+  defp build_raw_stop(row, id) do
+    parent = fetch(row, :parent_station)
+    lat = to_optional_float(fetch_first(row, [:stop_lat, :lat]))
+    lon = to_optional_float(fetch_first(row, [:stop_lon, :lon]))
+    location_type = to_integer(fetch(row, :location_type)) || 0
+
+    stop = %Stop{
+      id: id,
+      name: blank_to_nil(fetch(row, :name)),
+      code: blank_to_nil(fetch(row, :code)),
+      desc: blank_to_nil(fetch(row, :desc)),
+      lat: lat,
+      lon: lon,
+      location_type: location_type,
+      wheelchair_boarding: :no_information,
+      level_id: blank_to_nil(fetch(row, :level_id)),
+      parent_station: blank_to_nil(parent)
+    }
+
+    {stop, fetch(row, :wheelchair_boarding)}
   end
 
   defp load_pathways(rows, stops) do
     {reversed_pathways, reversed_diags} =
       Enum.reduce(rows, {[], []}, fn row, {pathways, diags} ->
-        pathway_id = blank_to_nil(fetch(row, :pathway_id))
+        raw_pathway_id = fetch(row, :pathway_id)
 
-        if pathway_id == nil do
-          diag = Diagnostic.new(:warning, :blank_pathway_id, "pathway", nil)
-          {pathways, [diag | diags]}
-        else
-          load_valid_pathway(row, pathway_id, stops, pathways, diags)
+        cond do
+          ill_formed_id?(raw_pathway_id) ->
+            diag = Diagnostic.new(:warning, :ill_formed_id, "pathway", nil)
+            {pathways, [diag | diags]}
+
+          blank_to_nil(raw_pathway_id) == nil ->
+            diag = Diagnostic.new(:warning, :blank_pathway_id, "pathway", nil)
+            {pathways, [diag | diags]}
+
+          true ->
+            load_valid_pathway(row, blank_to_nil(raw_pathway_id), stops, pathways, diags)
         end
       end)
 
@@ -122,6 +142,16 @@ defmodule PathwaysRouter.Feed.Loader do
   end
 
   defp load_levels(rows, stops) do
+    {valid_rows, reversed_diags} =
+      Enum.reduce(rows, {[], []}, fn row, {valid_rows, diags} ->
+        if ill_formed_id?(fetch(row, :level_id)) do
+          diag = Diagnostic.new(:warning, :ill_formed_id, "level", nil)
+          {valid_rows, [diag | diags]}
+        else
+          {[row | valid_rows], diags}
+        end
+      end)
+
     referenced_ids =
       stops
       |> Map.values()
@@ -129,19 +159,26 @@ defmodule PathwaysRouter.Feed.Loader do
       |> Enum.reject(&is_nil/1)
       |> MapSet.new()
 
-    rows
-    |> Enum.filter(fn row -> MapSet.member?(referenced_ids, fetch(row, :level_id)) end)
-    |> Enum.map(fn row ->
-      level = %Level{
-        level_id: fetch(row, :level_id),
-        index: to_float(fetch(row, :level_index)) || 0.0,
-        name: blank_to_nil(fetch(row, :level_name))
-      }
+    levels =
+      valid_rows
+      |> Enum.reverse()
+      |> Enum.filter(fn row -> MapSet.member?(referenced_ids, fetch(row, :level_id)) end)
+      |> Enum.map(fn row ->
+        level = %Level{
+          level_id: fetch(row, :level_id),
+          index: to_float(fetch(row, :level_index)) || 0.0,
+          name: blank_to_nil(fetch(row, :level_name))
+        }
 
-      {level.level_id, level}
-    end)
-    |> Map.new()
+        {level.level_id, level}
+      end)
+      |> Map.new()
+
+    {levels, Enum.reverse(reversed_diags)}
   end
+
+  defp ill_formed_id?(value) when is_binary(value), do: not String.valid?(value)
+  defp ill_formed_id?(_value), do: false
 
   defp fetch(row, key) when is_map(row) do
     case fetch_value(row, key) do
