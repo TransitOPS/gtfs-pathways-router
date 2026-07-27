@@ -1,0 +1,156 @@
+defmodule PathwaysRouter.Graph.EdgeTest do
+  use ExUnit.Case, async: true
+
+  alias PathwaysRouter.Graph.Edge
+  alias PathwaysRouter.Graph.Edge.{ElevatorAlightEdge, ElevatorBoardEdge, ElevatorHopEdge, PathwayEdge}
+  alias PathwaysRouter.Graph.Vertex
+
+  @from Vertex.element_key(:stop, "s1")
+  @to Vertex.element_key(:stop, "s2")
+
+  describe "sort_key/1" do
+    test "edge sort keys are stable and comparable" do
+      edge = %PathwayEdge{
+        from: @from,
+        to: @to,
+        traversal_time: 30,
+        distance: 10.0,
+        steps: 0,
+        slope: 0.0,
+        wheelchair_accessible: true,
+        signposted_as: nil,
+        pathway_id: "pw-1"
+      }
+
+      key = Edge.sort_key(edge)
+      assert is_binary(key)
+      assert key == Edge.sort_key(edge)
+    end
+
+    test "different edge types produce distinct sort keys" do
+      pathway = %PathwayEdge{
+        from: @from,
+        to: @to,
+        traversal_time: 30,
+        distance: 10.0,
+        steps: 0,
+        slope: 0.0,
+        wheelchair_accessible: true,
+        signposted_as: nil,
+        pathway_id: "pw-1"
+      }
+
+      board = %ElevatorBoardEdge{from: @from, to: @to}
+      hop = %ElevatorHopEdge{from: @from, to: @to, travel_time: 5, levels: 1}
+      alight = %ElevatorAlightEdge{from: @from, to: @to}
+
+      keys = [
+        Edge.sort_key(pathway),
+        Edge.sort_key(board),
+        Edge.sort_key(hop),
+        Edge.sort_key(alight)
+      ]
+
+      assert Enum.uniq(keys) |> length() == 4
+    end
+
+    test "edges sort deterministically by target vertex" do
+      to_a = Vertex.element_key(:stop, "a")
+      to_b = Vertex.element_key(:stop, "b")
+
+      edge_a = %PathwayEdge{
+        from: @from,
+        to: to_a,
+        traversal_time: 10,
+        distance: 5.0,
+        steps: 0,
+        slope: 0.0,
+        wheelchair_accessible: true,
+        signposted_as: nil,
+        pathway_id: "pw-1"
+      }
+
+      edge_b = %PathwayEdge{
+        from: @from,
+        to: to_b,
+        traversal_time: 10,
+        distance: 5.0,
+        steps: 0,
+        slope: 0.0,
+        wheelchair_accessible: true,
+        signposted_as: nil,
+        pathway_id: "pw-2"
+      }
+
+      assert Edge.sort_key(edge_a) < Edge.sort_key(edge_b)
+    end
+  end
+
+  describe "PathwayEdge struct" do
+    test "does not have a pathway_mode field (C35)" do
+      edge = %PathwayEdge{
+        from: @from,
+        to: @to,
+        traversal_time: 30,
+        distance: 10.0,
+        steps: 0,
+        slope: 0.0,
+        wheelchair_accessible: true,
+        signposted_as: nil,
+        pathway_id: "pw-1"
+      }
+
+      refute Map.has_key?(edge, :pathway_mode)
+    end
+
+    test "carries all required fields" do
+      edge = %PathwayEdge{
+        from: @from,
+        to: @to,
+        traversal_time: 45,
+        distance: 12.5,
+        steps: 3,
+        slope: 0.05,
+        wheelchair_accessible: false,
+        signposted_as: "North Exit",
+        pathway_id: "pw-99"
+      }
+
+      assert edge.from == @from
+      assert edge.to == @to
+      assert edge.traversal_time == 45
+      assert edge.distance == 12.5
+      assert edge.steps == 3
+      assert edge.slope == 0.05
+      assert edge.wheelchair_accessible == false
+      assert edge.signposted_as == "North Exit"
+      assert edge.pathway_id == "pw-99"
+    end
+  end
+
+  describe "ElevatorHopEdge struct" do
+    test "carries travel_time and levels" do
+      hop_vertex = Vertex.elevator_hop_key(@from, "pw-1")
+
+      edge = %ElevatorHopEdge{
+        from: @from,
+        to: hop_vertex,
+        travel_time: 5,
+        levels: 2
+      }
+
+      assert edge.travel_time == 5
+      assert edge.levels == 2
+    end
+  end
+
+  describe "ElevatorBoardEdge and ElevatorAlightEdge" do
+    test "carry only from and to" do
+      board = %ElevatorBoardEdge{from: @from, to: @to}
+      alight = %ElevatorAlightEdge{from: @from, to: @to}
+
+      assert Map.keys(board) |> Enum.sort() == [:__struct__, :from, :to]
+      assert Map.keys(alight) |> Enum.sort() == [:__struct__, :from, :to]
+    end
+  end
+end
