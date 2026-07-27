@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "id": "boundaries-steps-one-forward",
+  "execution": "library",
+  "request": {"from": "S-E", "to": "S-P1", "wheelchair": false, "preferences": {}},
+  "contract_items": ["C59", "C37"],
+  "expected": {
+    "source": "hand-computed",
+    "distance_tolerance_meters": 0.0,
+    "itinerary": {"duration_seconds": 1, "distance_meters": 0.0, "generalized_cost": 1, "steps": []},
+    "error": null
+  }
+}

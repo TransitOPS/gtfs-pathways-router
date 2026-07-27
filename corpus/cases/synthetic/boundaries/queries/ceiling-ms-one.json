@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "id": "boundaries-ceiling-ms-one",
+  "execution": "library",
+  "request": {"from": "CE-E", "to": "CE-P1", "wheelchair": false, "preferences": {}},
+  "contract_items": ["C89"],
+  "expected": {
+    "source": "hand-computed",
+    "distance_tolerance_meters": 0.0,
+    "itinerary": {"duration_seconds": 1, "distance_meters": 1.3300000000000002e-3, "generalized_cost": 0, "steps": []},
+    "error": null
+  }
+}

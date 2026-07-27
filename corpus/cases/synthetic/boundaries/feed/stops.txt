@@ -1,0 +1,29 @@
+stop_id,stop_name,stop_lat,stop_lon,location_type
+TT-E,TT Entrance,40.0,-75.0,2
+TT-P0,TT Platform 0,40.0,-75.0,0
+TT-P1,TT Platform 1,40.0,-75.0,0
+D-E,D Entrance,40.0,-75.0,2
+D-P0,D Platform 0,40.0,-75.0,0
+D-P1,D Platform 1,40.0,-75.0,0
+D-P2,D Platform 2,40.0,-75.0,0
+S-E,S Entrance,40.0,-75.0,2
+S-P0,S Platform 0,40.0,-75.0,0
+S-P1,S Platform 1,40.0,-75.0,0
+SL-E,SL Entrance,40.0,-75.0,2
+SL-P0,SL Platform 0,40.0,-75.0,0
+SL-P1,SL Platform 1,40.0,-75.0,0
+SL-P2,SL Platform 2,40.0,-75.0,0
+SL-P3,SL Platform 3,40.0,-75.0,0
+TD-E,TD Entrance,40.0,-75.0,2
+TD-P0,TD Platform 0,40.0,-75.0,0
+TD-P1,TD Platform 1,40.0,-75.0,0
+TD-P2,TD Platform 2,40.0,-75.0,0
+TC-E,TC Entrance,40.0,-75.0,2
+TC-P0,TC Platform 0,40.0,-75.0,0
+TC-P1,TC Platform 1,40.0,-75.0,0
+TC-P2,TC Platform 2,40.0,-75.0,0
+CE-E,CE Entrance,40.0,-75.0,2
+CE-P0,CE Platform 0,40.0,-75.0,0
+CE-P1,CE Platform 1,40.0,-75.0,0
+CE-P2,CE Platform 2,40.0,-75.0,0
+CE-P3,CE Platform 3,40.0,-75.0,0

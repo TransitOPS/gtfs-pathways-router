@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "id": "boundaries-trunc-cost-exact",
+  "execution": "library",
+  "request": {"from": "TC-E", "to": "TC-P1", "wheelchair": false, "preferences": {}},
+  "contract_items": ["C108"],
+  "expected": {
+    "source": "hand-computed",
+    "distance_tolerance_meters": 0.0,
+    "itinerary": {"duration_seconds": 1, "distance_meters": 0.665, "generalized_cost": 1, "steps": []},
+    "error": null
+  }
+}
