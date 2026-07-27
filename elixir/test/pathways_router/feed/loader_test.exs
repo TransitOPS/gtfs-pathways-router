@@ -20,6 +20,147 @@ defmodule PathwaysRouter.Feed.LoaderTest do
   end
 
   describe "diagnostics" do
+    test ":ill_formed_id carries the message the spec mandates" do
+      {_feed, [diagnostic]} = load(stops: [FeedBuilder.stop(id: <<0xFF>>)], pathways: [])
+
+      assert diagnostic.code == :ill_formed_id
+      assert diagnostic.message == "Entity id is not valid UTF-8"
+    end
+
+    test ":ill_formed_id drops non-binary ids instead of aborting the build" do
+      {feed, diags} =
+        load(
+          stops: [
+            FeedBuilder.stop(id: "s1"),
+            FeedBuilder.stop(id: 123),
+            FeedBuilder.stop(id: nil)
+          ],
+          pathways: []
+        )
+
+      assert Enum.map(diags, & &1.code) == [:ill_formed_id, :ill_formed_id]
+      assert Map.keys(feed.stops) == ["s1"]
+    end
+
+    test ":ill_formed_id drops invalid stop, pathway, and level entities" do
+      invalid_id = <<0xFF>>
+
+      {feed, diags} =
+        load(
+          stops: [
+            FeedBuilder.stop(id: "s1", level_id: "L1"),
+            FeedBuilder.stop(id: "s2", level_id: "L1"),
+            FeedBuilder.stop(id: invalid_id)
+          ],
+          pathways: [
+            FeedBuilder.pathway(pathway_id: "pw-good"),
+            FeedBuilder.pathway(pathway_id: invalid_id)
+          ],
+          levels: [
+            FeedBuilder.level(level_id: "L1"),
+            FeedBuilder.level(level_id: invalid_id)
+          ]
+        )
+
+      assert [
+               %Diagnostic{
+                 severity: :warning,
+                 code: :ill_formed_id,
+                 entity_type: "stop",
+                 entity_id: nil
+               },
+               %Diagnostic{
+                 severity: :warning,
+                 code: :ill_formed_id,
+                 entity_type: "pathway",
+                 entity_id: nil
+               },
+               %Diagnostic{
+                 severity: :warning,
+                 code: :ill_formed_id,
+                 entity_type: "level",
+                 entity_id: nil
+               }
+             ] = diags
+
+      refute Map.has_key?(feed.stops, invalid_id)
+      refute Enum.any?(feed.pathways, &(&1.pathway_id == invalid_id))
+      refute Map.has_key?(feed.levels, invalid_id)
+    end
+
+    test "public planning composition keeps valid routes while dropping ill-formed entities" do
+      invalid_id = <<0xFF>>
+
+      assert {:ok, itinerary,
+              [
+                %Diagnostic{
+                  severity: :warning,
+                  code: :ill_formed_id,
+                  entity_type: "stop",
+                  entity_id: nil
+                }
+              ]} =
+               PathwaysRouter.plan(
+                 [
+                   stops: [
+                     FeedBuilder.stop(id: "A", lat: 40.0, lon: -75.0),
+                     FeedBuilder.stop(id: "B", lat: 40.1, lon: -75.1),
+                     FeedBuilder.stop(id: invalid_id)
+                   ],
+                   pathways: [
+                     FeedBuilder.pathway(
+                       pathway_id: "A-to-B",
+                       from_stop_id: "A",
+                       to_stop_id: "B",
+                       traversal_time: 60,
+                       length: 80.0
+                     )
+                   ],
+                   levels: []
+                 ],
+                 from: "A",
+                 to: "B"
+               )
+
+      assert itinerary.duration_seconds == 60
+    end
+
+    test "ill-formed reference fields retain the missing-endpoint diagnostic path" do
+      invalid_id = <<0xFF>>
+
+      assert {:ok, _itinerary,
+              [
+                %Diagnostic{
+                  code: :missing_endpoint,
+                  entity_type: "pathway",
+                  entity_id: "bad-reference"
+                }
+              ]} =
+               PathwaysRouter.plan(
+                 [
+                   stops: [
+                     FeedBuilder.stop(id: "A", lat: 40.0, lon: -75.0),
+                     FeedBuilder.stop(id: "B", lat: 40.1, lon: -75.1)
+                   ],
+                   pathways: [
+                     FeedBuilder.pathway(
+                       pathway_id: "bad-reference",
+                       from_stop_id: invalid_id,
+                       to_stop_id: "B"
+                     ),
+                     FeedBuilder.pathway(
+                       pathway_id: "A-to-B",
+                       from_stop_id: "A",
+                       to_stop_id: "B"
+                     )
+                   ],
+                   levels: []
+                 ],
+                 from: "A",
+                 to: "B"
+               )
+    end
+
     @tag contract: ["C6"]
     test ":unknown_pathway_mode emits diagnostic and drops nothing" do
       {feed, diags} =

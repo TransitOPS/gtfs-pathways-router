@@ -36,14 +36,16 @@ defmodule PathwaysRouter.SearchTest do
     out_edges =
       edges
       |> Enum.group_by(& &1.from)
-      |> Map.new(fn {k, es} -> {k, Enum.sort_by(es, &Edge.sort_key/1)} end)
+      |> Map.new(fn {k, es} -> {k, Enum.sort_by(es, &Edge.sort_bytes/1)} end)
 
     in_edges =
       edges
       |> Enum.group_by(& &1.to)
-      |> Map.new(fn {k, es} -> {k, Enum.sort_by(es, &Edge.sort_key/1)} end)
+      |> Map.new(fn {k, es} -> {k, Enum.sort_by(es, &Edge.sort_bytes/1)} end)
 
-    %Graph{vertices: vertices, out_edges: out_edges, in_edges: in_edges}
+    sort_bytes = Map.new(vertices, fn {vertex, _} -> {vertex, Vertex.sort_bytes(vertex)} end)
+
+    %Graph{vertices: vertices, sort_bytes: sort_bytes, out_edges: out_edges, in_edges: in_edges}
   end
 
   describe "minimum-weight dominance" do
@@ -142,6 +144,17 @@ defmodule PathwaysRouter.SearchTest do
   end
 
   describe "shortest_path_with_ties" do
+    test "requires the Builder-provided cached bytes for every queued vertex" do
+      a = Vertex.element_key(:stop, "a")
+      b = Vertex.element_key(:stop, "b")
+      graph = build_graph([edge(a, b, traversal_time: 10)])
+      graph = %{graph | sort_bytes: Map.delete(graph.sort_bytes, a)}
+
+      assert_raise KeyError, fn ->
+        Search.shortest_path(graph, a, b, prefs(), false)
+      end
+    end
+
     test "reports zero ties when there is a unique shortest path" do
       a = Vertex.element_key(:stop, "a")
       b = Vertex.element_key(:stop, "b")
@@ -171,6 +184,23 @@ defmodule PathwaysRouter.SearchTest do
 
       assert Enum.map(states, & &1.vertex) == [a, b, z]
       assert tie_count == 0
+    end
+
+    test "replaces a stale packed queue entry without using the vertex payload as a tiebreaker" do
+      a = Vertex.element_key(:stop, "a")
+      b = Vertex.element_key(:stop, "b")
+      z = Vertex.element_key(:stop, "z")
+
+      graph =
+        build_graph([
+          edge(a, z, traversal_time: 10, pathway_id: "pw-az-heavy"),
+          edge(a, b, traversal_time: 1, pathway_id: "pw-ab"),
+          edge(b, z, traversal_time: 1, pathway_id: "pw-bz-light")
+        ])
+
+      {:ok, states} = Search.shortest_path(graph, a, z, prefs(), false)
+
+      assert Enum.map(states, & &1.vertex) == [a, b, z]
     end
   end
 

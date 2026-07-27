@@ -107,6 +107,71 @@ defmodule PathwaysRouter.Integration.RowOrderTest do
     assert reversed.steps == ref.steps
   end
 
+  test "legacy edge-key collisions produce byte-identical itineraries across reversed rows" do
+    stops = stops_for(["A", "B", "B:C", "D"])
+
+    pathways = [
+      pathway("PW-COLLISION-1", "A", "B:C"),
+      pathway("C:PW-COLLISION-1", "A", "B"),
+      pathway("PW-B-D", "B", "D"),
+      pathway("PW-B-C-D", "B:C", "D")
+    ]
+
+    assert_same_itinerary(stops, pathways, Enum.reverse(stops), Enum.reverse(pathways))
+  end
+
+  test "prefix-related and colon-bearing IDs produce byte-identical itineraries across shuffles" do
+    stops = stops_for(["A", "B", "B-E", "C:D", "D"])
+
+    pathways = [
+      pathway("PW-A-B", "A", "B"),
+      pathway("PW-A-B-E", "A", "B-E"),
+      pathway("PW-B-C:D", "B", "C:D"),
+      pathway("PW-B-E-C:D", "B-E", "C:D"),
+      pathway("PW-C:D-D", "C:D", "D")
+    ]
+
+    for seed <- 1..10 do
+      assert_same_itinerary(
+        stops,
+        pathways,
+        shuffle_with_seed(stops, seed),
+        shuffle_with_seed(pathways, seed + 100)
+      )
+    end
+  end
+
+  defp stops_for(ids) do
+    Enum.map(ids, fn id ->
+      FeedBuilder.stop(id: id, name: id, lat: 40.0, lon: -75.0, location_type: 0)
+    end)
+  end
+
+  defp pathway(pathway_id, from_stop_id, to_stop_id) do
+    FeedBuilder.pathway(
+      pathway_id: pathway_id,
+      from_stop_id: from_stop_id,
+      to_stop_id: to_stop_id,
+      is_bidirectional: 0,
+      traversal_time: 30,
+      length: 40.0
+    )
+  end
+
+  defp assert_same_itinerary(stops, pathways, reordered_stops, reordered_pathways) do
+    {:ok, reference, _} =
+      PathwaysRouter.plan([stops: stops, pathways: pathways, levels: []], from: "A", to: "D")
+
+    {:ok, reordered, _} =
+      PathwaysRouter.plan(
+        [stops: reordered_stops, pathways: reordered_pathways, levels: []],
+        from: "A",
+        to: "D"
+      )
+
+    assert :erlang.term_to_binary(reordered) == :erlang.term_to_binary(reference)
+  end
+
   defp shuffle_with_seed(list, seed) do
     :rand.seed_s(:exsss, {seed, seed * 7, seed * 13})
     |> then(fn state -> shuffle_state(list, state) end)

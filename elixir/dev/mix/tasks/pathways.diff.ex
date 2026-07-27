@@ -24,7 +24,15 @@ defmodule Mix.Tasks.Pathways.Diff do
 
     batch_oracle = build_oracle()
 
-    report = Runner.run(seed: base_seed, count: count, batch_oracle: batch_oracle)
+    # The OTP oracle can only judge feeds it can ingest; the adversarial alphabet used by
+    # the ordering harnesses makes every query an oracle_failure.
+    report =
+      Runner.run(
+        seed: base_seed,
+        count: count,
+        batch_oracle: batch_oracle,
+        id_profile: :portable
+      )
     Mix.shell().info(Runner.format_report(report))
 
     if shrink? and report.mismatches > 0 do
@@ -56,6 +64,7 @@ defmodule Mix.Tasks.Pathways.Diff do
 
   defp verify_oracle!(jar, java_home) do
     pin = @pin_file |> File.read!() |> Jason.decode!()
+    verify_ordering_version!(pin)
     java = Path.join(java_home, "java")
 
     unless File.regular?(jar) do
@@ -85,6 +94,22 @@ defmodule Mix.Tasks.Pathways.Diff do
              Regex.match?(~r/ser\.ver\.id:?\s+#{serialization_version}\b/, otp_version) do
       Mix.raise("OTP differential oracle does not match corpus/otp-pin.json provenance")
     end
+  end
+
+  # test/support is not on the dev compile path, so this repeats CorpusLoader's check
+  # rather than calling it: a bumped pin must not silently produce expectations under a
+  # different ordering contract.
+  defp verify_ordering_version!(%{"ordering_version" => version}) when is_binary(version) do
+    unless version == PathwaysRouter.Ordering.version() do
+      Mix.raise(
+        "corpus/otp-pin.json declares ordering version #{inspect(version)}, " <>
+          "but this build implements #{inspect(PathwaysRouter.Ordering.version())}"
+      )
+    end
+  end
+
+  defp verify_ordering_version!(_pin) do
+    Mix.raise("corpus/otp-pin.json is missing a string ordering_version")
   end
 
   defp query_otp(feed, queries, jar, java_home) do

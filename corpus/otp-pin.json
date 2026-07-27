@@ -7,5 +7,6 @@
   "serialization_version_id": 244,
   "required_jdk": 21,
   "jar_path_env": "OTP_JAR_PATH",
-  "java_home_env": "OTP_JAVA_HOME"
+  "java_home_env": "OTP_JAVA_HOME",
+  "ordering_version": "ordering-v1"
 }

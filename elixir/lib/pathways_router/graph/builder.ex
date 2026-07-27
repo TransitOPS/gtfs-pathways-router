@@ -34,12 +34,16 @@ defmodule PathwaysRouter.Graph.Builder do
 
     all_vertices = Map.merge(vertices, elevator_vertices)
 
+    sort_bytes =
+      Map.new(all_vertices, fn {vertex, _value} -> {vertex, Vertex.sort_bytes(vertex)} end)
+
     all_edges = pathway_edges ++ boarding_edges ++ elevator_edges
 
     {out_edges, in_edges} = build_adjacency(all_edges)
 
     graph = %Graph{
       vertices: all_vertices,
+      sort_bytes: sort_bytes,
       out_edges: out_edges,
       in_edges: in_edges
     }
@@ -290,8 +294,11 @@ defmodule PathwaysRouter.Graph.Builder do
         {1, [diag]}
 
       {fi, ti} ->
+        # C17/C44: level indices are doubles and `levels` is their raw difference. C80 puts
+        # the truncation on the `hopTime × levels` product, which Traversal applies — so
+        # rounding `levels` here would truncate twice and lose the fractional span.
         diff = abs(fi - ti)
-        levels = if diff > 0, do: max(1, trunc(diff)), else: 1
+        levels = if diff > 0, do: diff, else: 1
         {levels, []}
     end
   end
@@ -326,7 +333,9 @@ defmodule PathwaysRouter.Graph.Builder do
 
   defp sort_adjacency(adj) do
     Map.new(adj, fn {key, edges} ->
-      {key, Enum.sort_by(edges, &Edge.sort_key/1)}
+      # Edge.sort_bytes/1 contains every edge discriminator, so sort stability
+      # and pathway row insertion order are not tie-breakers.
+      {key, Enum.sort_by(edges, &Edge.sort_bytes/1)}
     end)
   end
 

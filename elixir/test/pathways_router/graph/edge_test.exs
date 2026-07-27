@@ -15,8 +15,8 @@ defmodule PathwaysRouter.Graph.EdgeTest do
   @from Vertex.element_key(:stop, "s1")
   @to Vertex.element_key(:stop, "s2")
 
-  describe "sort_key/1" do
-    test "edge sort keys are stable and comparable" do
+  describe "sort_bytes/1" do
+    test "edge sort bytes are stable and comparable" do
       edge = %PathwayEdge{
         from: @from,
         to: @to,
@@ -29,9 +29,10 @@ defmodule PathwaysRouter.Graph.EdgeTest do
         pathway_id: "pw-1"
       }
 
-      key = Edge.sort_key(edge)
+      key = Edge.sort_bytes(edge)
       assert is_binary(key)
-      assert key == Edge.sort_key(edge)
+      assert key == Edge.sort_bytes(edge)
+      assert key == <<"e", 0, "pathway", 0, "stop", 0, "s1", 0, "stop", 0, "s2", 0, "pw-1", 0>>
     end
 
     test "different edge types produce distinct sort keys" do
@@ -52,10 +53,10 @@ defmodule PathwaysRouter.Graph.EdgeTest do
       alight = %ElevatorAlightEdge{from: @from, to: @to}
 
       keys = [
-        Edge.sort_key(pathway),
-        Edge.sort_key(board),
-        Edge.sort_key(hop),
-        Edge.sort_key(alight)
+        Edge.sort_bytes(pathway),
+        Edge.sort_bytes(board),
+        Edge.sort_bytes(hop),
+        Edge.sort_bytes(alight)
       ]
 
       assert Enum.uniq(keys) |> length() == 4
@@ -89,7 +90,14 @@ defmodule PathwaysRouter.Graph.EdgeTest do
         pathway_id: "pw-2"
       }
 
-      assert Edge.sort_key(edge_a) < Edge.sort_key(edge_b)
+      assert Edge.sort_bytes(edge_a) < Edge.sort_bytes(edge_b)
+    end
+
+    test "alight edge bytes include their origin discriminator" do
+      first = %ElevatorAlightEdge{from: Vertex.element_key(:stop, "from-a"), to: @to}
+      second = %ElevatorAlightEdge{from: Vertex.element_key(:stop, "from-b"), to: @to}
+
+      assert Edge.sort_bytes(first) != Edge.sort_bytes(second)
     end
   end
 

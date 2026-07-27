@@ -61,7 +61,7 @@ defmodule PathwaysRouter.Integration.SeptaOlneyTest do
   } do
     {:ok, feed, load_diagnostics} = PathwaysRouter.load_files(Path.join(case_dir, "feed"))
     {:ok, graph, build_diagnostics} = PathwaysRouter.build(feed)
-    otp_pin = @otp_pin |> File.read!() |> Jason.decode!()
+    otp_pin = otp_pin!()
 
     assert load_diagnostics == []
     assert build_diagnostics == []
@@ -130,7 +130,7 @@ defmodule PathwaysRouter.Integration.SeptaOlneyTest do
        %{case_dir: case_dir} do
     {:ok, feed, load_diagnostics} = PathwaysRouter.load_files(Path.join(case_dir, "feed"))
     {:ok, graph, build_diagnostics} = PathwaysRouter.build(feed)
-    otp_pin = @otp_pin |> File.read!() |> Jason.decode!()
+    otp_pin = otp_pin!()
 
     entrance_id = "32095_entrance_a_busway_01"
     platform_id = "32156"
@@ -216,6 +216,15 @@ defmodule PathwaysRouter.Integration.SeptaOlneyTest do
       assert_in_delta actual_step["distance_meters"],
                       expected_step["distance_meters"],
                       tolerance
+    end
+  end
+
+  # Fail closed on a pin declaring an ordering version this build does not implement,
+  # rather than comparing provenance against evidence produced under another contract.
+  defp otp_pin! do
+    case CorpusLoader.load_otp_pin(@otp_pin) do
+      {:ok, pin} -> pin
+      {:error, reason} -> flunk("corpus/otp-pin.json is unusable: #{reason}")
     end
   end
 
