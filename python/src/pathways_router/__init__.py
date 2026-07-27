@@ -21,6 +21,7 @@ from ._errors import (
     UnknownElementError,
 )
 from ._feed import Feed, LoadResult, Row
+from ._graph import BuildResult, Graph
 from ._preferences import (
     ElevatorAccessibilityPreferences,
     ElevatorPreferences,
@@ -30,6 +31,7 @@ from ._preferences import (
 )
 
 __all__ = [
+    "BuildResult",
     "Diagnostic",
     "DiagnosticCode",
     "DiagnosticSeverity",
@@ -37,6 +39,7 @@ __all__ = [
     "ElevatorPreferences",
     "Feed",
     "FeedFileError",
+    "Graph",
     "LoadResult",
     "NoPathError",
     "PathwaysRouterError",

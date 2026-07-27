@@ -178,10 +178,13 @@ def test_init_public_surface_only_re_exports_concrete_names() -> None:
     """``__all__`` re-exports only concrete names implemented to date.
 
     Step 10 owns the first complete ``__all__``; placeholder or reserved names
-    for facade functions, itinerary values, or graph types are never exported
-    ahead of their owning step.
+    for facade functions, itinerary values, or as-yet-unimplemented graph
+    builders are never exported ahead of their owning step. Step 6 added
+    ``BuildResult`` and ``Graph`` (the opaque graph shell is real even though
+    the builder is step 7).
     """
     expected = {
+        "BuildResult",
         "Diagnostic",
         "DiagnosticCode",
         "DiagnosticSeverity",
@@ -189,6 +192,7 @@ def test_init_public_surface_only_re_exports_concrete_names() -> None:
         "ElevatorPreferences",
         "Feed",
         "FeedFileError",
+        "Graph",
         "LoadResult",
         "NoPathError",
         "PathwaysRouterError",
