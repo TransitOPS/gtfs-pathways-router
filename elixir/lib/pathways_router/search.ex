@@ -3,6 +3,7 @@ defmodule PathwaysRouter.Search do
 
   alias PathwaysRouter.Graph
   alias PathwaysRouter.Graph.Vertex
+  alias PathwaysRouter.Ordering
   alias PathwaysRouter.Preferences
   alias PathwaysRouter.State
   alias PathwaysRouter.Traversal
@@ -38,7 +39,8 @@ defmodule PathwaysRouter.Search do
         back_state: nil
       }
 
-      queue = :gb_sets.singleton({0.0, Vertex.sort_bytes(from_key), from_key})
+      queue_key = Ordering.queue_key(0.0, Map.fetch!(graph.sort_bytes, from_key))
+      queue = :gb_sets.singleton({queue_key, from_key})
       known = %{from_key => initial}
 
       run(graph, to_key, preferences, wheelchair?, queue, known, %{}, %{})
@@ -49,14 +51,14 @@ defmodule PathwaysRouter.Search do
     if :gb_sets.is_empty(queue) do
       {:error, :no_path}
     else
-      {{weight, _sort_bytes, vertex}, rest} = :gb_sets.take_smallest(queue)
+      {{queue_key, vertex}, rest} = :gb_sets.take_smallest(queue)
       known_state = Map.fetch!(known, vertex)
 
       cond do
         Map.has_key?(settled, vertex) ->
           run(graph, to_key, prefs, wheelchair?, rest, known, settled, tied)
 
-        weight != known_state.weight ->
+        queue_key != Ordering.queue_key(known_state.weight, Map.fetch!(graph.sort_bytes, vertex)) ->
           run(graph, to_key, prefs, wheelchair?, rest, known, settled, tied)
 
         vertex == to_key ->
@@ -82,20 +84,23 @@ defmodule PathwaysRouter.Search do
   defp relax_edges([edge | rest_edges], state, prefs, wheelchair?, graph, queue, known, tied) do
     {queue, known, tied} =
       case Traversal.traverse(edge, state, prefs, wheelchair?) do
-        {:ok, new_state} -> maybe_update(new_state, queue, known, tied)
+        {:ok, new_state} -> maybe_update(new_state, graph, queue, known, tied)
         :blocked -> {queue, known, tied}
       end
 
     relax_edges(rest_edges, state, prefs, wheelchair?, graph, queue, known, tied)
   end
 
-  defp maybe_update(new_state, queue, known, tied) do
+  defp maybe_update(new_state, graph, queue, known, tied) do
     vertex = new_state.vertex
 
     case Map.fetch(known, vertex) do
       :error ->
         known = Map.put(known, vertex, new_state)
-        entry = {new_state.weight, Vertex.sort_bytes(vertex), vertex}
+
+        entry =
+          {Ordering.queue_key(new_state.weight, Map.fetch!(graph.sort_bytes, vertex)), vertex}
+
         {:gb_sets.add(entry, queue), known, tied}
 
       {:ok, existing} ->
@@ -103,7 +108,10 @@ defmodule PathwaysRouter.Search do
           new_state.weight < existing.weight ->
             known = Map.put(known, vertex, new_state)
             tied = Map.delete(tied, vertex)
-            entry = {new_state.weight, Vertex.sort_bytes(vertex), vertex}
+
+            entry =
+              {Ordering.queue_key(new_state.weight, Map.fetch!(graph.sort_bytes, vertex)), vertex}
+
             {:gb_sets.add(entry, queue), known, tied}
 
           new_state.weight == existing.weight ->
