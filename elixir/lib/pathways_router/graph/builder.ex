@@ -34,12 +34,16 @@ defmodule PathwaysRouter.Graph.Builder do
 
     all_vertices = Map.merge(vertices, elevator_vertices)
 
+    sort_bytes =
+      Map.new(all_vertices, fn {vertex, _value} -> {vertex, Vertex.sort_bytes(vertex)} end)
+
     all_edges = pathway_edges ++ boarding_edges ++ elevator_edges
 
     {out_edges, in_edges} = build_adjacency(all_edges)
 
     graph = %Graph{
       vertices: all_vertices,
+      sort_bytes: sort_bytes,
       out_edges: out_edges,
       in_edges: in_edges
     }
@@ -326,6 +330,8 @@ defmodule PathwaysRouter.Graph.Builder do
 
   defp sort_adjacency(adj) do
     Map.new(adj, fn {key, edges} ->
+      # Edge.sort_bytes/1 contains every edge discriminator, so sort stability
+      # and pathway row insertion order are not tie-breakers.
       {key, Enum.sort_by(edges, &Edge.sort_bytes/1)}
     end)
   end

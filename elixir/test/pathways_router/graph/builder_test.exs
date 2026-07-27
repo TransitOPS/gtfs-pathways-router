@@ -720,6 +720,39 @@ defmodule PathwaysRouter.Graph.BuilderTest do
   end
 
   describe "adjacency and determinism (INV-004)" do
+    test "public build caches every vertex's unique ordering bytes" do
+      nul_id = "nul" <> <<0>> <> "id"
+
+      feed =
+        build_feed(
+          stops: %{
+            "A" => stop("A"),
+            "A1" => stop("A1"),
+            "A:B" => stop("A:B"),
+            nul_id => stop(nul_id)
+          },
+          pathways: [
+            pathway("walk:A", "A", "A1"),
+            pathway("elevator" <> <<0>> <> "hop", "A:B", nul_id,
+              mode: :elevator,
+              bidirectional?: true
+            )
+          ]
+        )
+
+      assert {:ok, graph, _diags} = PathwaysRouter.build(feed)
+
+      assert Map.keys(graph.sort_bytes) |> MapSet.new() ==
+               Map.keys(graph.vertices) |> MapSet.new()
+
+      assert Enum.all?(graph.sort_bytes, fn {vertex, bytes} ->
+               bytes == Vertex.sort_bytes(vertex)
+             end)
+
+      assert graph.sort_bytes |> Map.values() |> MapSet.new() |> MapSet.size() ==
+               map_size(graph.vertices)
+    end
+
     test "out_edges are sorted by Edge.sort_bytes" do
       feed =
         build_feed(
@@ -741,6 +774,45 @@ defmodule PathwaysRouter.Graph.BuilderTest do
       assert keys == Enum.sort(keys)
     end
 
+    test "outgoing and incoming adjacency order ignores pathway row insertion order" do
+      stops = %{
+        "source" => stop("source"),
+        "left" => stop("left"),
+        "right" => stop("right"),
+        "sink" => stop("sink")
+      }
+
+      pathways = [
+        pathway("z-path", "source", "right"),
+        pathway("a-path", "source", "left"),
+        pathway("z-in", "right", "sink"),
+        pathway("a-in", "left", "sink")
+      ]
+
+      {forward, _diags} = Builder.build(build_feed(stops: stops, pathways: pathways))
+
+      {reverse, _diags} =
+        Builder.build(build_feed(stops: stops, pathways: Enum.reverse(pathways)))
+
+      for graph <- [forward, reverse], {vertex, edges} <- graph.out_edges do
+        assert Enum.map(edges, &Edge.sort_bytes/1) ==
+                 Enum.sort(Enum.map(edges, &Edge.sort_bytes/1)),
+               "outgoing adjacency for #{inspect(vertex)} is not byte ordered"
+      end
+
+      for graph <- [forward, reverse], {vertex, edges} <- graph.in_edges do
+        assert Enum.map(edges, &Edge.sort_bytes/1) ==
+                 Enum.sort(Enum.map(edges, &Edge.sort_bytes/1)),
+               "incoming adjacency for #{inspect(vertex)} is not byte ordered"
+      end
+
+      assert edge_bytes(forward.out_edges[{:stop, "source"}]) ==
+               edge_bytes(reverse.out_edges[{:stop, "source"}])
+
+      assert edge_bytes(forward.in_edges[{:stop, "sink"}]) ==
+               edge_bytes(reverse.in_edges[{:stop, "sink"}])
+    end
+
     test "in_edges are populated" do
       feed =
         build_feed(
@@ -754,4 +826,6 @@ defmodule PathwaysRouter.Graph.BuilderTest do
       assert in_edge.from == {:stop, "s1"}
     end
   end
+
+  defp edge_bytes(edges), do: Enum.map(edges, &Edge.sort_bytes/1)
 end

@@ -10,9 +10,10 @@ defmodule PathwaysRouter.Graph do
 
   @type t :: %__MODULE__{
           vertices: %{Vertex.key() => Vertex.key()},
+          sort_bytes: %{Vertex.key() => binary()},
           out_edges: %{Vertex.key() => [Edge.t()]},
           in_edges: %{Vertex.key() => [Edge.t()]}
         }
 
-  defstruct vertices: %{}, out_edges: %{}, in_edges: %{}
+  defstruct vertices: %{}, sort_bytes: %{}, out_edges: %{}, in_edges: %{}
 end
