@@ -12,3 +12,5 @@ export {
   NumericOverflowError,
   RowShapeError,
 } from "./errors.js";
+
+export { load } from "./api.js";
