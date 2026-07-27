@@ -1,0 +1,63 @@
+{
+  "format": 1,
+  "ordering_version": "ordering-v1",
+  "normative": {
+    "encode": [
+      {"id":"vertex-stop-simple","key":{"space":"v","kind":"stop","id":"s1"},"bytes_hex":"760073746f7000733100","note":"\"v\" 00 \"stop\" 00 \"s1\" 00"},
+      {"id":"vertex-stop-empty","key":{"space":"v","kind":"stop","id":""},"bytes_hex":"760073746f700000","note":"The empty final field is its terminator."},
+      {"id":"vertex-stop-colon","key":{"space":"v","kind":"stop","id":"A:B"},"bytes_hex":"760073746f7000413a4200"},
+      {"id":"vertex-stop-nul","key":{"space":"v","kind":"stop","id":"a\u0000b"},"bytes_hex":"760073746f70006100ff6200","note":"The embedded U+0000 is escaped as 00 ff."},
+      {"id":"vertex-stop-e-acute","key":{"space":"v","kind":"stop","id":"é"},"bytes_hex":"760073746f7000c3a900","note":"U+00E9 encodes as c3 a9."},
+      {"id":"vertex-stop-astral","key":{"space":"v","kind":"stop","id":"🚇"},"bytes_hex":"760073746f7000f09f9a8700","note":"U+1F687 encodes as f0 9f 9a 87."},
+      {"id":"vertex-entrance","key":{"space":"v","kind":"entrance","id":"ent"},"bytes_hex":"7600656e7472616e636500656e7400"},
+      {"id":"vertex-pathway-node","key":{"space":"v","kind":"pathway_node","id":"node"},"bytes_hex":"7600706174687761795f6e6f6465006e6f646500"},
+      {"id":"vertex-boarding-area","key":{"space":"v","kind":"boarding_area","id":"board"},"bytes_hex":"7600626f617264696e675f6172656100626f61726400"},
+      {"id":"vertex-hop-defect-left","key":{"space":"v","kind":"elevator_hop","element":{"kind":"stop","id":"A"},"pathway_id":"B:C"},"bytes_hex":"7600656c657661746f725f686f700073746f70004100423a4300"},
+      {"id":"vertex-hop-defect-right","key":{"space":"v","kind":"elevator_hop","element":{"kind":"stop","id":"A:B"},"pathway_id":"C"},"bytes_hex":"7600656c657661746f725f686f700073746f7000413a42004300"},
+      {"id":"vertex-hop-pathway-c40","key":{"space":"v","kind":"elevator_hop","element":{"kind":"stop","id":"s"},"pathway_id":"pw-a"},"bytes_hex":"7600656c657661746f725f686f700073746f7000730070772d6100"},
+      {"id":"vertex-hop-pathway-c40-other","key":{"space":"v","kind":"elevator_hop","element":{"kind":"stop","id":"s"},"pathway_id":"pw-b"},"bytes_hex":"7600656c657661746f725f686f700073746f7000730070772d6200"},
+      {"id":"vertex-hop-nonfinal-prefix-short","key":{"space":"v","kind":"elevator_hop","element":{"kind":"stop","id":"A"},"pathway_id":"x"},"bytes_hex":"7600656c657661746f725f686f700073746f700041007800"},
+      {"id":"vertex-hop-nonfinal-prefix-long","key":{"space":"v","kind":"elevator_hop","element":{"kind":"stop","id":"A1"},"pathway_id":"a"},"bytes_hex":"7600656c657661746f725f686f700073746f70004131006100"},
+      {"id":"edge-pathway","key":{"space":"e","kind":"pathway","from":{"kind":"stop","id":"from"},"to":{"kind":"stop","id":"to"},"pathway_id":"pw-1"},"bytes_hex":"6500706174687761790073746f700066726f6d0073746f7000746f0070772d3100"},
+      {"id":"edge-pathway-other-id","key":{"space":"e","kind":"pathway","from":{"kind":"stop","id":"from"},"to":{"kind":"stop","id":"to"},"pathway_id":"pw-2"},"bytes_hex":"6500706174687761790073746f700066726f6d0073746f7000746f0070772d3200"},
+      {"id":"edge-elevator-board","key":{"space":"e","kind":"elevator_board","from":{"kind":"stop","id":"from"},"to":{"kind":"stop","id":"to"}},"bytes_hex":"6500656c657661746f725f626f6172640073746f700066726f6d0073746f7000746f00"},
+      {"id":"edge-elevator-hop","key":{"space":"e","kind":"elevator_hop","from":{"kind":"stop","id":"from"},"to":{"kind":"stop","id":"to"}},"bytes_hex":"6500656c657661746f725f686f700073746f700066726f6d0073746f7000746f00"},
+      {"id":"edge-elevator-alight","key":{"space":"e","kind":"elevator_alight","from":{"kind":"stop","id":"from-a"},"to":{"kind":"stop","id":"to"}},"bytes_hex":"6500656c657661746f725f616c696768740073746f700066726f6d2d610073746f7000746f00"},
+      {"id":"edge-elevator-alight-other-from","key":{"space":"e","kind":"elevator_alight","from":{"kind":"stop","id":"from-b"},"to":{"kind":"stop","id":"to"}},"bytes_hex":"6500656c657661746f725f616c696768740073746f700066726f6d2d620073746f7000746f00"},
+      {"id":"edge-hop-corresponding","key":{"space":"e","kind":"elevator_hop","from":{"kind":"stop","id":"A"},"to":{"kind":"stop","id":"B:C"}},"bytes_hex":"6500656c657661746f725f686f700073746f7000410073746f7000423a4300"},
+      {"id":"vertex-stop-final-prefix-short","key":{"space":"v","kind":"stop","id":"s1"},"bytes_hex":"760073746f7000733100"},
+      {"id":"vertex-stop-final-prefix-long","key":{"space":"v","kind":"stop","id":"s10"},"bytes_hex":"760073746f700073313000"},
+      {"id":"vertex-stop-a","key":{"space":"v","kind":"stop","id":"a"},"bytes_hex":"760073746f70006100"},
+      {"id":"vertex-stop-aa","key":{"space":"v","kind":"stop","id":"aa"},"bytes_hex":"760073746f7000616100"}
+    ],
+    "reject": [
+      {"id":"lone-high-surrogate","key":{"space":"v","kind":"stop","id":{"ill_formed":{"encoding":"utf16-code-units","units_hex":"d800"}}},"reason":"ill_formed_unicode"},
+      {"id":"lone-low-surrogate","key":{"space":"v","kind":"stop","id":{"ill_formed":{"encoding":"utf16-code-units","units_hex":"dc00"}}},"reason":"ill_formed_unicode"},
+      {"id":"invalid-utf8-overlong-nul","key":{"space":"v","kind":"stop","id":{"ill_formed":{"encoding":"utf8-bytes","bytes_hex":"c080"}}},"reason":"ill_formed_unicode"},
+      {"id":"weight-positive-infinity","weight":{"non_finite_bits_hex":"7ff0000000000000"},"reason":"non_finite_weight"},
+      {"id":"weight-negative-infinity","weight":{"non_finite_bits_hex":"fff0000000000000"},"reason":"non_finite_weight"},
+      {"id":"weight-nan","weight":{"non_finite_bits_hex":"7ff8000000000000"},"reason":"non_finite_weight"}
+    ],
+    "order": [
+      {"id":"ascending-final-field-prefix","ascending":["vertex-stop-final-prefix-short","vertex-stop-final-prefix-long"]},
+      {"id":"ascending-nul-escape","ascending":["vertex-stop-a","vertex-stop-nul","vertex-stop-aa"]},
+      {"id":"ascending-nonfinal-prefix-divergence","ascending":["vertex-hop-nonfinal-prefix-short","vertex-hop-nonfinal-prefix-long"],"note":"ordering-v1 puts the terminated A field before A1; the former colon join put A1 first."},
+      {"id":"ascending-namespaces","ascending":["edge-hop-corresponding","vertex-hop-defect-left"]},
+      {"id":"ascending-edge-kinds","ascending":["edge-elevator-alight","edge-elevator-board","edge-elevator-hop","edge-pathway"]},
+      {"id":"ascending-standard-vertex-kinds","ascending":["vertex-boarding-area","vertex-entrance","vertex-hop-defect-left","vertex-pathway-node","vertex-stop-simple"]},
+      {"id":"ascending-pathway-id","ascending":["edge-pathway","edge-pathway-other-id"]},
+      {"id":"ascending-hop-pathway-id","ascending":["vertex-hop-pathway-c40","vertex-hop-pathway-c40-other"]},
+      {"id":"ascending-alight-from","ascending":["edge-elevator-alight","edge-elevator-alight-other-from"]}
+    ],
+    "weight_encode": [
+      {"id":"negative-one","weight":-1.0,"bytes_hex":"400fffffffffffff"},
+      {"id":"negative-min-subnormal","weight":-5e-324,"bytes_hex":"7ffffffffffffffe"},
+      {"id":"negative-zero","weight":-0.0,"bytes_hex":"8000000000000000","note":"canonicalized to +0.0"},
+      {"id":"positive-zero","weight":0.0,"bytes_hex":"8000000000000000"},
+      {"id":"positive-min-subnormal","weight":5e-324,"bytes_hex":"8000000000000001"},
+      {"id":"small-positive-normal","weight":1e-300,"bytes_hex":"81a56e1fc2f8f359"},
+      {"id":"one","weight":1.0,"bytes_hex":"bff0000000000000"},
+      {"id":"large-positive","weight":1e300,"bytes_hex":"fe37e43c8800759c"}
+    ]
+  }
+}
