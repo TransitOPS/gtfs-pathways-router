@@ -53,7 +53,7 @@ defmodule PathwaysRouter.Graph.Edge do
             from: Vertex.key(),
             to: Vertex.key(),
             travel_time: integer(),
-            levels: integer(),
+            levels: number(),
             accessibility: :possible | :no_information | :not_possible
           }
 

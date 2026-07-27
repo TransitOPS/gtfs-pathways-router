@@ -131,15 +131,21 @@ defmodule PathwaysRouter.Dev.Differential.OrderingAB do
   def legacy_edge_key(%Edge.ElevatorAlightEdge{to: to}),
     do: "elevator_alight:" <> legacy_vertex_key(to)
 
-  @doc false
-  @spec classify_keys([String.t()], [{String.t(), String.t()}]) ::
+  @doc """
+  Classifies a route difference.
+
+  `legacy_keys` are the legacy key strings of the entities involved, checked for
+  collisions. `identity_pairs` are `{new, old}` pairs of structured vertex or edge
+  identities — not legacy strings, which cannot decide the divergence question.
+  """
+  @spec classify_keys([String.t()], [{term(), term()}]) ::
           :collision | :divergence | :unclassified
-  def classify_keys(legacy_keys, prefix_pairs) do
+  def classify_keys(legacy_keys, identity_pairs) do
     cond do
       length(legacy_keys) != length(Enum.uniq(legacy_keys)) ->
         :collision
 
-      Enum.any?(prefix_pairs, fn {left, right} -> non_final_prefix_divergence?(left, right) end) ->
+      Enum.any?(identity_pairs, fn {left, right} -> divergent_order?(left, right) end) ->
         :divergence
 
       true ->
@@ -155,7 +161,7 @@ defmodule PathwaysRouter.Dev.Differential.OrderingAB do
       else
         classify_keys(
           compared_legacy_keys(new_states, old_states),
-          differing_key_pairs(new_states, old_states)
+          differing_identity_pairs(new_states, old_states)
         )
       end
     else
@@ -314,41 +320,42 @@ defmodule PathwaysRouter.Dev.Differential.OrderingAB do
     vertex_keys ++ edge_keys
   end
 
+  # Structured identities, not legacy strings: the divergence test needs both encodings.
   # A difference driven by adjacency order leaves the vertex sequences identical, so the
   # deciding comparison is only visible in the traversed edges.
-  defp differing_key_pairs(new_states, old_states) do
+  defp differing_identity_pairs(new_states, old_states) do
     Enum.zip(new_states, old_states)
     |> Enum.flat_map(fn {new_state, old_state} ->
-      [{legacy_vertex_key(new_state.vertex), legacy_vertex_key(old_state.vertex)}] ++
-        edge_key_pair(new_state.back_edge, old_state.back_edge)
+      [{new_state.vertex, old_state.vertex}] ++
+        edge_pair(new_state.back_edge, old_state.back_edge)
     end)
   end
 
-  defp edge_key_pair(nil, _old_edge), do: []
-  defp edge_key_pair(_new_edge, nil), do: []
+  defp edge_pair(nil, _old_edge), do: []
+  defp edge_pair(_new_edge, nil), do: []
+  defp edge_pair(new_edge, old_edge), do: [{new_edge, old_edge}]
 
-  defp edge_key_pair(new_edge, old_edge),
-    do: [{legacy_edge_key(new_edge), legacy_edge_key(old_edge)}]
+  # §4.3, decided definitionally: the pair diverges exactly when the two schemes rank it
+  # differently. No predicate over the legacy strings alone can be correct, because a
+  # legacy key cannot tell a separator from a colon inside a field. Both of these produce
+  # the same first differing bytes ("x" vs "B") yet only the first flips:
+  #
+  #   {:elevator_hop, {:stop, "A"}, "x"} vs {:elevator_hop, {:stop, "A:B"}, "a"}  -> flips
+  #   {:elevator_hop, {:stop, "A"}, "x"} vs {:elevator_hop, {:stop, "A"}, "B"}    -> agrees
+  #
+  # Comparing both orders over the structured identities also covers the 0x3A equality
+  # case, where the legacy comparison is unresolved at the boundary and continues.
+  defp divergent_order?(left, right) do
+    legacy_first? = legacy_identity_key(left) <= legacy_identity_key(right)
+    bytes_first? = identity_bytes(left) <= identity_bytes(right)
 
-  # §4.3: an old colon terminator loses to a low next byte in a non-final field.
-  defp non_final_prefix_divergence?(left, right) do
-    case first_difference(left, right, 0) do
-      {?:, byte} when byte < ?: -> true
-      {byte, ?:} when byte < ?: -> true
-      _ -> false
-    end
+    legacy_first? != bytes_first?
   end
 
-  defp first_difference(left, right, index)
-       when index >= byte_size(left) or index >= byte_size(right),
-       do: :none
+  defp legacy_identity_key(%_{} = edge), do: legacy_edge_key(edge)
+  defp legacy_identity_key(vertex), do: legacy_vertex_key(vertex)
 
-  defp first_difference(left, right, index) do
-    left_byte = :binary.at(left, index)
-    right_byte = :binary.at(right, index)
+  defp identity_bytes(%_{} = edge), do: Edge.sort_bytes(edge)
+  defp identity_bytes(vertex), do: Ordering.encode_vertex(vertex)
 
-    if left_byte == right_byte,
-      do: first_difference(left, right, index + 1),
-      else: {left_byte, right_byte}
-  end
 end

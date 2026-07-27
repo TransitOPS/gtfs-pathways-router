@@ -251,15 +251,18 @@ def check_normative(document):
             else:
                 encode(materialize(vector["key"]))
         except DescriptorError as error:
-            if error.code != vector["reason"]:
+            # .get throughout: a hand-edited vector missing a field must surface as a
+            # structured problem, not an unhandled traceback.
+            if error.code != vector.get("reason"):
                 problems.append(
-                    f"reject {vector['id']}: expected {vector['reason']}, raised {error.code}"
+                    f"reject {vector.get('id')}: expected {vector.get('reason')}, "
+                    f"raised {error.code}"
                 )
             continue
         except (KeyError, ValueError) as error:
             problems.append(f"reject {vector.get('id')}: malformed vector: {error}")
             continue
-        problems.append(f"reject {vector['id']}: accepted input that must be rejected")
+        problems.append(f"reject {vector.get('id')}: accepted input that must be rejected")
 
     for vector in normative["order"]:
         ids = vector["ascending"]

@@ -36,7 +36,37 @@ defmodule PathwaysRouter.Dev.Differential.OrderingABTest do
     assert :collision == OrderingAB.classify_keys(["same", "same"], [])
 
     assert :divergence ==
-             OrderingAB.classify_keys([], [{"elevator_hop:stop:A:x", "elevator_hop:stop:A1:a"}])
+             OrderingAB.classify_keys([], [
+               {{:elevator_hop, {:stop, "A"}, "x"}, {:elevator_hop, {:stop, "A1"}, "a"}}
+             ])
+  end
+
+  test "classifies divergence at the 0x3A boundary and preserves non-diverging pairs" do
+    # The longer element id continues with ":" (0x3A) itself. The legacy comparison is
+    # unresolved at that boundary and reads on into the next field, so it can still
+    # disagree -- the case a strict "below 0x3A" test misses.
+    assert :divergence ==
+             OrderingAB.classify_keys([], [
+               {{:elevator_hop, {:stop, "A"}, "x"}, {:elevator_hop, {:stop, "A:B"}, "a"}}
+             ])
+
+    # A non-colon byte below 0x3A.
+    assert :divergence ==
+             OrderingAB.classify_keys([], [
+               {{:elevator_hop, {:stop, "A"}, "x"}, {:elevator_hop, {:stop, "A-B"}, "a"}}
+             ])
+
+    # Same first differing legacy bytes as the first case ("x" vs "B"), but the schemes
+    # agree here. No function of the legacy strings alone can separate the two, which is
+    # why the classifier compares structured identities under both encodings.
+    assert :unclassified ==
+             OrderingAB.classify_keys([], [
+               {{:elevator_hop, {:stop, "A"}, "x"}, {:elevator_hop, {:stop, "A"}, "B"}}
+             ])
+
+    # A final-field proper prefix is order-preserving and must not be reported.
+    assert :unclassified ==
+             OrderingAB.classify_keys([], [{{:stop, "A"}, {:stop, "A:B"}}])
   end
 
   test "a proper-prefix elevator pair reorders hop vertices without changing any route" do
@@ -45,11 +75,7 @@ defmodule PathwaysRouter.Dev.Differential.OrderingABTest do
 
     # The pair is a genuine key-level divergence: the element id is non-final here, so the
     # legacy colon terminator and the ordering-v1 NUL terminator rank the two hops oppositely.
-    assert :divergence ==
-             OrderingAB.classify_keys(
-               [],
-               [{OrderingAB.legacy_vertex_key(left), OrderingAB.legacy_vertex_key(right)}]
-             )
+    assert :divergence == OrderingAB.classify_keys([], [{left, right}])
 
     legacy_first = OrderingAB.legacy_vertex_key(left) <= OrderingAB.legacy_vertex_key(right)
     bytes_first = Ordering.encode_vertex(left) <= Ordering.encode_vertex(right)
@@ -66,11 +92,11 @@ defmodule PathwaysRouter.Dev.Differential.OrderingABTest do
     assert report.unclassified == 0
   end
 
-  # Two equal-cost elevator routes whose hop vertices sit at "P1" and "P1-2".  The element
-  # id is a non-final field there, so the old colon terminator (0x3A) loses to "-" (0x2D)
-  # while the ordering-v1 terminator (0x00) beats it: the strategies pick opposite routes.
-  # The seeded corpus reserves this pair but never lands it in a non-final field, so this
-  # is what actually exercises the class.
+  # Two equal-cost elevator routes whose hop vertices sit at "P1" and "P1-2". The element
+  # id is a non-final field there, so the two schemes rank those hop vertices oppositely.
+  # The routes then reconverge at {:stop, id}, where the id is the final field and both
+  # schemes agree, so the chosen itinerary is unchanged. This feed therefore verifies the
+  # *absence* of route-level divergence, not its presence.
   defp prefix_divergence_feed do
     stops =
       Enum.map([{"O", 40.0}, {"P1", 40.0001}, {"P1-2", 40.0001}, {"D", 40.0002}], fn {id, lat} ->

@@ -545,7 +545,7 @@ defmodule PathwaysRouter.Graph.BuilderTest do
       assert hop_edge.levels == 2
     end
 
-    test "fractional level differences still count as one level" do
+    test "fractional level differences are carried as the raw index difference" do
       feed =
         build_feed(
           stops: %{
@@ -567,7 +567,11 @@ defmodule PathwaysRouter.Graph.BuilderTest do
         |> List.flatten()
         |> Enum.find(&match?(%ElevatorHopEdge{}, &1))
 
-      assert hop_edge.levels == 1
+      # C44 keeps `levels` as the raw difference of two doubles (C17) and C80 puts the
+      # truncation on the `hopTime × levels` product. Rounding here would truncate twice.
+      # Confirmed against the pinned OTP jar: this feed returns 100 s / 216, i.e.
+      # 90 + trunc(20 × 0.5); levels == 1 would have produced 110 s.
+      assert hop_edge.levels == 0.5
     end
 
     test "D4: resolves levels from entrance with level_id" do

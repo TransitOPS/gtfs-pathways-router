@@ -145,6 +145,7 @@ defmodule PathwaysRouter.Dev.Differential.Runner do
     count = Keyword.get(opts, :count, 10)
     oracle = Keyword.get(opts, :oracle)
     batch_oracle = Keyword.get(opts, :batch_oracle)
+    feed_opts = Keyword.take(opts, [:id_profile, :min_elements, :max_elements])
 
     unless is_integer(count) and count > 0 do
       raise ArgumentError, "count must be a positive integer"
@@ -153,7 +154,7 @@ defmodule PathwaysRouter.Dev.Differential.Runner do
     results =
       Enum.map(0..(count - 1), fn i ->
         seed = base_seed + i
-        {stops, pathways, levels} = Generator.random_feed(seed)
+        {stops, pathways, levels} = Generator.random_feed(seed, feed_opts)
         feed = %{stops: stops, pathways: pathways, levels: levels}
 
         queries = generate_queries(feed)

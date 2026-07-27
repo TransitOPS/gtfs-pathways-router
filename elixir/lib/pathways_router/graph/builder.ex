@@ -294,8 +294,11 @@ defmodule PathwaysRouter.Graph.Builder do
         {1, [diag]}
 
       {fi, ti} ->
+        # C17/C44: level indices are doubles and `levels` is their raw difference. C80 puts
+        # the truncation on the `hopTime × levels` product, which Traversal applies — so
+        # rounding `levels` here would truncate twice and lose the fractional span.
         diff = abs(fi - ti)
-        levels = if diff > 0, do: max(1, trunc(diff)), else: 1
+        levels = if diff > 0, do: diff, else: 1
         {levels, []}
     end
   end

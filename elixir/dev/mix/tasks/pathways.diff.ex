@@ -24,7 +24,15 @@ defmodule Mix.Tasks.Pathways.Diff do
 
     batch_oracle = build_oracle()
 
-    report = Runner.run(seed: base_seed, count: count, batch_oracle: batch_oracle)
+    # The OTP oracle can only judge feeds it can ingest; the adversarial alphabet used by
+    # the ordering harnesses makes every query an oracle_failure.
+    report =
+      Runner.run(
+        seed: base_seed,
+        count: count,
+        batch_oracle: batch_oracle,
+        id_profile: :portable
+      )
     Mix.shell().info(Runner.format_report(report))
 
     if shrink? and report.mismatches > 0 do
