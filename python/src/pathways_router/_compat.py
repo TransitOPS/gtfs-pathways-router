@@ -26,7 +26,7 @@ SUPPORTED_CONTRACT_VERSION: str = "C1-C152;D1-D9"
 SUPPORTED_CORPUS_QUERY_VERSION: int = 1
 
 #: Common cross-language ordering grammar version (``corpus/vectors/ordering-v1.json``).
-SUPPORTED_ORDERING_VERSION: int = 1
+SUPPORTED_ORDERING_VERSION: str = "ordering-v1"
 
 
 __all__ = [

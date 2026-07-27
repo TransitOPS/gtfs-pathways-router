@@ -132,14 +132,14 @@ def test_fail_closed_exception_message_records_supported_version() -> None:
     ``_compat``, so a future grammar bump is visible at the failure site."""
     with pytest.raises(OrderingGrammarNotPublishedError) as excinfo:
         vertex_sort_bytes(object())
-    assert f"v{_compat.SUPPORTED_ORDERING_VERSION}" in str(excinfo.value)
+    assert _compat.SUPPORTED_ORDERING_VERSION in str(excinfo.value)
 
 
 def test_ordering_module_reexports_supported_version_from_compat() -> None:
     """INV-001 / cross-step-contract: ``_ordering`` consumes the shared
     version declared by ``_compat``, never a private copy."""
     assert _ordering.SUPPORTED_ORDERING_VERSION == _compat.SUPPORTED_ORDERING_VERSION
-    assert _ordering.SUPPORTED_ORDERING_VERSION == 1
+    assert _ordering.SUPPORTED_ORDERING_VERSION == "ordering-v1"
 
 
 # ---------------------------------------------------------------------------

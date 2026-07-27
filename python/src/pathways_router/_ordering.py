@@ -51,10 +51,10 @@ class OrderingGrammarNotPublishedError(RuntimeError):
     """Raised when ordering is invoked before the common grammar is published.
 
     The common versioned byte grammar at ``PORTING.md`` and
-    ``corpus/vectors/ordering-v{SUPPORTED_ORDERING_VERSION}.json`` is a
-    prerequisite for any cross-language deterministic ordering. Until it is
-    published, every ordering entry point fails closed rather than selecting a
-    Python-specific fallback encoding (INV-004 / CRIT-005).
+    ``corpus/vectors/{SUPPORTED_ORDERING_VERSION}.json`` is a prerequisite for
+    any cross-language deterministic ordering. Until it is published, every
+    ordering entry point fails closed rather than selecting a Python-specific
+    fallback encoding (INV-004 / CRIT-005).
 
     This is a programmer/setup error, not a routing failure, so it inherits
     ``RuntimeError`` rather than the public ``PathwaysRouterError`` hierarchy.
@@ -62,9 +62,9 @@ class OrderingGrammarNotPublishedError(RuntimeError):
 
 
 _ABSENT_PREREQUISITE_MESSAGE = (
-    f"common ordering-v{SUPPORTED_ORDERING_VERSION} byte grammar is not published; "
+    f"common {SUPPORTED_ORDERING_VERSION} byte grammar is not published; "
     "PORTING.md must define the versioned grammar and "
-    f"corpus/vectors/ordering-v{SUPPORTED_ORDERING_VERSION}.json must carry its "
+    f"corpus/vectors/{SUPPORTED_ORDERING_VERSION}.json must carry its "
     "vectors before any vertex or edge ordering is computed. Python does not "
     "provide a fallback encoding (INV-004 / CRIT-005)."
 )
@@ -85,7 +85,7 @@ def vertex_sort_bytes(vertex_key: object) -> bytes:
     of row order and Python runtime identity.
 
     The common owner publishes the exact byte grammar in ``PORTING.md`` and
-    its vectors at ``corpus/vectors/ordering-v{SUPPORTED_ORDERING_VERSION}.json``.
+    its vectors at ``corpus/vectors/{SUPPORTED_ORDERING_VERSION}.json``.
 
     Until the grammar is published, this function fails closed. Python does not
     implement a JSON, tuple-order, locale, object-identity, or
@@ -108,7 +108,7 @@ def edge_sort_bytes(edge_key: object) -> bytes:
 
     Architecture §4: outgoing edges are immutable tuples sorted by the common
     key. The common owner publishes the exact byte grammar in ``PORTING.md``
-    and its vectors at ``corpus/vectors/ordering-v{SUPPORTED_ORDERING_VERSION}.json``.
+    and its vectors at ``corpus/vectors/{SUPPORTED_ORDERING_VERSION}.json``.
 
     Until the grammar is published, this function fails closed. Python does not
     implement a JSON, tuple-order, locale, object-identity, or

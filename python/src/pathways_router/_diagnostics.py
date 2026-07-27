@@ -25,6 +25,7 @@ class DiagnosticCode(StrEnum):
     MISSING_COORDINATE = "missing_coordinate"
     UNRESOLVABLE_LEVEL = "unresolvable_level"
     ORPHAN_BOARDING_AREA = "orphan_boarding_area"
+    ILL_FORMED_ID = "ill_formed_id"
 
 
 def _freeze_detail(value: Any) -> Any:

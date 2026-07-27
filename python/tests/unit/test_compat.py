@@ -41,7 +41,10 @@ def test_supported_corpus_query_version_recorded() -> None:
 
 def test_supported_ordering_version_recorded() -> None:
     # corpus/vectors/ordering-v1.json is the only supported grammar version.
-    assert _compat.SUPPORTED_ORDERING_VERSION == 1
+    # The version identifier is the string "ordering-v1", matching the vectors
+    # file's ordering_version field (not an int that would never match it).
+    assert _compat.SUPPORTED_ORDERING_VERSION == "ordering-v1"
+    assert isinstance(_compat.SUPPORTED_ORDERING_VERSION, str)
 
 
 def test_compat_constants_are_immodule_level_scalars() -> None:

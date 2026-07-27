@@ -267,6 +267,36 @@ def _to_required_id(value: object, kind: str) -> str:
     return blanked
 
 
+def _is_well_formed_utf8(value: str) -> bool:
+    """Return True iff ``value`` is a well-formed Unicode scalar sequence.
+
+    A Python ``str`` may hold a lone surrogate (for example ``"\\ud800"`` via
+    ``surrogateescape`` or a literal). Such a string is not a well-formed
+    scalar sequence and ``.encode("utf-8")`` raises :class:`UnicodeEncodeError`.
+    Ordering treats well-formed UTF-8 as a precondition; the feed boundary
+    therefore drops the entity with an ``ill_formed_id`` diagnostic rather than
+    letting the fault reach ``_ordering`` as a build abort (D5).
+
+    Never uses ``errors="replace"``, ``errors="ignore"``, or ``surrogatepass``:
+    replacement would make the encoder non-injective.
+    """
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
+    return True
+
+
+def _ill_formed_id_diagnostic(*, entity_type: str, entity_id: str) -> Diagnostic:
+    return Diagnostic(
+        severity=DiagnosticSeverity.WARNING,
+        code=DiagnosticCode.ILL_FORMED_ID,
+        entity_type=entity_type,
+        entity_id=entity_id,
+        message="Entity id is not valid UTF-8",
+    )
+
+
 def _detail_value(value: object) -> Any:
     """Coerce a raw row value into a Diagnostic-detail-safe form."""
     if isinstance(value, (str, int, float, bool)):
@@ -317,8 +347,13 @@ def _default_stop_name(location_type: int, name: str | None) -> str | None:
 
 def _parse_stop_row(
     row: Mapping[str, object], diagnostics: list[Diagnostic]
-) -> _StopRecord:
+) -> _StopRecord | None:
     stop_id = _to_required_id(row.get("stop_id"), "stop")
+    if not _is_well_formed_utf8(stop_id):
+        diagnostics.append(
+            _ill_formed_id_diagnostic(entity_type="stop", entity_id=stop_id)
+        )
+        return None
     location_type = _to_optional_int(row.get("location_type")) or 0
     accessibility, wb_diags = _normalize_wheelchair_boarding(
         row.get("wheelchair_boarding"), stop_id
@@ -359,7 +394,11 @@ def _build_stop_records(
     rows: tuple[Mapping[str, object], ...],
     diagnostics: list[Diagnostic],
 ) -> Mapping[str, _StopRecord]:
-    parsed = [_parse_stop_row(row, diagnostics) for row in rows]
+    parsed: list[_StopRecord] = []
+    for row in rows:
+        record = _parse_stop_row(row, diagnostics)
+        if record is not None:
+            parsed.append(record)
     stops_by_id = _deduplicate(parsed, key=lambda r: r.stop_id, kind="stop")
     # Apply coordinate inheritance and name defaults on the deduplicated set.
     resolved: dict[str, _StopRecord] = {}
@@ -399,8 +438,15 @@ def _build_stop_records(
 # ---------------------------------------------------------------------------
 
 
-def _parse_level_row(row: Mapping[str, object]) -> _LevelRecord:
+def _parse_level_row(
+    row: Mapping[str, object], diagnostics: list[Diagnostic]
+) -> _LevelRecord | None:
     level_id = _to_required_id(row.get("level_id"), "level")
+    if not _is_well_formed_utf8(level_id):
+        diagnostics.append(
+            _ill_formed_id_diagnostic(entity_type="level", entity_id=level_id)
+        )
+        return None
     index = _to_optional_float(row.get("level_index"))
     if index is None:
         index = 0.0
@@ -414,9 +460,14 @@ def _parse_level_row(row: Mapping[str, object]) -> _LevelRecord:
 def _build_level_records(
     rows: tuple[Mapping[str, object], ...],
     stops_by_id: Mapping[str, _StopRecord],
+    diagnostics: list[Diagnostic],
 ) -> Mapping[str, _LevelRecord]:
     """C17: only levels referenced by ``stops.level_id`` are retained."""
-    parsed = [_parse_level_row(row) for row in rows]
+    parsed: list[_LevelRecord] = []
+    for row in rows:
+        record = _parse_level_row(row, diagnostics)
+        if record is not None:
+            parsed.append(record)
     levels_by_id = _deduplicate(parsed, key=lambda r: r.level_id, kind="level")
     referenced: set[str] = {
         stop.level_id for stop in stops_by_id.values() if stop.level_id is not None
@@ -491,6 +542,11 @@ def _parse_pathway_row(
                 entity_id=None,
                 message="blank or absent pathway_id",
             )
+        )
+        return None
+    if not _is_well_formed_utf8(pathway_id):
+        diagnostics.append(
+            _ill_formed_id_diagnostic(entity_type="pathway", entity_id=pathway_id)
         )
         return None
     # Per-row mode check: emit the diagnostic even if endpoint checks drop
@@ -669,7 +725,7 @@ def load(
     level_rows = tuple(_validate_row(row) for row in levels)
 
     stops_by_id = _build_stop_records(stop_rows, diagnostics)
-    levels_by_id = _build_level_records(level_rows, stops_by_id)
+    levels_by_id = _build_level_records(level_rows, stops_by_id, diagnostics)
     pathways_by_id = _build_pathway_records(pathway_rows, stops_by_id, diagnostics)
 
     _check_unresolvable_levels(stops_by_id, levels_by_id, diagnostics)

@@ -1317,3 +1317,122 @@ def test_blank_signposted_as_becomes_none() -> None:
         pathways=[pathway_row(signposted_as="   ")],
     )
     assert result.feed._pathways["PW1"].signposted_as is None
+
+
+# ---------------------------------------------------------------------------
+# Ill-formed entity IDs (ordering-v1 feed boundary / D5)
+# ---------------------------------------------------------------------------
+
+
+_LONE_HIGH_SURROGATE = "\ud800"
+
+
+def test_ill_formed_stop_id_emits_warning_and_drops_entity() -> None:
+    """A lone-surrogate stop_id loads without raising, yields one warning, and
+    is absent from the feed so ordering never sees a precondition violation."""
+    result = load(
+        stops=[
+            stop_row(stop_id=_LONE_HIGH_SURROGATE),
+            stop_row(stop_id="S1", stop_lat=40.0, stop_lon=-75.0),
+            stop_row(stop_id="S2", stop_lat=40.001, stop_lon=-75.0),
+        ],
+        pathways=[pathway_row(pathway_id="PW1", from_stop_id="S1", to_stop_id="S2")],
+    )
+    ill = _by_code(result.diagnostics).get(DiagnosticCode.ILL_FORMED_ID, [])
+    assert len(ill) == 1
+    assert ill[0].severity is DiagnosticSeverity.WARNING
+    assert ill[0].entity_type == "stop"
+    assert ill[0].entity_id == _LONE_HIGH_SURROGATE
+    assert ill[0].message == "Entity id is not valid UTF-8"
+    assert _LONE_HIGH_SURROGATE not in result.feed._stops
+    assert "S1" in result.feed._stops
+    assert "S2" in result.feed._stops
+    assert "PW1" in result.feed._pathways
+
+
+def test_ill_formed_pathway_id_emits_warning_and_drops_entity() -> None:
+    result = load(
+        stops=[
+            stop_row(stop_id="S1", stop_lat=40.0, stop_lon=-75.0),
+            stop_row(stop_id="S2", stop_lat=40.001, stop_lon=-75.0),
+        ],
+        pathways=[
+            pathway_row(
+                pathway_id=_LONE_HIGH_SURROGATE,
+                from_stop_id="S1",
+                to_stop_id="S2",
+            ),
+            pathway_row(pathway_id="PW1", from_stop_id="S1", to_stop_id="S2"),
+        ],
+    )
+    ill = _by_code(result.diagnostics).get(DiagnosticCode.ILL_FORMED_ID, [])
+    assert len(ill) == 1
+    assert ill[0].entity_type == "pathway"
+    assert ill[0].entity_id == _LONE_HIGH_SURROGATE
+    assert ill[0].message == "Entity id is not valid UTF-8"
+    assert _LONE_HIGH_SURROGATE not in result.feed._pathways
+    assert "PW1" in result.feed._pathways
+
+
+def test_ill_formed_level_id_emits_warning_and_drops_entity() -> None:
+    result = load(
+        stops=[
+            stop_row(
+                stop_id="S1",
+                stop_lat=40.0,
+                stop_lon=-75.0,
+                level_id="L1",
+            ),
+            stop_row(stop_id="S2", stop_lat=40.001, stop_lon=-75.0),
+        ],
+        pathways=[pathway_row(pathway_id="PW1", from_stop_id="S1", to_stop_id="S2")],
+        levels=[
+            level_row(level_id=_LONE_HIGH_SURROGATE, level_index=1.0),
+            level_row(level_id="L1", level_index=0.0),
+        ],
+    )
+    ill = _by_code(result.diagnostics).get(DiagnosticCode.ILL_FORMED_ID, [])
+    assert len(ill) == 1
+    assert ill[0].entity_type == "level"
+    assert ill[0].entity_id == _LONE_HIGH_SURROGATE
+    assert ill[0].message == "Entity id is not valid UTF-8"
+    assert _LONE_HIGH_SURROGATE not in result.feed._levels
+    assert "L1" in result.feed._levels
+
+
+def test_well_formed_entities_remain_routable_after_ill_formed_drops() -> None:
+    """Dropping ill-formed IDs does not abort the load; remaining entities form
+    a usable feed for later graph/search steps (D5 degradation)."""
+    from pathways_router._graph import build
+
+    result = load(
+        stops=[
+            stop_row(stop_id=_LONE_HIGH_SURROGATE),
+            stop_row(stop_id="S1", stop_lat=40.0, stop_lon=-75.0),
+            stop_row(stop_id="S2", stop_lat=40.001, stop_lon=-75.0),
+        ],
+        pathways=[
+            pathway_row(
+                pathway_id=_LONE_HIGH_SURROGATE,
+                from_stop_id="S1",
+                to_stop_id="S2",
+            ),
+            pathway_row(
+                pathway_id="PW1",
+                from_stop_id="S1",
+                to_stop_id="S2",
+                length=10.0,
+                traversal_time=10,
+            ),
+        ],
+        levels=[level_row(level_id=_LONE_HIGH_SURROGATE)],
+    )
+    ill = _by_code(result.diagnostics).get(DiagnosticCode.ILL_FORMED_ID, [])
+    assert len(ill) == 3
+    assert set(_feed_stop_ids(result.feed)) == {"S1", "S2"}
+    assert set(_feed_pathway_ids(result.feed)) == {"PW1"}
+    assert _feed_level_ids(result.feed) == []
+    built = build(result.feed)
+    assert built.graph is not None
+    assert "S1" in {v.id for v in built.graph._vertices}
+    assert "S2" in {v.id for v in built.graph._vertices}

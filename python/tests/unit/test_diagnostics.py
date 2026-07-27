@@ -20,7 +20,7 @@ def test_severity_is_closed_error_warning_pair() -> None:
     assert {member.value for member in DiagnosticSeverity} == {"error", "warning"}
 
 
-def test_diagnostic_code_enum_has_exactly_eight_closed_values() -> None:
+def test_diagnostic_code_enum_has_exactly_nine_closed_values() -> None:
     expected = {
         "blank_pathway_id",
         "invalid_endpoint_location_type",
@@ -30,6 +30,7 @@ def test_diagnostic_code_enum_has_exactly_eight_closed_values() -> None:
         "missing_coordinate",
         "unresolvable_level",
         "orphan_boarding_area",
+        "ill_formed_id",
     }
     actual = {member.name: member.value for member in DiagnosticCode}
     assert set(actual) == {
@@ -41,8 +42,24 @@ def test_diagnostic_code_enum_has_exactly_eight_closed_values() -> None:
         "MISSING_COORDINATE",
         "UNRESOLVABLE_LEVEL",
         "ORPHAN_BOARDING_AREA",
+        "ILL_FORMED_ID",
     }
     assert set(actual.values()) == expected
+
+
+def test_ill_formed_id_code_value_and_message_contract() -> None:
+    """ILL_FORMED_ID is WARNING severity with the fixed message from the
+    ordering-v1 feed-boundary rule (D5: diagnostics, not build abort)."""
+    assert DiagnosticCode.ILL_FORMED_ID.value == "ill_formed_id"
+    diag = Diagnostic(
+        severity=DiagnosticSeverity.WARNING,
+        code=DiagnosticCode.ILL_FORMED_ID,
+        entity_type="stop",
+        entity_id="\ud800",
+        message="Entity id is not valid UTF-8",
+    )
+    assert diag.severity is DiagnosticSeverity.WARNING
+    assert diag.message == "Entity id is not valid UTF-8"
 
 
 def test_diagnostic_dataclass_is_frozen_and_slotted() -> None:
