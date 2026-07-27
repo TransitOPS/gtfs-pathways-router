@@ -59,5 +59,7014 @@
       {"id":"one","weight":1.0,"bytes_hex":"bff0000000000000"},
       {"id":"large-positive","weight":1e300,"bytes_hex":"fe37e43c8800759c"}
     ]
-  }
+  },
+  "conformance": {
+  "generator": {
+    "seed": 1,
+    "count": 512
+  },
+  "encode": [
+    {
+      "id": "generated-000",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": "é-0-140892"
+      },
+      "bytes_hex": "760073746f7000c3a92d302d31343038393200"
+    },
+    {
+      "id": "generated-001",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": ""
+      },
+      "bytes_hex": "7600656e7472616e63650000"
+    },
+    {
+      "id": "generated-002",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "id:2:888599"
+      },
+      "bytes_hex": "7600706174687761795f6e6f64650069643a323a38383835393900"
+    },
+    {
+      "id": "generated-003",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": ""
+      },
+      "bytes_hex": "7600626f617264696e675f617265610000"
+    },
+    {
+      "id": "generated-004",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "stop",
+          "id": "id-4-800876"
+        },
+        "pathway_id": "id:4:800877"
+      },
+      "bytes_hex": "7600656c657661746f725f686f700073746f700069642d342d3830303837360069643a343a38303038373700"
+    },
+    {
+      "id": "generated-005",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "pathway_node",
+          "id": "P5"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "é-6-66174"
+        },
+        "pathway_id": "é-5-66175"
+      },
+      "bytes_hex": "65007061746877617900706174687761795f6e6f64650050350073746f7000c3a92d362d363631373400c3a92d352d363631373500"
+    },
+    {
+      "id": "generated-006",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "pathway_node",
+          "id": "P6"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "é-7-267461"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f61726400706174687761795f6e6f64650050360073746f7000c3a92d372d32363734363100"
+    },
+    {
+      "id": "generated-007",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "pathway_node",
+          "id": "7-123647"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "id-8-123648"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f7000706174687761795f6e6f646500372d3132333634370073746f700069642d382d31323336343800"
+    },
+    {
+      "id": "generated-008",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "pathway_node",
+          "id": "8-519502"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "id-9-519503"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c6967687400706174687761795f6e6f646500382d3531393530320073746f700069642d392d35313935303300"
+    },
+    {
+      "id": "generated-009",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": "id-9-797927"
+      },
+      "bytes_hex": "760073746f700069642d392d37393739323700"
+    },
+    {
+      "id": "generated-010",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "id-10-471326"
+      },
+      "bytes_hex": "7600656e7472616e63650069642d31302d34373133323600"
+    },
+    {
+      "id": "generated-011",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "🚇-11-495186"
+      },
+      "bytes_hex": "7600706174687761795f6e6f646500f09f9a872d31312d34393531383600"
+    },
+    {
+      "id": "generated-012",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": "id:12:683245"
+      },
+      "bytes_hex": "7600626f617264696e675f617265610069643a31323a36383332343500"
+    },
+    {
+      "id": "generated-013",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "entrance",
+          "id": "🚇-13-398056"
+        },
+        "pathway_id": "13-398057"
+      },
+      "bytes_hex": "7600656c657661746f725f686f7000656e7472616e636500f09f9a872d31332d3339383035360031332d33393830353700"
+    },
+    {
+      "id": "generated-014",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "boarding_area",
+          "id": "P14\u0000827037"
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "🚇-15-827038"
+        },
+        "pathway_id": "🚇-14-827039"
+      },
+      "bytes_hex": "65007061746877617900626f617264696e675f617265610050313400ff38323730333700656e7472616e636500f09f9a872d31352d38323730333800f09f9a872d31342d38323730333900"
+    },
+    {
+      "id": "generated-015",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "entrance",
+          "id": "id:15:220154"
+        },
+        "to": {
+          "kind": "boarding_area",
+          "id": "P16\u0000220155"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f61726400656e7472616e63650069643a31353a32323031353400626f617264696e675f617265610050313600ff32323031353500"
+    },
+    {
+      "id": "generated-016",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "boarding_area",
+          "id": "P16\u000098419"
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "🚇-17-98420"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f7000626f617264696e675f617265610050313600ff393834313900656e7472616e636500f09f9a872d31372d393834323000"
+    },
+    {
+      "id": "generated-017",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "stop",
+          "id": "é-17-511555"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "18-511556"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c696768740073746f7000c3a92d31372d35313135353500706174687761795f6e6f64650031382d35313135353600"
+    },
+    {
+      "id": "generated-018",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": ""
+      },
+      "bytes_hex": "760073746f700000"
+    },
+    {
+      "id": "generated-019",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "P19"
+      },
+      "bytes_hex": "7600656e7472616e63650050313900"
+    },
+    {
+      "id": "generated-020",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "id-20-876364"
+      },
+      "bytes_hex": "7600706174687761795f6e6f64650069642d32302d38373633363400"
+    },
+    {
+      "id": "generated-021",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": "21-408745"
+      },
+      "bytes_hex": "7600626f617264696e675f617265610032312d34303837343500"
+    },
+    {
+      "id": "generated-022",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "stop",
+          "id": "é-22-453790"
+        },
+        "pathway_id": "🚇-22-453791"
+      },
+      "bytes_hex": "7600656c657661746f725f686f700073746f7000c3a92d32322d34353337393000f09f9a872d32322d34353337393100"
+    },
+    {
+      "id": "generated-023",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "stop",
+          "id": "id-23-636945"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "P24"
+        },
+        "pathway_id": "P23"
+      },
+      "bytes_hex": "6500706174687761790073746f700069642d32332d36333639343500706174687761795f6e6f6465005032340050323300"
+    },
+    {
+      "id": "generated-024",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "entrance",
+          "id": "🚇-24-799309"
+        },
+        "to": {
+          "kind": "boarding_area",
+          "id": ""
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f61726400656e7472616e636500f09f9a872d32342d37393933303900626f617264696e675f617265610000"
+    },
+    {
+      "id": "generated-025",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "entrance",
+          "id": "id:25:804424"
+        },
+        "to": {
+          "kind": "boarding_area",
+          "id": "P26\u0000804425"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f7000656e7472616e63650069643a32353a38303434323400626f617264696e675f617265610050323600ff38303434323500"
+    },
+    {
+      "id": "generated-026",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "boarding_area",
+          "id": "P26\u00002209"
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "🚇-27-2210"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c6967687400626f617264696e675f617265610050323600ff3232303900656e7472616e636500f09f9a872d32372d3232313000"
+    },
+    {
+      "id": "generated-027",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": "🚇-27-729634"
+      },
+      "bytes_hex": "760073746f7000f09f9a872d32372d37323936333400"
+    },
+    {
+      "id": "generated-028",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "P28\u0000467023"
+      },
+      "bytes_hex": "7600656e7472616e63650050323800ff34363730323300"
+    },
+    {
+      "id": "generated-029",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "id:29:279268"
+      },
+      "bytes_hex": "7600706174687761795f6e6f64650069643a32393a32373932363800"
+    },
+    {
+      "id": "generated-030",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": "é-30-756590"
+      },
+      "bytes_hex": "7600626f617264696e675f6172656100c3a92d33302d37353635393000"
+    },
+    {
+      "id": "generated-031",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "boarding_area",
+          "id": ""
+        },
+        "pathway_id": "id-31-840777"
+      },
+      "bytes_hex": "7600656c657661746f725f686f7000626f617264696e675f61726561000069642d33312d38343037373700"
+    },
+    {
+      "id": "generated-032",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "boarding_area",
+          "id": "P32\u0000239875"
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "🚇-33-239876"
+        },
+        "pathway_id": "🚇-32-239877"
+      },
+      "bytes_hex": "65007061746877617900626f617264696e675f617265610050333200ff32333938373500656e7472616e636500f09f9a872d33332d32333938373600f09f9a872d33322d32333938373700"
+    },
+    {
+      "id": "generated-033",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "boarding_area",
+          "id": ""
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "id:34:619871"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f61726400626f617264696e675f617265610000656e7472616e63650069643a33343a36313938373100"
+    },
+    {
+      "id": "generated-034",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "boarding_area",
+          "id": ""
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "id:35:991190"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f7000626f617264696e675f617265610000656e7472616e63650069643a33353a39393131393000"
+    },
+    {
+      "id": "generated-035",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "stop",
+          "id": "é-35-107193"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "36-107194"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c696768740073746f7000c3a92d33352d31303731393300706174687761795f6e6f64650033362d31303731393400"
+    },
+    {
+      "id": "generated-036",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": "é-36-945216"
+      },
+      "bytes_hex": "760073746f7000c3a92d33362d39343532313600"
+    },
+    {
+      "id": "generated-037",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": ""
+      },
+      "bytes_hex": "7600656e7472616e63650000"
+    },
+    {
+      "id": "generated-038",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "P38"
+      },
+      "bytes_hex": "7600706174687761795f6e6f64650050333800"
+    },
+    {
+      "id": "generated-039",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": "39-23407"
+      },
+      "bytes_hex": "7600626f617264696e675f617265610033392d323334303700"
+    },
+    {
+      "id": "generated-040",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "pathway_node",
+          "id": "P40"
+        },
+        "pathway_id": "P40\u000026683"
+      },
+      "bytes_hex": "7600656c657661746f725f686f7000706174687761795f6e6f6465005034300050343000ff323636383300"
+    },
+    {
+      "id": "generated-041",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "stop",
+          "id": "é-41-681099"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "42-681100"
+        },
+        "pathway_id": "41-681101"
+      },
+      "bytes_hex": "6500706174687761790073746f7000c3a92d34312d36383130393900706174687761795f6e6f64650034322d3638313130300034312d36383131303100"
+    },
+    {
+      "id": "generated-042",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "boarding_area",
+          "id": "P42\u0000567713"
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "🚇-43-567714"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f61726400626f617264696e675f617265610050343200ff35363737313300656e7472616e636500f09f9a872d34332d35363737313400"
+    },
+    {
+      "id": "generated-043",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "stop",
+          "id": "id-43-9653"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "P44"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f700073746f700069642d34332d3936353300706174687761795f6e6f64650050343400"
+    },
+    {
+      "id": "generated-044",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "pathway_node",
+          "id": "44-984770"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "id-45-984771"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c6967687400706174687761795f6e6f64650034342d3938343737300073746f700069642d34352d39383437373100"
+    },
+    {
+      "id": "generated-045",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": "45-924041"
+      },
+      "bytes_hex": "760073746f700034352d39323430343100"
+    },
+    {
+      "id": "generated-046",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "id-46-399722"
+      },
+      "bytes_hex": "7600656e7472616e63650069642d34362d33393937323200"
+    },
+    {
+      "id": "generated-047",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "47-719831"
+      },
+      "bytes_hex": "7600706174687761795f6e6f64650034372d37313938333100"
+    },
+    {
+      "id": "generated-048",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": "id:48:227121"
+      },
+      "bytes_hex": "7600626f617264696e675f617265610069643a34383a32323731323100"
+    },
+    {
+      "id": "generated-049",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "boarding_area",
+          "id": ""
+        },
+        "pathway_id": "id-49-442623"
+      },
+      "bytes_hex": "7600656c657661746f725f686f7000626f617264696e675f61726561000069642d34392d34343236323300"
+    },
+    {
+      "id": "generated-050",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "pathway_node",
+          "id": "P50"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "é-51-761113"
+        },
+        "pathway_id": "é-50-761114"
+      },
+      "bytes_hex": "65007061746877617900706174687761795f6e6f6465005035300073746f7000c3a92d35312d37363131313300c3a92d35302d37363131313400"
+    },
+    {
+      "id": "generated-051",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "boarding_area",
+          "id": ""
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "id:52:30453"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f61726400626f617264696e675f617265610000656e7472616e63650069643a35323a333034353300"
+    },
+    {
+      "id": "generated-052",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "stop",
+          "id": "id-52-553260"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "P53"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f700073746f700069642d35322d35353332363000706174687761795f6e6f64650050353300"
+    },
+    {
+      "id": "generated-053",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "pathway_node",
+          "id": "P53"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "é-54-232462"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c6967687400706174687761795f6e6f6465005035330073746f7000c3a92d35342d32333234363200"
+    },
+    {
+      "id": "generated-054",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": "🚇-54-800799"
+      },
+      "bytes_hex": "760073746f7000f09f9a872d35342d38303037393900"
+    },
+    {
+      "id": "generated-055",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "55-459159"
+      },
+      "bytes_hex": "7600656e7472616e63650035352d34353931353900"
+    },
+    {
+      "id": "generated-056",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "é-56-984788"
+      },
+      "bytes_hex": "7600706174687761795f6e6f646500c3a92d35362d39383437383800"
+    },
+    {
+      "id": "generated-057",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": "P57"
+      },
+      "bytes_hex": "7600626f617264696e675f617265610050353700"
+    },
+    {
+      "id": "generated-058",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "pathway_node",
+          "id": "58-579716"
+        },
+        "pathway_id": ""
+      },
+      "bytes_hex": "7600656c657661746f725f686f7000706174687761795f6e6f64650035382d3537393731360000"
+    },
+    {
+      "id": "generated-059",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "pathway_node",
+          "id": "P59"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "é-60-244408"
+        },
+        "pathway_id": "é-59-244409"
+      },
+      "bytes_hex": "65007061746877617900706174687761795f6e6f6465005035390073746f7000c3a92d36302d32343434303800c3a92d35392d32343434303900"
+    },
+    {
+      "id": "generated-060",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "pathway_node",
+          "id": "P60"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "é-61-362495"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f61726400706174687761795f6e6f6465005036300073746f7000c3a92d36312d33363234393500"
+    },
+    {
+      "id": "generated-061",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "boarding_area",
+          "id": ""
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "id:62:242083"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f7000626f617264696e675f617265610000656e7472616e63650069643a36323a32343230383300"
+    },
+    {
+      "id": "generated-062",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "pathway_node",
+          "id": "62-709728"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "id-63-709729"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c6967687400706174687761795f6e6f64650036322d3730393732380073746f700069642d36332d37303937323900"
+    },
+    {
+      "id": "generated-063",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": "id-63-229409"
+      },
+      "bytes_hex": "760073746f700069642d36332d32323934303900"
+    },
+    {
+      "id": "generated-064",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "id-64-797912"
+      },
+      "bytes_hex": "7600656e7472616e63650069642d36342d37393739313200"
+    },
+    {
+      "id": "generated-065",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "P65\u0000481930"
+      },
+      "bytes_hex": "7600706174687761795f6e6f64650050363500ff34383139333000"
+    },
+    {
+      "id": "generated-066",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": ""
+      },
+      "bytes_hex": "7600626f617264696e675f617265610000"
+    },
+    {
+      "id": "generated-067",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "pathway_node",
+          "id": "67-303859"
+        },
+        "pathway_id": ""
+      },
+      "bytes_hex": "7600656c657661746f725f686f7000706174687761795f6e6f64650036372d3330333835390000"
+    },
+    {
+      "id": "generated-068",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "entrance",
+          "id": "🚇-68-971513"
+        },
+        "to": {
+          "kind": "boarding_area",
+          "id": ""
+        },
+        "pathway_id": ""
+      },
+      "bytes_hex": "65007061746877617900656e7472616e636500f09f9a872d36382d39373135313300626f617264696e675f61726561000000"
+    },
+    {
+      "id": "generated-069",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "boarding_area",
+          "id": "P69\u000022534"
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "🚇-70-22535"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f61726400626f617264696e675f617265610050363900ff323235333400656e7472616e636500f09f9a872d37302d323235333500"
+    },
+    {
+      "id": "generated-070",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "boarding_area",
+          "id": "P70\u0000436397"
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "🚇-71-436398"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f7000626f617264696e675f617265610050373000ff34333633393700656e7472616e636500f09f9a872d37312d34333633393800"
+    },
+    {
+      "id": "generated-071",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "stop",
+          "id": "id-71-878265"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "P72"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c696768740073746f700069642d37312d38373832363500706174687761795f6e6f64650050373200"
+    },
+    {
+      "id": "generated-072",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": "P72\u0000960779"
+      },
+      "bytes_hex": "760073746f700050373200ff39363037373900"
+    },
+    {
+      "id": "generated-073",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "73-583485"
+      },
+      "bytes_hex": "7600656e7472616e63650037332d35383334383500"
+    },
+    {
+      "id": "generated-074",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "P74\u0000966985"
+      },
+      "bytes_hex": "7600706174687761795f6e6f64650050373400ff39363639383500"
+    },
+    {
+      "id": "generated-075",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": "P75"
+      },
+      "bytes_hex": "7600626f617264696e675f617265610050373500"
+    },
+    {
+      "id": "generated-076",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "pathway_node",
+          "id": "76-104858"
+        },
+        "pathway_id": ""
+      },
+      "bytes_hex": "7600656c657661746f725f686f7000706174687761795f6e6f64650037362d3130343835380000"
+    },
+    {
+      "id": "generated-077",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "pathway_node",
+          "id": "77-194937"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "id-78-194938"
+        },
+        "pathway_id": "id-77-194939"
+      },
+      "bytes_hex": "65007061746877617900706174687761795f6e6f64650037372d3139343933370073746f700069642d37382d3139343933380069642d37372d31393439333900"
+    },
+    {
+      "id": "generated-078",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "boarding_area",
+          "id": "P78\u0000659925"
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "🚇-79-659926"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f61726400626f617264696e675f617265610050373800ff36353939323500656e7472616e636500f09f9a872d37392d36353939323600"
+    },
+    {
+      "id": "generated-079",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "pathway_node",
+          "id": "79-758791"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "id-80-758792"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f7000706174687761795f6e6f64650037392d3735383739310073746f700069642d38302d37353837393200"
+    },
+    {
+      "id": "generated-080",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "stop",
+          "id": "id-80-901720"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "P81"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c696768740073746f700069642d38302d39303137323000706174687761795f6e6f64650050383100"
+    },
+    {
+      "id": "generated-081",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": "🚇-81-310788"
+      },
+      "bytes_hex": "760073746f7000f09f9a872d38312d33313037383800"
+    },
+    {
+      "id": "generated-082",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "🚇-82-126763"
+      },
+      "bytes_hex": "7600656e7472616e636500f09f9a872d38322d31323637363300"
+    },
+    {
+      "id": "generated-083",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "id:83:779246"
+      },
+      "bytes_hex": "7600706174687761795f6e6f64650069643a38333a37373932343600"
+    },
+    {
+      "id": "generated-084",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": "🚇-84-348857"
+      },
+      "bytes_hex": "7600626f617264696e675f6172656100f09f9a872d38342d33343838353700"
+    },
+    {
+      "id": "generated-085",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "stop",
+          "id": "é-85-939079"
+        },
+        "pathway_id": "🚇-85-939080"
+      },
+      "bytes_hex": "7600656c657661746f725f686f700073746f7000c3a92d38352d39333930373900f09f9a872d38352d39333930383000"
+    },
+    {
+      "id": "generated-086",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "pathway_node",
+          "id": "P86"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "é-87-756533"
+        },
+        "pathway_id": "é-86-756534"
+      },
+      "bytes_hex": "65007061746877617900706174687761795f6e6f6465005038360073746f7000c3a92d38372d37353635333300c3a92d38362d37353635333400"
+    },
+    {
+      "id": "generated-087",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "pathway_node",
+          "id": "P87"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "é-88-745740"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f61726400706174687761795f6e6f6465005038370073746f7000c3a92d38382d37343537343000"
+    },
+    {
+      "id": "generated-088",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "boarding_area",
+          "id": ""
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "id:89:525128"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f7000626f617264696e675f617265610000656e7472616e63650069643a38393a35323531323800"
+    },
+    {
+      "id": "generated-089",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "boarding_area",
+          "id": "P89\u0000981930"
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "🚇-90-981931"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c6967687400626f617264696e675f617265610050383900ff39383139333000656e7472616e636500f09f9a872d39302d39383139333100"
+    },
+    {
+      "id": "generated-090",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": "90-442612"
+      },
+      "bytes_hex": "760073746f700039302d34343236313200"
+    },
+    {
+      "id": "generated-091",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "id-91-532381"
+      },
+      "bytes_hex": "7600656e7472616e63650069642d39312d35333233383100"
+    },
+    {
+      "id": "generated-092",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "id-92-870356"
+      },
+      "bytes_hex": "7600706174687761795f6e6f64650069642d39322d38373033353600"
+    },
+    {
+      "id": "generated-093",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": "é-93-954399"
+      },
+      "bytes_hex": "7600626f617264696e675f6172656100c3a92d39332d39353433393900"
+    },
+    {
+      "id": "generated-094",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "entrance",
+          "id": "id:94:702867"
+        },
+        "pathway_id": "P94"
+      },
+      "bytes_hex": "7600656c657661746f725f686f7000656e7472616e63650069643a39343a3730323836370050393400"
+    },
+    {
+      "id": "generated-095",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "boarding_area",
+          "id": ""
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "id:96:199073"
+        },
+        "pathway_id": "id:95:199074"
+      },
+      "bytes_hex": "65007061746877617900626f617264696e675f617265610000656e7472616e63650069643a39363a3139393037330069643a39353a31393930373400"
+    },
+    {
+      "id": "generated-096",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "entrance",
+          "id": "id:96:318105"
+        },
+        "to": {
+          "kind": "boarding_area",
+          "id": "P97\u0000318106"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f61726400656e7472616e63650069643a39363a33313831303500626f617264696e675f617265610050393700ff33313831303600"
+    },
+    {
+      "id": "generated-097",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "stop",
+          "id": "é-97-297963"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "98-297964"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f700073746f7000c3a92d39372d32393739363300706174687761795f6e6f64650039382d32393739363400"
+    },
+    {
+      "id": "generated-098",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "entrance",
+          "id": "🚇-98-616123"
+        },
+        "to": {
+          "kind": "boarding_area",
+          "id": ""
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c6967687400656e7472616e636500f09f9a872d39382d36313631323300626f617264696e675f617265610000"
+    },
+    {
+      "id": "generated-099",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": "99-925347"
+      },
+      "bytes_hex": "760073746f700039392d39323533343700"
+    },
+    {
+      "id": "generated-100",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "id-100-523620"
+      },
+      "bytes_hex": "7600656e7472616e63650069642d3130302d35323336323000"
+    },
+    {
+      "id": "generated-101",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "é-101-887303"
+      },
+      "bytes_hex": "7600706174687761795f6e6f646500c3a92d3130312d38383733303300"
+    },
+    {
+      "id": "generated-102",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": "P102"
+      },
+      "bytes_hex": "7600626f617264696e675f61726561005031303200"
+    },
+    {
+      "id": "generated-103",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "stop",
+          "id": "é-103-529829"
+        },
+        "pathway_id": "🚇-103-529830"
+      },
+      "bytes_hex": "7600656c657661746f725f686f700073746f7000c3a92d3130332d35323938323900f09f9a872d3130332d35323938333000"
+    },
+    {
+      "id": "generated-104",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "pathway_node",
+          "id": "104-412462"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "id-105-412463"
+        },
+        "pathway_id": "id-104-412464"
+      },
+      "bytes_hex": "65007061746877617900706174687761795f6e6f6465003130342d3431323436320073746f700069642d3130352d3431323436330069642d3130342d34313234363400"
+    },
+    {
+      "id": "generated-105",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "boarding_area",
+          "id": ""
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "id:106:617615"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f61726400626f617264696e675f617265610000656e7472616e63650069643a3130363a36313736313500"
+    },
+    {
+      "id": "generated-106",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "stop",
+          "id": "é-106-894738"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "107-894739"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f700073746f7000c3a92d3130362d38393437333800706174687761795f6e6f6465003130372d38393437333900"
+    },
+    {
+      "id": "generated-107",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "pathway_node",
+          "id": "107-36203"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "id-108-36204"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c6967687400706174687761795f6e6f6465003130372d33363230330073746f700069642d3130382d333632303400"
+    },
+    {
+      "id": "generated-108",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": ""
+      },
+      "bytes_hex": "760073746f700000"
+    },
+    {
+      "id": "generated-109",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "id:109:254532"
+      },
+      "bytes_hex": "7600656e7472616e63650069643a3130393a32353435333200"
+    },
+    {
+      "id": "generated-110",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "id:110:779859"
+      },
+      "bytes_hex": "7600706174687761795f6e6f64650069643a3131303a37373938353900"
+    },
+    {
+      "id": "generated-111",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": "P111"
+      },
+      "bytes_hex": "7600626f617264696e675f61726561005031313100"
+    },
+    {
+      "id": "generated-112",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "boarding_area",
+          "id": ""
+        },
+        "pathway_id": "id-112-423928"
+      },
+      "bytes_hex": "7600656c657661746f725f686f7000626f617264696e675f61726561000069642d3131322d34323339323800"
+    },
+    {
+      "id": "generated-113",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "entrance",
+          "id": "id:113:434440"
+        },
+        "to": {
+          "kind": "boarding_area",
+          "id": "P114\u0000434441"
+        },
+        "pathway_id": "P113\u0000434442"
+      },
+      "bytes_hex": "65007061746877617900656e7472616e63650069643a3131333a34333434343000626f617264696e675f61726561005031313400ff343334343431005031313300ff34333434343200"
+    },
+    {
+      "id": "generated-114",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "entrance",
+          "id": "🚇-114-697035"
+        },
+        "to": {
+          "kind": "boarding_area",
+          "id": ""
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f61726400656e7472616e636500f09f9a872d3131342d36393730333500626f617264696e675f617265610000"
+    },
+    {
+      "id": "generated-115",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "boarding_area",
+          "id": ""
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "id:116:181413"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f7000626f617264696e675f617265610000656e7472616e63650069643a3131363a31383134313300"
+    },
+    {
+      "id": "generated-116",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "pathway_node",
+          "id": "P116"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "é-117-384959"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c6967687400706174687761795f6e6f646500503131360073746f7000c3a92d3131372d33383439353900"
+    },
+    {
+      "id": "generated-117",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": ""
+      },
+      "bytes_hex": "760073746f700000"
+    },
+    {
+      "id": "generated-118",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "P118"
+      },
+      "bytes_hex": "7600656e7472616e6365005031313800"
+    },
+    {
+      "id": "generated-119",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": ""
+      },
+      "bytes_hex": "7600706174687761795f6e6f64650000"
+    },
+    {
+      "id": "generated-120",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": "🚇-120-813525"
+      },
+      "bytes_hex": "7600626f617264696e675f6172656100f09f9a872d3132302d38313335323500"
+    },
+    {
+      "id": "generated-121",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "boarding_area",
+          "id": "P121\u0000707250"
+        },
+        "pathway_id": "é-121-707251"
+      },
+      "bytes_hex": "7600656c657661746f725f686f7000626f617264696e675f61726561005031323100ff37303732353000c3a92d3132312d37303732353100"
+    },
+    {
+      "id": "generated-122",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "pathway_node",
+          "id": "122-774076"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "id-123-774077"
+        },
+        "pathway_id": "id-122-774078"
+      },
+      "bytes_hex": "65007061746877617900706174687761795f6e6f6465003132322d3737343037360073746f700069642d3132332d3737343037370069642d3132322d37373430373800"
+    },
+    {
+      "id": "generated-123",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "stop",
+          "id": "é-123-392905"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "124-392906"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f6172640073746f7000c3a92d3132332d33393239303500706174687761795f6e6f6465003132342d33393239303600"
+    },
+    {
+      "id": "generated-124",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "stop",
+          "id": "id-124-90668"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "P125"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f700073746f700069642d3132342d393036363800706174687761795f6e6f6465005031323500"
+    },
+    {
+      "id": "generated-125",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "pathway_node",
+          "id": "P125"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "é-126-460286"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c6967687400706174687761795f6e6f646500503132350073746f7000c3a92d3132362d34363032383600"
+    },
+    {
+      "id": "generated-126",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": ""
+      },
+      "bytes_hex": "760073746f700000"
+    },
+    {
+      "id": "generated-127",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "P127\u0000533124"
+      },
+      "bytes_hex": "7600656e7472616e6365005031323700ff35333331323400"
+    },
+    {
+      "id": "generated-128",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": ""
+      },
+      "bytes_hex": "7600706174687761795f6e6f64650000"
+    },
+    {
+      "id": "generated-129",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": "P129"
+      },
+      "bytes_hex": "7600626f617264696e675f61726561005031323900"
+    },
+    {
+      "id": "generated-130",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "entrance",
+          "id": "🚇-130-171651"
+        },
+        "pathway_id": "130-171652"
+      },
+      "bytes_hex": "7600656c657661746f725f686f7000656e7472616e636500f09f9a872d3133302d313731363531003133302d31373136353200"
+    },
+    {
+      "id": "generated-131",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "boarding_area",
+          "id": ""
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "id:132:546245"
+        },
+        "pathway_id": "id:131:546246"
+      },
+      "bytes_hex": "65007061746877617900626f617264696e675f617265610000656e7472616e63650069643a3133323a3534363234350069643a3133313a35343632343600"
+    },
+    {
+      "id": "generated-132",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "pathway_node",
+          "id": "132-880754"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "id-133-880755"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f61726400706174687761795f6e6f6465003133322d3838303735340073746f700069642d3133332d38383037353500"
+    },
+    {
+      "id": "generated-133",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "boarding_area",
+          "id": "P133\u0000412358"
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "🚇-134-412359"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f7000626f617264696e675f61726561005031333300ff34313233353800656e7472616e636500f09f9a872d3133342d34313233353900"
+    },
+    {
+      "id": "generated-134",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "stop",
+          "id": "id-134-388522"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "P135"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c696768740073746f700069642d3133342d33383835323200706174687761795f6e6f6465005031333500"
+    },
+    {
+      "id": "generated-135",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": "id-135-513481"
+      },
+      "bytes_hex": "760073746f700069642d3133352d35313334383100"
+    },
+    {
+      "id": "generated-136",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "id:136:768361"
+      },
+      "bytes_hex": "7600656e7472616e63650069643a3133363a37363833363100"
+    },
+    {
+      "id": "generated-137",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "🚇-137-31012"
+      },
+      "bytes_hex": "7600706174687761795f6e6f646500f09f9a872d3133372d333130313200"
+    },
+    {
+      "id": "generated-138",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": "id-138-492118"
+      },
+      "bytes_hex": "7600626f617264696e675f617265610069642d3133382d34393231313800"
+    },
+    {
+      "id": "generated-139",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "boarding_area",
+          "id": "P139\u000045600"
+        },
+        "pathway_id": "é-139-45601"
+      },
+      "bytes_hex": "7600656c657661746f725f686f7000626f617264696e675f61726561005031333900ff343536303000c3a92d3133392d343536303100"
+    },
+    {
+      "id": "generated-140",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "entrance",
+          "id": "id:140:323517"
+        },
+        "to": {
+          "kind": "boarding_area",
+          "id": "P141\u0000323518"
+        },
+        "pathway_id": "P140\u0000323519"
+      },
+      "bytes_hex": "65007061746877617900656e7472616e63650069643a3134303a33323335313700626f617264696e675f61726561005031343100ff333233353138005031343000ff33323335313900"
+    },
+    {
+      "id": "generated-141",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "boarding_area",
+          "id": "P141\u0000737550"
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "🚇-142-737551"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f61726400626f617264696e675f61726561005031343100ff37333735353000656e7472616e636500f09f9a872d3134322d37333735353100"
+    },
+    {
+      "id": "generated-142",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "boarding_area",
+          "id": "P142\u0000889509"
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "🚇-143-889510"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f7000626f617264696e675f61726561005031343200ff38383935303900656e7472616e636500f09f9a872d3134332d38383935313000"
+    },
+    {
+      "id": "generated-143",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "boarding_area",
+          "id": "P143\u0000644676"
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "🚇-144-644677"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c6967687400626f617264696e675f61726561005031343300ff36343436373600656e7472616e636500f09f9a872d3134342d36343436373700"
+    },
+    {
+      "id": "generated-144",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": ""
+      },
+      "bytes_hex": "760073746f700000"
+    },
+    {
+      "id": "generated-145",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": ""
+      },
+      "bytes_hex": "7600656e7472616e63650000"
+    },
+    {
+      "id": "generated-146",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "P146"
+      },
+      "bytes_hex": "7600706174687761795f6e6f6465005031343600"
+    },
+    {
+      "id": "generated-147",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": "é-147-678593"
+      },
+      "bytes_hex": "7600626f617264696e675f6172656100c3a92d3134372d36373835393300"
+    },
+    {
+      "id": "generated-148",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "entrance",
+          "id": "🚇-148-178625"
+        },
+        "pathway_id": "148-178626"
+      },
+      "bytes_hex": "7600656c657661746f725f686f7000656e7472616e636500f09f9a872d3134382d313738363235003134382d31373836323600"
+    },
+    {
+      "id": "generated-149",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "entrance",
+          "id": "🚇-149-176784"
+        },
+        "to": {
+          "kind": "boarding_area",
+          "id": ""
+        },
+        "pathway_id": ""
+      },
+      "bytes_hex": "65007061746877617900656e7472616e636500f09f9a872d3134392d31373637383400626f617264696e675f61726561000000"
+    },
+    {
+      "id": "generated-150",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "pathway_node",
+          "id": "P150"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "é-151-526637"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f61726400706174687761795f6e6f646500503135300073746f7000c3a92d3135312d35323636333700"
+    },
+    {
+      "id": "generated-151",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "entrance",
+          "id": "id:151:237962"
+        },
+        "to": {
+          "kind": "boarding_area",
+          "id": "P152\u0000237963"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f7000656e7472616e63650069643a3135313a32333739363200626f617264696e675f61726561005031353200ff32333739363300"
+    },
+    {
+      "id": "generated-152",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "stop",
+          "id": "é-152-12900"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "153-12901"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c696768740073746f7000c3a92d3135322d313239303000706174687761795f6e6f6465003135332d313239303100"
+    },
+    {
+      "id": "generated-153",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": "P153"
+      },
+      "bytes_hex": "760073746f70005031353300"
+    },
+    {
+      "id": "generated-154",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "P154\u0000209209"
+      },
+      "bytes_hex": "7600656e7472616e6365005031353400ff32303932303900"
+    },
+    {
+      "id": "generated-155",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "id:155:565830"
+      },
+      "bytes_hex": "7600706174687761795f6e6f64650069643a3135353a35363538333000"
+    },
+    {
+      "id": "generated-156",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": "id:156:964781"
+      },
+      "bytes_hex": "7600626f617264696e675f617265610069643a3135363a39363437383100"
+    },
+    {
+      "id": "generated-157",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "entrance",
+          "id": "🚇-157-902080"
+        },
+        "pathway_id": "157-902081"
+      },
+      "bytes_hex": "7600656c657661746f725f686f7000656e7472616e636500f09f9a872d3135372d393032303830003135372d39303230383100"
+    },
+    {
+      "id": "generated-158",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "entrance",
+          "id": "🚇-158-574975"
+        },
+        "to": {
+          "kind": "boarding_area",
+          "id": ""
+        },
+        "pathway_id": ""
+      },
+      "bytes_hex": "65007061746877617900656e7472616e636500f09f9a872d3135382d35373439373500626f617264696e675f61726561000000"
+    },
+    {
+      "id": "generated-159",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "pathway_node",
+          "id": "159-243455"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "id-160-243456"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f61726400706174687761795f6e6f6465003135392d3234333435350073746f700069642d3136302d32343334353600"
+    },
+    {
+      "id": "generated-160",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "pathway_node",
+          "id": "160-424102"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "id-161-424103"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f7000706174687761795f6e6f6465003136302d3432343130320073746f700069642d3136312d34323431303300"
+    },
+    {
+      "id": "generated-161",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "pathway_node",
+          "id": "P161"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "é-162-538730"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c6967687400706174687761795f6e6f646500503136310073746f7000c3a92d3136322d35333837333000"
+    },
+    {
+      "id": "generated-162",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": "P162"
+      },
+      "bytes_hex": "760073746f70005031363200"
+    },
+    {
+      "id": "generated-163",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "P163"
+      },
+      "bytes_hex": "7600656e7472616e6365005031363300"
+    },
+    {
+      "id": "generated-164",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "id-164-888628"
+      },
+      "bytes_hex": "7600706174687761795f6e6f64650069642d3136342d38383836323800"
+    },
+    {
+      "id": "generated-165",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": "P165\u0000605862"
+      },
+      "bytes_hex": "7600626f617264696e675f61726561005031363500ff36303538363200"
+    },
+    {
+      "id": "generated-166",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "entrance",
+          "id": "id:166:370435"
+        },
+        "pathway_id": "P166"
+      },
+      "bytes_hex": "7600656c657661746f725f686f7000656e7472616e63650069643a3136363a333730343335005031363600"
+    },
+    {
+      "id": "generated-167",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "pathway_node",
+          "id": "P167"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "é-168-481436"
+        },
+        "pathway_id": "é-167-481437"
+      },
+      "bytes_hex": "65007061746877617900706174687761795f6e6f646500503136370073746f7000c3a92d3136382d34383134333600c3a92d3136372d34383134333700"
+    },
+    {
+      "id": "generated-168",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "stop",
+          "id": "é-168-953948"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "169-953949"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f6172640073746f7000c3a92d3136382d39353339343800706174687761795f6e6f6465003136392d39353339343900"
+    },
+    {
+      "id": "generated-169",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "entrance",
+          "id": "id:169:282360"
+        },
+        "to": {
+          "kind": "boarding_area",
+          "id": "P170\u0000282361"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f7000656e7472616e63650069643a3136393a32383233363000626f617264696e675f61726561005031373000ff32383233363100"
+    },
+    {
+      "id": "generated-170",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "boarding_area",
+          "id": ""
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "id:171:691238"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c6967687400626f617264696e675f617265610000656e7472616e63650069643a3137313a36393132333800"
+    },
+    {
+      "id": "generated-171",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": "P171\u0000574616"
+      },
+      "bytes_hex": "760073746f70005031373100ff35373436313600"
+    },
+    {
+      "id": "generated-172",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "id:172:638525"
+      },
+      "bytes_hex": "7600656e7472616e63650069643a3137323a36333835323500"
+    },
+    {
+      "id": "generated-173",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "🚇-173-764832"
+      },
+      "bytes_hex": "7600706174687761795f6e6f646500f09f9a872d3137332d37363438333200"
+    },
+    {
+      "id": "generated-174",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": "id:174:5987"
+      },
+      "bytes_hex": "7600626f617264696e675f617265610069643a3137343a3539383700"
+    },
+    {
+      "id": "generated-175",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "boarding_area",
+          "id": ""
+        },
+        "pathway_id": "id-175-402329"
+      },
+      "bytes_hex": "7600656c657661746f725f686f7000626f617264696e675f61726561000069642d3137352d34303233323900"
+    },
+    {
+      "id": "generated-176",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "boarding_area",
+          "id": "P176\u0000821723"
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "🚇-177-821724"
+        },
+        "pathway_id": "🚇-176-821725"
+      },
+      "bytes_hex": "65007061746877617900626f617264696e675f61726561005031373600ff38323137323300656e7472616e636500f09f9a872d3137372d38323137323400f09f9a872d3137362d38323137323500"
+    },
+    {
+      "id": "generated-177",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "pathway_node",
+          "id": "P177"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "é-178-898578"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f61726400706174687761795f6e6f646500503137370073746f7000c3a92d3137382d38393835373800"
+    },
+    {
+      "id": "generated-178",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "stop",
+          "id": "id-178-860342"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "P179"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f700073746f700069642d3137382d38363033343200706174687761795f6e6f6465005031373900"
+    },
+    {
+      "id": "generated-179",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "pathway_node",
+          "id": "179-929227"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "id-180-929228"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c6967687400706174687761795f6e6f6465003137392d3932393232370073746f700069642d3138302d39323932323800"
+    },
+    {
+      "id": "generated-180",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": "P180"
+      },
+      "bytes_hex": "760073746f70005031383000"
+    },
+    {
+      "id": "generated-181",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "id-181-776475"
+      },
+      "bytes_hex": "7600656e7472616e63650069642d3138312d37373634373500"
+    },
+    {
+      "id": "generated-182",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "P182"
+      },
+      "bytes_hex": "7600706174687761795f6e6f6465005031383200"
+    },
+    {
+      "id": "generated-183",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": "é-183-848445"
+      },
+      "bytes_hex": "7600626f617264696e675f6172656100c3a92d3138332d38343834343500"
+    },
+    {
+      "id": "generated-184",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "stop",
+          "id": "id-184-135528"
+        },
+        "pathway_id": "id:184:135529"
+      },
+      "bytes_hex": "7600656c657661746f725f686f700073746f700069642d3138342d3133353532380069643a3138343a31333535323900"
+    },
+    {
+      "id": "generated-185",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "boarding_area",
+          "id": "P185\u0000543874"
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "🚇-186-543875"
+        },
+        "pathway_id": "🚇-185-543876"
+      },
+      "bytes_hex": "65007061746877617900626f617264696e675f61726561005031383500ff35343338373400656e7472616e636500f09f9a872d3138362d35343338373500f09f9a872d3138352d35343338373600"
+    },
+    {
+      "id": "generated-186",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "boarding_area",
+          "id": "P186\u0000815161"
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "🚇-187-815162"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f61726400626f617264696e675f61726561005031383600ff38313531363100656e7472616e636500f09f9a872d3138372d38313531363200"
+    },
+    {
+      "id": "generated-187",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "pathway_node",
+          "id": "187-588627"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "id-188-588628"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f7000706174687761795f6e6f6465003138372d3538383632370073746f700069642d3138382d35383836323800"
+    },
+    {
+      "id": "generated-188",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "boarding_area",
+          "id": ""
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "id:189:215468"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c6967687400626f617264696e675f617265610000656e7472616e63650069643a3138393a32313534363800"
+    },
+    {
+      "id": "generated-189",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": "P189"
+      },
+      "bytes_hex": "760073746f70005031383900"
+    },
+    {
+      "id": "generated-190",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "P190\u0000995853"
+      },
+      "bytes_hex": "7600656e7472616e6365005031393000ff39393538353300"
+    },
+    {
+      "id": "generated-191",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "id:191:58850"
+      },
+      "bytes_hex": "7600706174687761795f6e6f64650069643a3139313a353838353000"
+    },
+    {
+      "id": "generated-192",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": "id-192-504472"
+      },
+      "bytes_hex": "7600626f617264696e675f617265610069642d3139322d35303434373200"
+    },
+    {
+      "id": "generated-193",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "entrance",
+          "id": "id:193:912272"
+        },
+        "pathway_id": "P193"
+      },
+      "bytes_hex": "7600656c657661746f725f686f7000656e7472616e63650069643a3139333a393132323732005031393300"
+    },
+    {
+      "id": "generated-194",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "stop",
+          "id": "id-194-382454"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "P195"
+        },
+        "pathway_id": "P194"
+      },
+      "bytes_hex": "6500706174687761790073746f700069642d3139342d33383234353400706174687761795f6e6f64650050313935005031393400"
+    },
+    {
+      "id": "generated-195",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "boarding_area",
+          "id": "P195\u0000597688"
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "🚇-196-597689"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f61726400626f617264696e675f61726561005031393500ff35393736383800656e7472616e636500f09f9a872d3139362d35393736383900"
+    },
+    {
+      "id": "generated-196",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "stop",
+          "id": "id-196-581332"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "P197"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f700073746f700069642d3139362d35383133333200706174687761795f6e6f6465005031393700"
+    },
+    {
+      "id": "generated-197",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "stop",
+          "id": "id-197-209547"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "P198"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c696768740073746f700069642d3139372d32303935343700706174687761795f6e6f6465005031393800"
+    },
+    {
+      "id": "generated-198",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": "P198\u0000986725"
+      },
+      "bytes_hex": "760073746f70005031393800ff39383637323500"
+    },
+    {
+      "id": "generated-199",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "🚇-199-529238"
+      },
+      "bytes_hex": "7600656e7472616e636500f09f9a872d3139392d35323932333800"
+    },
+    {
+      "id": "generated-200",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "P200"
+      },
+      "bytes_hex": "7600706174687761795f6e6f6465005032303000"
+    },
+    {
+      "id": "generated-201",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": "P201"
+      },
+      "bytes_hex": "7600626f617264696e675f61726561005032303100"
+    },
+    {
+      "id": "generated-202",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "boarding_area",
+          "id": ""
+        },
+        "pathway_id": "id-202-852862"
+      },
+      "bytes_hex": "7600656c657661746f725f686f7000626f617264696e675f61726561000069642d3230322d38353238363200"
+    },
+    {
+      "id": "generated-203",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "entrance",
+          "id": "🚇-203-374122"
+        },
+        "to": {
+          "kind": "boarding_area",
+          "id": ""
+        },
+        "pathway_id": ""
+      },
+      "bytes_hex": "65007061746877617900656e7472616e636500f09f9a872d3230332d33373431323200626f617264696e675f61726561000000"
+    },
+    {
+      "id": "generated-204",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "stop",
+          "id": "id-204-434556"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "P205"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f6172640073746f700069642d3230342d34333435353600706174687761795f6e6f6465005032303500"
+    },
+    {
+      "id": "generated-205",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "boarding_area",
+          "id": ""
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "id:206:362891"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f7000626f617264696e675f617265610000656e7472616e63650069643a3230363a33363238393100"
+    },
+    {
+      "id": "generated-206",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "stop",
+          "id": "é-206-1662"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "207-1663"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c696768740073746f7000c3a92d3230362d3136363200706174687761795f6e6f6465003230372d3136363300"
+    },
+    {
+      "id": "generated-207",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": "P207\u0000564636"
+      },
+      "bytes_hex": "760073746f70005032303700ff35363436333600"
+    },
+    {
+      "id": "generated-208",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "P208"
+      },
+      "bytes_hex": "7600656e7472616e6365005032303800"
+    },
+    {
+      "id": "generated-209",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "P209"
+      },
+      "bytes_hex": "7600706174687761795f6e6f6465005032303900"
+    },
+    {
+      "id": "generated-210",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": "id:210:824647"
+      },
+      "bytes_hex": "7600626f617264696e675f617265610069643a3231303a38323436343700"
+    },
+    {
+      "id": "generated-211",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "pathway_node",
+          "id": "211-642203"
+        },
+        "pathway_id": ""
+      },
+      "bytes_hex": "7600656c657661746f725f686f7000706174687761795f6e6f6465003231312d3634323230330000"
+    },
+    {
+      "id": "generated-212",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "boarding_area",
+          "id": "P212\u0000347223"
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "🚇-213-347224"
+        },
+        "pathway_id": "🚇-212-347225"
+      },
+      "bytes_hex": "65007061746877617900626f617264696e675f61726561005032313200ff33343732323300656e7472616e636500f09f9a872d3231332d33343732323400f09f9a872d3231322d33343732323500"
+    },
+    {
+      "id": "generated-213",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "boarding_area",
+          "id": ""
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "id:214:480403"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f61726400626f617264696e675f617265610000656e7472616e63650069643a3231343a34383034303300"
+    },
+    {
+      "id": "generated-214",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "stop",
+          "id": "id-214-628994"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "P215"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f700073746f700069642d3231342d36323839393400706174687761795f6e6f6465005032313500"
+    },
+    {
+      "id": "generated-215",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "entrance",
+          "id": "🚇-215-29334"
+        },
+        "to": {
+          "kind": "boarding_area",
+          "id": ""
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c6967687400656e7472616e636500f09f9a872d3231352d323933333400626f617264696e675f617265610000"
+    },
+    {
+      "id": "generated-216",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": "🚇-216-843653"
+      },
+      "bytes_hex": "760073746f7000f09f9a872d3231362d38343336353300"
+    },
+    {
+      "id": "generated-217",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "id-217-240759"
+      },
+      "bytes_hex": "7600656e7472616e63650069642d3231372d32343037353900"
+    },
+    {
+      "id": "generated-218",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "🚇-218-666235"
+      },
+      "bytes_hex": "7600706174687761795f6e6f646500f09f9a872d3231382d36363632333500"
+    },
+    {
+      "id": "generated-219",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": ""
+      },
+      "bytes_hex": "7600626f617264696e675f617265610000"
+    },
+    {
+      "id": "generated-220",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "pathway_node",
+          "id": "P220"
+        },
+        "pathway_id": "P220\u0000577511"
+      },
+      "bytes_hex": "7600656c657661746f725f686f7000706174687761795f6e6f64650050323230005032323000ff35373735313100"
+    },
+    {
+      "id": "generated-221",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "entrance",
+          "id": "id:221:612852"
+        },
+        "to": {
+          "kind": "boarding_area",
+          "id": "P222\u0000612853"
+        },
+        "pathway_id": "P221\u0000612854"
+      },
+      "bytes_hex": "65007061746877617900656e7472616e63650069643a3232313a36313238353200626f617264696e675f61726561005032323200ff363132383533005032323100ff36313238353400"
+    },
+    {
+      "id": "generated-222",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "stop",
+          "id": "é-222-189566"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "223-189567"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f6172640073746f7000c3a92d3232322d31383935363600706174687761795f6e6f6465003232332d31383935363700"
+    },
+    {
+      "id": "generated-223",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "entrance",
+          "id": "id:223:902834"
+        },
+        "to": {
+          "kind": "boarding_area",
+          "id": "P224\u0000902835"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f7000656e7472616e63650069643a3232333a39303238333400626f617264696e675f61726561005032323400ff39303238333500"
+    },
+    {
+      "id": "generated-224",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "stop",
+          "id": "é-224-96052"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "225-96053"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c696768740073746f7000c3a92d3232342d393630353200706174687761795f6e6f6465003232352d393630353300"
+    },
+    {
+      "id": "generated-225",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": "id:225:837224"
+      },
+      "bytes_hex": "760073746f700069643a3232353a38333732323400"
+    },
+    {
+      "id": "generated-226",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "226-577796"
+      },
+      "bytes_hex": "7600656e7472616e6365003232362d35373737393600"
+    },
+    {
+      "id": "generated-227",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "🚇-227-835818"
+      },
+      "bytes_hex": "7600706174687761795f6e6f646500f09f9a872d3232372d38333538313800"
+    },
+    {
+      "id": "generated-228",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": "228-892626"
+      },
+      "bytes_hex": "7600626f617264696e675f61726561003232382d38393236323600"
+    },
+    {
+      "id": "generated-229",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "pathway_node",
+          "id": "229-856097"
+        },
+        "pathway_id": ""
+      },
+      "bytes_hex": "7600656c657661746f725f686f7000706174687761795f6e6f6465003232392d3835363039370000"
+    },
+    {
+      "id": "generated-230",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "pathway_node",
+          "id": "P230"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "é-231-976173"
+        },
+        "pathway_id": "é-230-976174"
+      },
+      "bytes_hex": "65007061746877617900706174687761795f6e6f646500503233300073746f7000c3a92d3233312d39373631373300c3a92d3233302d39373631373400"
+    },
+    {
+      "id": "generated-231",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "boarding_area",
+          "id": ""
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "id:232:267697"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f61726400626f617264696e675f617265610000656e7472616e63650069643a3233323a32363736393700"
+    },
+    {
+      "id": "generated-232",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "stop",
+          "id": "é-232-34036"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "233-34037"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f700073746f7000c3a92d3233322d333430333600706174687761795f6e6f6465003233332d333430333700"
+    },
+    {
+      "id": "generated-233",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "boarding_area",
+          "id": "P233\u0000882634"
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "🚇-234-882635"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c6967687400626f617264696e675f61726561005032333300ff38383236333400656e7472616e636500f09f9a872d3233342d38383236333500"
+    },
+    {
+      "id": "generated-234",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": "id-234-989406"
+      },
+      "bytes_hex": "760073746f700069642d3233342d39383934303600"
+    },
+    {
+      "id": "generated-235",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "235-705811"
+      },
+      "bytes_hex": "7600656e7472616e6365003233352d37303538313100"
+    },
+    {
+      "id": "generated-236",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "id-236-73876"
+      },
+      "bytes_hex": "7600706174687761795f6e6f64650069642d3233362d373338373600"
+    },
+    {
+      "id": "generated-237",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": "P237\u000087278"
+      },
+      "bytes_hex": "7600626f617264696e675f61726561005032333700ff383732373800"
+    },
+    {
+      "id": "generated-238",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "stop",
+          "id": "é-238-910246"
+        },
+        "pathway_id": "🚇-238-910247"
+      },
+      "bytes_hex": "7600656c657661746f725f686f700073746f7000c3a92d3233382d39313032343600f09f9a872d3233382d39313032343700"
+    },
+    {
+      "id": "generated-239",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "entrance",
+          "id": "🚇-239-17502"
+        },
+        "to": {
+          "kind": "boarding_area",
+          "id": ""
+        },
+        "pathway_id": ""
+      },
+      "bytes_hex": "65007061746877617900656e7472616e636500f09f9a872d3233392d313735303200626f617264696e675f61726561000000"
+    },
+    {
+      "id": "generated-240",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "stop",
+          "id": "é-240-475004"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "241-475005"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f6172640073746f7000c3a92d3234302d34373530303400706174687761795f6e6f6465003234312d34373530303500"
+    },
+    {
+      "id": "generated-241",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "entrance",
+          "id": "🚇-241-15268"
+        },
+        "to": {
+          "kind": "boarding_area",
+          "id": ""
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f7000656e7472616e636500f09f9a872d3234312d313532363800626f617264696e675f617265610000"
+    },
+    {
+      "id": "generated-242",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "entrance",
+          "id": "🚇-242-790779"
+        },
+        "to": {
+          "kind": "boarding_area",
+          "id": ""
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c6967687400656e7472616e636500f09f9a872d3234322d37393037373900626f617264696e675f617265610000"
+    },
+    {
+      "id": "generated-243",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": "243-792291"
+      },
+      "bytes_hex": "760073746f70003234332d37393232393100"
+    },
+    {
+      "id": "generated-244",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "🚇-244-294857"
+      },
+      "bytes_hex": "7600656e7472616e636500f09f9a872d3234342d32393438353700"
+    },
+    {
+      "id": "generated-245",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": ""
+      },
+      "bytes_hex": "7600706174687761795f6e6f64650000"
+    },
+    {
+      "id": "generated-246",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": "P246"
+      },
+      "bytes_hex": "7600626f617264696e675f61726561005032343600"
+    },
+    {
+      "id": "generated-247",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "boarding_area",
+          "id": ""
+        },
+        "pathway_id": "id-247-114809"
+      },
+      "bytes_hex": "7600656c657661746f725f686f7000626f617264696e675f61726561000069642d3234372d31313438303900"
+    },
+    {
+      "id": "generated-248",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "entrance",
+          "id": "id:248:836017"
+        },
+        "to": {
+          "kind": "boarding_area",
+          "id": "P249\u0000836018"
+        },
+        "pathway_id": "P248\u0000836019"
+      },
+      "bytes_hex": "65007061746877617900656e7472616e63650069643a3234383a38333630313700626f617264696e675f61726561005032343900ff383336303138005032343800ff38333630313900"
+    },
+    {
+      "id": "generated-249",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "pathway_node",
+          "id": "P249"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "é-250-655154"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f61726400706174687761795f6e6f646500503234390073746f7000c3a92d3235302d36353531353400"
+    },
+    {
+      "id": "generated-250",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "stop",
+          "id": "é-250-193578"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "251-193579"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f700073746f7000c3a92d3235302d31393335373800706174687761795f6e6f6465003235312d31393335373900"
+    },
+    {
+      "id": "generated-251",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "entrance",
+          "id": "🚇-251-361154"
+        },
+        "to": {
+          "kind": "boarding_area",
+          "id": ""
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c6967687400656e7472616e636500f09f9a872d3235312d33363131353400626f617264696e675f617265610000"
+    },
+    {
+      "id": "generated-252",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": "252-304386"
+      },
+      "bytes_hex": "760073746f70003235322d33303433383600"
+    },
+    {
+      "id": "generated-253",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "P253"
+      },
+      "bytes_hex": "7600656e7472616e6365005032353300"
+    },
+    {
+      "id": "generated-254",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "é-254-175606"
+      },
+      "bytes_hex": "7600706174687761795f6e6f646500c3a92d3235342d31373536303600"
+    },
+    {
+      "id": "generated-255",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": "P255\u0000167380"
+      },
+      "bytes_hex": "7600626f617264696e675f61726561005032353500ff31363733383000"
+    },
+    {
+      "id": "generated-256",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "pathway_node",
+          "id": "256-267614"
+        },
+        "pathway_id": ""
+      },
+      "bytes_hex": "7600656c657661746f725f686f7000706174687761795f6e6f6465003235362d3236373631340000"
+    },
+    {
+      "id": "generated-257",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "stop",
+          "id": "id-257-552999"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "P258"
+        },
+        "pathway_id": "P257"
+      },
+      "bytes_hex": "6500706174687761790073746f700069642d3235372d35353239393900706174687761795f6e6f64650050323538005032353700"
+    },
+    {
+      "id": "generated-258",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "pathway_node",
+          "id": "P258"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "é-259-998201"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f61726400706174687761795f6e6f646500503235380073746f7000c3a92d3235392d39393832303100"
+    },
+    {
+      "id": "generated-259",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "stop",
+          "id": "é-259-176313"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "260-176314"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f700073746f7000c3a92d3235392d31373633313300706174687761795f6e6f6465003236302d31373633313400"
+    },
+    {
+      "id": "generated-260",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "boarding_area",
+          "id": ""
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "id:261:688556"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c6967687400626f617264696e675f617265610000656e7472616e63650069643a3236313a36383835353600"
+    },
+    {
+      "id": "generated-261",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": "id:261:286172"
+      },
+      "bytes_hex": "760073746f700069643a3236313a32383631373200"
+    },
+    {
+      "id": "generated-262",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "id-262-679690"
+      },
+      "bytes_hex": "7600656e7472616e63650069642d3236322d36373936393000"
+    },
+    {
+      "id": "generated-263",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "é-263-746157"
+      },
+      "bytes_hex": "7600706174687761795f6e6f646500c3a92d3236332d37343631353700"
+    },
+    {
+      "id": "generated-264",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": ""
+      },
+      "bytes_hex": "7600626f617264696e675f617265610000"
+    },
+    {
+      "id": "generated-265",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "boarding_area",
+          "id": ""
+        },
+        "pathway_id": "id-265-476791"
+      },
+      "bytes_hex": "7600656c657661746f725f686f7000626f617264696e675f61726561000069642d3236352d34373637393100"
+    },
+    {
+      "id": "generated-266",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "boarding_area",
+          "id": ""
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "id:267:736758"
+        },
+        "pathway_id": "id:266:736759"
+      },
+      "bytes_hex": "65007061746877617900626f617264696e675f617265610000656e7472616e63650069643a3236373a3733363735380069643a3236363a37333637353900"
+    },
+    {
+      "id": "generated-267",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "boarding_area",
+          "id": ""
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "id:268:337645"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f61726400626f617264696e675f617265610000656e7472616e63650069643a3236383a33333736343500"
+    },
+    {
+      "id": "generated-268",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "stop",
+          "id": "id-268-520612"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "P269"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f700073746f700069642d3236382d35323036313200706174687761795f6e6f6465005032363900"
+    },
+    {
+      "id": "generated-269",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "pathway_node",
+          "id": "269-496785"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "id-270-496786"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c6967687400706174687761795f6e6f6465003236392d3439363738350073746f700069642d3237302d34393637383600"
+    },
+    {
+      "id": "generated-270",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": "id-270-119738"
+      },
+      "bytes_hex": "760073746f700069642d3237302d31313937333800"
+    },
+    {
+      "id": "generated-271",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "271-24783"
+      },
+      "bytes_hex": "7600656e7472616e6365003237312d323437383300"
+    },
+    {
+      "id": "generated-272",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "id:272:327161"
+      },
+      "bytes_hex": "7600706174687761795f6e6f64650069643a3237323a33323731363100"
+    },
+    {
+      "id": "generated-273",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": "id-273-405335"
+      },
+      "bytes_hex": "7600626f617264696e675f617265610069642d3237332d34303533333500"
+    },
+    {
+      "id": "generated-274",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "boarding_area",
+          "id": ""
+        },
+        "pathway_id": "id-274-360022"
+      },
+      "bytes_hex": "7600656c657661746f725f686f7000626f617264696e675f61726561000069642d3237342d33363030323200"
+    },
+    {
+      "id": "generated-275",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "entrance",
+          "id": "id:275:441366"
+        },
+        "to": {
+          "kind": "boarding_area",
+          "id": "P276\u0000441367"
+        },
+        "pathway_id": "P275\u0000441368"
+      },
+      "bytes_hex": "65007061746877617900656e7472616e63650069643a3237353a34343133363600626f617264696e675f61726561005032373600ff343431333637005032373500ff34343133363800"
+    },
+    {
+      "id": "generated-276",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "stop",
+          "id": "é-276-834880"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "277-834881"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f6172640073746f7000c3a92d3237362d38333438383000706174687761795f6e6f6465003237372d38333438383100"
+    },
+    {
+      "id": "generated-277",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "boarding_area",
+          "id": "P277\u0000197174"
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "🚇-278-197175"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f7000626f617264696e675f61726561005032373700ff31393731373400656e7472616e636500f09f9a872d3237382d31393731373500"
+    },
+    {
+      "id": "generated-278",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "stop",
+          "id": "é-278-270974"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "279-270975"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c696768740073746f7000c3a92d3237382d32373039373400706174687761795f6e6f6465003237392d32373039373500"
+    },
+    {
+      "id": "generated-279",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": "é-279-114045"
+      },
+      "bytes_hex": "760073746f7000c3a92d3237392d31313430343500"
+    },
+    {
+      "id": "generated-280",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "P280\u0000265771"
+      },
+      "bytes_hex": "7600656e7472616e6365005032383000ff32363537373100"
+    },
+    {
+      "id": "generated-281",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "P281"
+      },
+      "bytes_hex": "7600706174687761795f6e6f6465005032383100"
+    },
+    {
+      "id": "generated-282",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": ""
+      },
+      "bytes_hex": "7600626f617264696e675f617265610000"
+    },
+    {
+      "id": "generated-283",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "boarding_area",
+          "id": "P283\u0000534896"
+        },
+        "pathway_id": "é-283-534897"
+      },
+      "bytes_hex": "7600656c657661746f725f686f7000626f617264696e675f61726561005032383300ff35333438393600c3a92d3238332d35333438393700"
+    },
+    {
+      "id": "generated-284",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "stop",
+          "id": "é-284-219248"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "285-219249"
+        },
+        "pathway_id": "284-219250"
+      },
+      "bytes_hex": "6500706174687761790073746f7000c3a92d3238342d32313932343800706174687761795f6e6f6465003238352d323139323439003238342d32313932353000"
+    },
+    {
+      "id": "generated-285",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "pathway_node",
+          "id": "P285"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "é-286-635070"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f61726400706174687761795f6e6f646500503238350073746f7000c3a92d3238362d36333530373000"
+    },
+    {
+      "id": "generated-286",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "pathway_node",
+          "id": "286-452624"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "id-287-452625"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f7000706174687761795f6e6f6465003238362d3435323632340073746f700069642d3238372d34353236323500"
+    },
+    {
+      "id": "generated-287",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "stop",
+          "id": "id-287-856729"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "P288"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c696768740073746f700069642d3238372d38353637323900706174687761795f6e6f6465005032383800"
+    },
+    {
+      "id": "generated-288",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": "288-21830"
+      },
+      "bytes_hex": "760073746f70003238382d323138333000"
+    },
+    {
+      "id": "generated-289",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "P289\u0000236322"
+      },
+      "bytes_hex": "7600656e7472616e6365005032383900ff32333633323200"
+    },
+    {
+      "id": "generated-290",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": ""
+      },
+      "bytes_hex": "7600706174687761795f6e6f64650000"
+    },
+    {
+      "id": "generated-291",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": "P291\u0000416616"
+      },
+      "bytes_hex": "7600626f617264696e675f61726561005032393100ff34313636313600"
+    },
+    {
+      "id": "generated-292",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "entrance",
+          "id": "🚇-292-153577"
+        },
+        "pathway_id": "292-153578"
+      },
+      "bytes_hex": "7600656c657661746f725f686f7000656e7472616e636500f09f9a872d3239322d313533353737003239322d31353335373800"
+    },
+    {
+      "id": "generated-293",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "stop",
+          "id": "id-293-37043"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "P294"
+        },
+        "pathway_id": "P293"
+      },
+      "bytes_hex": "6500706174687761790073746f700069642d3239332d333730343300706174687761795f6e6f64650050323934005032393300"
+    },
+    {
+      "id": "generated-294",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "stop",
+          "id": "id-294-753754"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "P295"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f6172640073746f700069642d3239342d37353337353400706174687761795f6e6f6465005032393500"
+    },
+    {
+      "id": "generated-295",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "pathway_node",
+          "id": "P295"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "é-296-168012"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f7000706174687761795f6e6f646500503239350073746f7000c3a92d3239362d31363830313200"
+    },
+    {
+      "id": "generated-296",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "pathway_node",
+          "id": "296-467318"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "id-297-467319"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c6967687400706174687761795f6e6f6465003239362d3436373331380073746f700069642d3239372d34363733313900"
+    },
+    {
+      "id": "generated-297",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": "P297"
+      },
+      "bytes_hex": "760073746f70005032393700"
+    },
+    {
+      "id": "generated-298",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "P298"
+      },
+      "bytes_hex": "7600656e7472616e6365005032393800"
+    },
+    {
+      "id": "generated-299",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "P299"
+      },
+      "bytes_hex": "7600706174687761795f6e6f6465005032393900"
+    },
+    {
+      "id": "generated-300",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": "P300\u0000447391"
+      },
+      "bytes_hex": "7600626f617264696e675f61726561005033303000ff34343733393100"
+    },
+    {
+      "id": "generated-301",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "boarding_area",
+          "id": ""
+        },
+        "pathway_id": "id-301-571163"
+      },
+      "bytes_hex": "7600656c657661746f725f686f7000626f617264696e675f61726561000069642d3330312d35373131363300"
+    },
+    {
+      "id": "generated-302",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "boarding_area",
+          "id": ""
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "id:303:872674"
+        },
+        "pathway_id": "id:302:872675"
+      },
+      "bytes_hex": "65007061746877617900626f617264696e675f617265610000656e7472616e63650069643a3330333a3837323637340069643a3330323a38373236373500"
+    },
+    {
+      "id": "generated-303",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "boarding_area",
+          "id": "P303\u0000231316"
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "🚇-304-231317"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f61726400626f617264696e675f61726561005033303300ff32333133313600656e7472616e636500f09f9a872d3330342d32333133313700"
+    },
+    {
+      "id": "generated-304",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "entrance",
+          "id": "🚇-304-661413"
+        },
+        "to": {
+          "kind": "boarding_area",
+          "id": ""
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f7000656e7472616e636500f09f9a872d3330342d36363134313300626f617264696e675f617265610000"
+    },
+    {
+      "id": "generated-305",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "boarding_area",
+          "id": ""
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "id:306:836567"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c6967687400626f617264696e675f617265610000656e7472616e63650069643a3330363a38333635363700"
+    },
+    {
+      "id": "generated-306",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": "id-306-728814"
+      },
+      "bytes_hex": "760073746f700069642d3330362d37323838313400"
+    },
+    {
+      "id": "generated-307",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "id:307:541694"
+      },
+      "bytes_hex": "7600656e7472616e63650069643a3330373a35343136393400"
+    },
+    {
+      "id": "generated-308",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "308-472746"
+      },
+      "bytes_hex": "7600706174687761795f6e6f6465003330382d34373237343600"
+    },
+    {
+      "id": "generated-309",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": "P309\u0000234038"
+      },
+      "bytes_hex": "7600626f617264696e675f61726561005033303900ff32333430333800"
+    },
+    {
+      "id": "generated-310",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "boarding_area",
+          "id": ""
+        },
+        "pathway_id": "id-310-549346"
+      },
+      "bytes_hex": "7600656c657661746f725f686f7000626f617264696e675f61726561000069642d3331302d35343933343600"
+    },
+    {
+      "id": "generated-311",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "stop",
+          "id": "id-311-680009"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "P312"
+        },
+        "pathway_id": "P311"
+      },
+      "bytes_hex": "6500706174687761790073746f700069642d3331312d36383030303900706174687761795f6e6f64650050333132005033313100"
+    },
+    {
+      "id": "generated-312",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "stop",
+          "id": "id-312-32192"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "P313"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f6172640073746f700069642d3331322d333231393200706174687761795f6e6f6465005033313300"
+    },
+    {
+      "id": "generated-313",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "pathway_node",
+          "id": "P313"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "é-314-414082"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f7000706174687761795f6e6f646500503331330073746f7000c3a92d3331342d34313430383200"
+    },
+    {
+      "id": "generated-314",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "entrance",
+          "id": "id:314:707687"
+        },
+        "to": {
+          "kind": "boarding_area",
+          "id": "P315\u0000707688"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c6967687400656e7472616e63650069643a3331343a37303736383700626f617264696e675f61726561005033313500ff37303736383800"
+    },
+    {
+      "id": "generated-315",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": "315-603819"
+      },
+      "bytes_hex": "760073746f70003331352d36303338313900"
+    },
+    {
+      "id": "generated-316",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": ""
+      },
+      "bytes_hex": "7600656e7472616e63650000"
+    },
+    {
+      "id": "generated-317",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "id-317-336851"
+      },
+      "bytes_hex": "7600706174687761795f6e6f64650069642d3331372d33333638353100"
+    },
+    {
+      "id": "generated-318",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": "P318"
+      },
+      "bytes_hex": "7600626f617264696e675f61726561005033313800"
+    },
+    {
+      "id": "generated-319",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "stop",
+          "id": "é-319-661597"
+        },
+        "pathway_id": "🚇-319-661598"
+      },
+      "bytes_hex": "7600656c657661746f725f686f700073746f7000c3a92d3331392d36363135393700f09f9a872d3331392d36363135393800"
+    },
+    {
+      "id": "generated-320",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "stop",
+          "id": "id-320-447008"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "P321"
+        },
+        "pathway_id": "P320"
+      },
+      "bytes_hex": "6500706174687761790073746f700069642d3332302d34343730303800706174687761795f6e6f64650050333231005033323000"
+    },
+    {
+      "id": "generated-321",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "pathway_node",
+          "id": "P321"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "é-322-61642"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f61726400706174687761795f6e6f646500503332310073746f7000c3a92d3332322d363136343200"
+    },
+    {
+      "id": "generated-322",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "stop",
+          "id": "é-322-773274"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "323-773275"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f700073746f7000c3a92d3332322d37373332373400706174687761795f6e6f6465003332332d37373332373500"
+    },
+    {
+      "id": "generated-323",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "boarding_area",
+          "id": "P323\u0000313112"
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "🚇-324-313113"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c6967687400626f617264696e675f61726561005033323300ff33313331313200656e7472616e636500f09f9a872d3332342d33313331313300"
+    },
+    {
+      "id": "generated-324",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": "id:324:131789"
+      },
+      "bytes_hex": "760073746f700069643a3332343a31333137383900"
+    },
+    {
+      "id": "generated-325",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "P325"
+      },
+      "bytes_hex": "7600656e7472616e6365005033323500"
+    },
+    {
+      "id": "generated-326",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": ""
+      },
+      "bytes_hex": "7600706174687761795f6e6f64650000"
+    },
+    {
+      "id": "generated-327",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": "id-327-49745"
+      },
+      "bytes_hex": "7600626f617264696e675f617265610069642d3332372d343937343500"
+    },
+    {
+      "id": "generated-328",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "pathway_node",
+          "id": "328-321270"
+        },
+        "pathway_id": ""
+      },
+      "bytes_hex": "7600656c657661746f725f686f7000706174687761795f6e6f6465003332382d3332313237300000"
+    },
+    {
+      "id": "generated-329",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "stop",
+          "id": "é-329-74163"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "330-74164"
+        },
+        "pathway_id": "329-74165"
+      },
+      "bytes_hex": "6500706174687761790073746f7000c3a92d3332392d373431363300706174687761795f6e6f6465003333302d3734313634003332392d373431363500"
+    },
+    {
+      "id": "generated-330",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "stop",
+          "id": "é-330-900218"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "331-900219"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f6172640073746f7000c3a92d3333302d39303032313800706174687761795f6e6f6465003333312d39303032313900"
+    },
+    {
+      "id": "generated-331",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "boarding_area",
+          "id": "P331\u000080160"
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "🚇-332-80161"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f7000626f617264696e675f61726561005033333100ff383031363000656e7472616e636500f09f9a872d3333322d383031363100"
+    },
+    {
+      "id": "generated-332",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "stop",
+          "id": "é-332-325440"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "333-325441"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c696768740073746f7000c3a92d3333322d33323534343000706174687761795f6e6f6465003333332d33323534343100"
+    },
+    {
+      "id": "generated-333",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": ""
+      },
+      "bytes_hex": "760073746f700000"
+    },
+    {
+      "id": "generated-334",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "P334"
+      },
+      "bytes_hex": "7600656e7472616e6365005033333400"
+    },
+    {
+      "id": "generated-335",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "🚇-335-312350"
+      },
+      "bytes_hex": "7600706174687761795f6e6f646500f09f9a872d3333352d33313233353000"
+    },
+    {
+      "id": "generated-336",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": ""
+      },
+      "bytes_hex": "7600626f617264696e675f617265610000"
+    },
+    {
+      "id": "generated-337",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "pathway_node",
+          "id": "337-165893"
+        },
+        "pathway_id": ""
+      },
+      "bytes_hex": "7600656c657661746f725f686f7000706174687761795f6e6f6465003333372d3136353839330000"
+    },
+    {
+      "id": "generated-338",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "boarding_area",
+          "id": ""
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "id:339:436390"
+        },
+        "pathway_id": "id:338:436391"
+      },
+      "bytes_hex": "65007061746877617900626f617264696e675f617265610000656e7472616e63650069643a3333393a3433363339300069643a3333383a34333633393100"
+    },
+    {
+      "id": "generated-339",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "boarding_area",
+          "id": "P339\u0000592384"
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "🚇-340-592385"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f61726400626f617264696e675f61726561005033333900ff35393233383400656e7472616e636500f09f9a872d3334302d35393233383500"
+    },
+    {
+      "id": "generated-340",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "entrance",
+          "id": "🚇-340-264617"
+        },
+        "to": {
+          "kind": "boarding_area",
+          "id": ""
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f7000656e7472616e636500f09f9a872d3334302d32363436313700626f617264696e675f617265610000"
+    },
+    {
+      "id": "generated-341",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "boarding_area",
+          "id": "P341\u0000136726"
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "🚇-342-136727"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c6967687400626f617264696e675f61726561005033343100ff31333637323600656e7472616e636500f09f9a872d3334322d31333637323700"
+    },
+    {
+      "id": "generated-342",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": "P342\u00008893"
+      },
+      "bytes_hex": "760073746f70005033343200ff3838393300"
+    },
+    {
+      "id": "generated-343",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "P343"
+      },
+      "bytes_hex": "7600656e7472616e6365005033343300"
+    },
+    {
+      "id": "generated-344",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "P344\u0000921403"
+      },
+      "bytes_hex": "7600706174687761795f6e6f6465005033343400ff39323134303300"
+    },
+    {
+      "id": "generated-345",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": "P345\u0000891842"
+      },
+      "bytes_hex": "7600626f617264696e675f61726561005033343500ff38393138343200"
+    },
+    {
+      "id": "generated-346",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "entrance",
+          "id": "id:346:39759"
+        },
+        "pathway_id": "P346"
+      },
+      "bytes_hex": "7600656c657661746f725f686f7000656e7472616e63650069643a3334363a3339373539005033343600"
+    },
+    {
+      "id": "generated-347",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "stop",
+          "id": "é-347-619273"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "348-619274"
+        },
+        "pathway_id": "347-619275"
+      },
+      "bytes_hex": "6500706174687761790073746f7000c3a92d3334372d36313932373300706174687761795f6e6f6465003334382d363139323734003334372d36313932373500"
+    },
+    {
+      "id": "generated-348",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "pathway_node",
+          "id": "348-859218"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "id-349-859219"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f61726400706174687761795f6e6f6465003334382d3835393231380073746f700069642d3334392d38353932313900"
+    },
+    {
+      "id": "generated-349",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "pathway_node",
+          "id": "349-228161"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "id-350-228162"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f7000706174687761795f6e6f6465003334392d3232383136310073746f700069642d3335302d32323831363200"
+    },
+    {
+      "id": "generated-350",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "entrance",
+          "id": "id:350:944571"
+        },
+        "to": {
+          "kind": "boarding_area",
+          "id": "P351\u0000944572"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c6967687400656e7472616e63650069643a3335303a39343435373100626f617264696e675f61726561005033353100ff39343435373200"
+    },
+    {
+      "id": "generated-351",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": "351-597983"
+      },
+      "bytes_hex": "760073746f70003335312d35393739383300"
+    },
+    {
+      "id": "generated-352",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": ""
+      },
+      "bytes_hex": "7600656e7472616e63650000"
+    },
+    {
+      "id": "generated-353",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "P353"
+      },
+      "bytes_hex": "7600706174687761795f6e6f6465005033353300"
+    },
+    {
+      "id": "generated-354",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": "é-354-868130"
+      },
+      "bytes_hex": "7600626f617264696e675f6172656100c3a92d3335342d38363831333000"
+    },
+    {
+      "id": "generated-355",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "pathway_node",
+          "id": "P355"
+        },
+        "pathway_id": "P355\u0000909936"
+      },
+      "bytes_hex": "7600656c657661746f725f686f7000706174687761795f6e6f64650050333535005033353500ff39303939333600"
+    },
+    {
+      "id": "generated-356",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "boarding_area",
+          "id": "P356\u0000912143"
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "🚇-357-912144"
+        },
+        "pathway_id": "🚇-356-912145"
+      },
+      "bytes_hex": "65007061746877617900626f617264696e675f61726561005033353600ff39313231343300656e7472616e636500f09f9a872d3335372d39313231343400f09f9a872d3335362d39313231343500"
+    },
+    {
+      "id": "generated-357",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "entrance",
+          "id": "id:357:817908"
+        },
+        "to": {
+          "kind": "boarding_area",
+          "id": "P358\u0000817909"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f61726400656e7472616e63650069643a3335373a38313739303800626f617264696e675f61726561005033353800ff38313739303900"
+    },
+    {
+      "id": "generated-358",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "stop",
+          "id": "é-358-738222"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "359-738223"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f700073746f7000c3a92d3335382d37333832323200706174687761795f6e6f6465003335392d37333832323300"
+    },
+    {
+      "id": "generated-359",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "boarding_area",
+          "id": ""
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "id:360:653225"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c6967687400626f617264696e675f617265610000656e7472616e63650069643a3336303a36353332323500"
+    },
+    {
+      "id": "generated-360",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": "id:360:533593"
+      },
+      "bytes_hex": "760073746f700069643a3336303a35333335393300"
+    },
+    {
+      "id": "generated-361",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "P361\u000039242"
+      },
+      "bytes_hex": "7600656e7472616e6365005033363100ff333932343200"
+    },
+    {
+      "id": "generated-362",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "é-362-396330"
+      },
+      "bytes_hex": "7600706174687761795f6e6f646500c3a92d3336322d33393633333000"
+    },
+    {
+      "id": "generated-363",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": "P363"
+      },
+      "bytes_hex": "7600626f617264696e675f61726561005033363300"
+    },
+    {
+      "id": "generated-364",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "stop",
+          "id": "é-364-363784"
+        },
+        "pathway_id": "🚇-364-363785"
+      },
+      "bytes_hex": "7600656c657661746f725f686f700073746f7000c3a92d3336342d33363337383400f09f9a872d3336342d33363337383500"
+    },
+    {
+      "id": "generated-365",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "entrance",
+          "id": "id:365:103836"
+        },
+        "to": {
+          "kind": "boarding_area",
+          "id": "P366\u0000103837"
+        },
+        "pathway_id": "P365\u0000103838"
+      },
+      "bytes_hex": "65007061746877617900656e7472616e63650069643a3336353a31303338333600626f617264696e675f61726561005033363600ff313033383337005033363500ff31303338333800"
+    },
+    {
+      "id": "generated-366",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "boarding_area",
+          "id": "P366\u0000215757"
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "🚇-367-215758"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f61726400626f617264696e675f61726561005033363600ff32313537353700656e7472616e636500f09f9a872d3336372d32313537353800"
+    },
+    {
+      "id": "generated-367",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "boarding_area",
+          "id": "P367\u0000601236"
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "🚇-368-601237"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f7000626f617264696e675f61726561005033363700ff36303132333600656e7472616e636500f09f9a872d3336382d36303132333700"
+    },
+    {
+      "id": "generated-368",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "entrance",
+          "id": "🚇-368-706901"
+        },
+        "to": {
+          "kind": "boarding_area",
+          "id": ""
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c6967687400656e7472616e636500f09f9a872d3336382d37303639303100626f617264696e675f617265610000"
+    },
+    {
+      "id": "generated-369",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": ""
+      },
+      "bytes_hex": "760073746f700000"
+    },
+    {
+      "id": "generated-370",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "id-370-453982"
+      },
+      "bytes_hex": "7600656e7472616e63650069642d3337302d34353339383200"
+    },
+    {
+      "id": "generated-371",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "🚇-371-620138"
+      },
+      "bytes_hex": "7600706174687761795f6e6f646500f09f9a872d3337312d36323031333800"
+    },
+    {
+      "id": "generated-372",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": "id:372:203549"
+      },
+      "bytes_hex": "7600626f617264696e675f617265610069643a3337323a32303335343900"
+    },
+    {
+      "id": "generated-373",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "entrance",
+          "id": "id:373:516268"
+        },
+        "pathway_id": "P373"
+      },
+      "bytes_hex": "7600656c657661746f725f686f7000656e7472616e63650069643a3337333a353136323638005033373300"
+    },
+    {
+      "id": "generated-374",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "boarding_area",
+          "id": ""
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "id:375:109498"
+        },
+        "pathway_id": "id:374:109499"
+      },
+      "bytes_hex": "65007061746877617900626f617264696e675f617265610000656e7472616e63650069643a3337353a3130393439380069643a3337343a31303934393900"
+    },
+    {
+      "id": "generated-375",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "boarding_area",
+          "id": "P375\u0000983516"
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "🚇-376-983517"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f61726400626f617264696e675f61726561005033373500ff39383335313600656e7472616e636500f09f9a872d3337362d39383335313700"
+    },
+    {
+      "id": "generated-376",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "stop",
+          "id": "é-376-698308"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "377-698309"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f700073746f7000c3a92d3337362d36393833303800706174687761795f6e6f6465003337372d36393833303900"
+    },
+    {
+      "id": "generated-377",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "pathway_node",
+          "id": "P377"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "é-378-409010"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c6967687400706174687761795f6e6f646500503337370073746f7000c3a92d3337382d34303930313000"
+    },
+    {
+      "id": "generated-378",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": "id:378:310455"
+      },
+      "bytes_hex": "760073746f700069643a3337383a33313034353500"
+    },
+    {
+      "id": "generated-379",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "379-528595"
+      },
+      "bytes_hex": "7600656e7472616e6365003337392d35323835393500"
+    },
+    {
+      "id": "generated-380",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "P380\u0000524079"
+      },
+      "bytes_hex": "7600706174687761795f6e6f6465005033383000ff35323430373900"
+    },
+    {
+      "id": "generated-381",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": "id:381:18036"
+      },
+      "bytes_hex": "7600626f617264696e675f617265610069643a3338313a313830333600"
+    },
+    {
+      "id": "generated-382",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "stop",
+          "id": "é-382-341150"
+        },
+        "pathway_id": "🚇-382-341151"
+      },
+      "bytes_hex": "7600656c657661746f725f686f700073746f7000c3a92d3338322d33343131353000f09f9a872d3338322d33343131353100"
+    },
+    {
+      "id": "generated-383",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "boarding_area",
+          "id": ""
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "id:384:641865"
+        },
+        "pathway_id": "id:383:641866"
+      },
+      "bytes_hex": "65007061746877617900626f617264696e675f617265610000656e7472616e63650069643a3338343a3634313836350069643a3338333a36343138363600"
+    },
+    {
+      "id": "generated-384",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "pathway_node",
+          "id": "P384"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "é-385-913963"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f61726400706174687761795f6e6f646500503338340073746f7000c3a92d3338352d39313339363300"
+    },
+    {
+      "id": "generated-385",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "pathway_node",
+          "id": "385-421869"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "id-386-421870"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f7000706174687761795f6e6f6465003338352d3432313836390073746f700069642d3338362d34323138373000"
+    },
+    {
+      "id": "generated-386",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "stop",
+          "id": "id-386-943382"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "P387"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c696768740073746f700069642d3338362d39343333383200706174687761795f6e6f6465005033383700"
+    },
+    {
+      "id": "generated-387",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": "387-295019"
+      },
+      "bytes_hex": "760073746f70003338372d32393530313900"
+    },
+    {
+      "id": "generated-388",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "id-388-18972"
+      },
+      "bytes_hex": "7600656e7472616e63650069642d3338382d313839373200"
+    },
+    {
+      "id": "generated-389",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "é-389-164591"
+      },
+      "bytes_hex": "7600706174687761795f6e6f646500c3a92d3338392d31363435393100"
+    },
+    {
+      "id": "generated-390",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": "id-390-210610"
+      },
+      "bytes_hex": "7600626f617264696e675f617265610069642d3339302d32313036313000"
+    },
+    {
+      "id": "generated-391",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "stop",
+          "id": "id-391-899193"
+        },
+        "pathway_id": "id:391:899194"
+      },
+      "bytes_hex": "7600656c657661746f725f686f700073746f700069642d3339312d3839393139330069643a3339313a38393931393400"
+    },
+    {
+      "id": "generated-392",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "pathway_node",
+          "id": "392-343662"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "id-393-343663"
+        },
+        "pathway_id": "id-392-343664"
+      },
+      "bytes_hex": "65007061746877617900706174687761795f6e6f6465003339322d3334333636320073746f700069642d3339332d3334333636330069642d3339322d33343336363400"
+    },
+    {
+      "id": "generated-393",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "pathway_node",
+          "id": "393-850541"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "id-394-850542"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f61726400706174687761795f6e6f6465003339332d3835303534310073746f700069642d3339342d38353035343200"
+    },
+    {
+      "id": "generated-394",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "stop",
+          "id": "é-394-590706"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "395-590707"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f700073746f7000c3a92d3339342d35393037303600706174687761795f6e6f6465003339352d35393037303700"
+    },
+    {
+      "id": "generated-395",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "stop",
+          "id": "é-395-820721"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "396-820722"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c696768740073746f7000c3a92d3339352d38323037323100706174687761795f6e6f6465003339362d38323037323200"
+    },
+    {
+      "id": "generated-396",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": "id-396-141708"
+      },
+      "bytes_hex": "760073746f700069642d3339362d31343137303800"
+    },
+    {
+      "id": "generated-397",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "🚇-397-355568"
+      },
+      "bytes_hex": "7600656e7472616e636500f09f9a872d3339372d33353535363800"
+    },
+    {
+      "id": "generated-398",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "P398"
+      },
+      "bytes_hex": "7600706174687761795f6e6f6465005033393800"
+    },
+    {
+      "id": "generated-399",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": "id:399:223378"
+      },
+      "bytes_hex": "7600626f617264696e675f617265610069643a3339393a32323333373800"
+    },
+    {
+      "id": "generated-400",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "boarding_area",
+          "id": "P400\u0000279483"
+        },
+        "pathway_id": "é-400-279484"
+      },
+      "bytes_hex": "7600656c657661746f725f686f7000626f617264696e675f61726561005034303000ff32373934383300c3a92d3430302d32373934383400"
+    },
+    {
+      "id": "generated-401",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "boarding_area",
+          "id": "P401\u0000707218"
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "🚇-402-707219"
+        },
+        "pathway_id": "🚇-401-707220"
+      },
+      "bytes_hex": "65007061746877617900626f617264696e675f61726561005034303100ff37303732313800656e7472616e636500f09f9a872d3430322d37303732313900f09f9a872d3430312d37303732323000"
+    },
+    {
+      "id": "generated-402",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "boarding_area",
+          "id": "P402\u0000101089"
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "🚇-403-101090"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f61726400626f617264696e675f61726561005034303200ff31303130383900656e7472616e636500f09f9a872d3430332d31303130393000"
+    },
+    {
+      "id": "generated-403",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "entrance",
+          "id": "🚇-403-878394"
+        },
+        "to": {
+          "kind": "boarding_area",
+          "id": ""
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f7000656e7472616e636500f09f9a872d3430332d38373833393400626f617264696e675f617265610000"
+    },
+    {
+      "id": "generated-404",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "stop",
+          "id": "é-404-397656"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "405-397657"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c696768740073746f7000c3a92d3430342d33393736353600706174687761795f6e6f6465003430352d33393736353700"
+    },
+    {
+      "id": "generated-405",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": "P405\u0000977470"
+      },
+      "bytes_hex": "760073746f70005034303500ff39373734373000"
+    },
+    {
+      "id": "generated-406",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "P406\u0000574229"
+      },
+      "bytes_hex": "7600656e7472616e6365005034303600ff35373432323900"
+    },
+    {
+      "id": "generated-407",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "id-407-360553"
+      },
+      "bytes_hex": "7600706174687761795f6e6f64650069642d3430372d33363035353300"
+    },
+    {
+      "id": "generated-408",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": "id:408:958865"
+      },
+      "bytes_hex": "7600626f617264696e675f617265610069643a3430383a39353838363500"
+    },
+    {
+      "id": "generated-409",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "pathway_node",
+          "id": "P409"
+        },
+        "pathway_id": "P409\u0000925258"
+      },
+      "bytes_hex": "7600656c657661746f725f686f7000706174687761795f6e6f64650050343039005034303900ff39323532353800"
+    },
+    {
+      "id": "generated-410",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "boarding_area",
+          "id": "P410\u0000878385"
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "🚇-411-878386"
+        },
+        "pathway_id": "🚇-410-878387"
+      },
+      "bytes_hex": "65007061746877617900626f617264696e675f61726561005034313000ff38373833383500656e7472616e636500f09f9a872d3431312d38373833383600f09f9a872d3431302d38373833383700"
+    },
+    {
+      "id": "generated-411",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "boarding_area",
+          "id": "P411\u0000720488"
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "🚇-412-720489"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f61726400626f617264696e675f61726561005034313100ff37323034383800656e7472616e636500f09f9a872d3431322d37323034383900"
+    },
+    {
+      "id": "generated-412",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "pathway_node",
+          "id": "P412"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "é-413-560287"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f7000706174687761795f6e6f646500503431320073746f7000c3a92d3431332d35363032383700"
+    },
+    {
+      "id": "generated-413",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "boarding_area",
+          "id": ""
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "id:414:508035"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c6967687400626f617264696e675f617265610000656e7472616e63650069643a3431343a35303830333500"
+    },
+    {
+      "id": "generated-414",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": "414-805256"
+      },
+      "bytes_hex": "760073746f70003431342d38303532353600"
+    },
+    {
+      "id": "generated-415",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "é-415-558389"
+      },
+      "bytes_hex": "7600656e7472616e636500c3a92d3431352d35353833383900"
+    },
+    {
+      "id": "generated-416",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": ""
+      },
+      "bytes_hex": "7600706174687761795f6e6f64650000"
+    },
+    {
+      "id": "generated-417",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": "id:417:68496"
+      },
+      "bytes_hex": "7600626f617264696e675f617265610069643a3431373a363834393600"
+    },
+    {
+      "id": "generated-418",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "stop",
+          "id": "é-418-760706"
+        },
+        "pathway_id": "🚇-418-760707"
+      },
+      "bytes_hex": "7600656c657661746f725f686f700073746f7000c3a92d3431382d37363037303600f09f9a872d3431382d37363037303700"
+    },
+    {
+      "id": "generated-419",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "pathway_node",
+          "id": "419-42363"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "id-420-42364"
+        },
+        "pathway_id": "id-419-42365"
+      },
+      "bytes_hex": "65007061746877617900706174687761795f6e6f6465003431392d34323336330073746f700069642d3432302d34323336340069642d3431392d343233363500"
+    },
+    {
+      "id": "generated-420",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "pathway_node",
+          "id": "420-88794"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "id-421-88795"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f61726400706174687761795f6e6f6465003432302d38383739340073746f700069642d3432312d383837393500"
+    },
+    {
+      "id": "generated-421",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "stop",
+          "id": "é-421-139479"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "422-139480"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f700073746f7000c3a92d3432312d31333934373900706174687761795f6e6f6465003432322d31333934383000"
+    },
+    {
+      "id": "generated-422",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "stop",
+          "id": "id-422-177938"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "P423"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c696768740073746f700069642d3432322d31373739333800706174687761795f6e6f6465005034323300"
+    },
+    {
+      "id": "generated-423",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": "P423\u0000174644"
+      },
+      "bytes_hex": "760073746f70005034323300ff31373436343400"
+    },
+    {
+      "id": "generated-424",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "id-424-955240"
+      },
+      "bytes_hex": "7600656e7472616e63650069642d3432342d39353532343000"
+    },
+    {
+      "id": "generated-425",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "P425"
+      },
+      "bytes_hex": "7600706174687761795f6e6f6465005034323500"
+    },
+    {
+      "id": "generated-426",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": "é-426-223314"
+      },
+      "bytes_hex": "7600626f617264696e675f6172656100c3a92d3432362d32323333313400"
+    },
+    {
+      "id": "generated-427",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "stop",
+          "id": "id-427-281029"
+        },
+        "pathway_id": "id:427:281030"
+      },
+      "bytes_hex": "7600656c657661746f725f686f700073746f700069642d3432372d3238313032390069643a3432373a32383130333000"
+    },
+    {
+      "id": "generated-428",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "stop",
+          "id": "é-428-795992"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "429-795993"
+        },
+        "pathway_id": "428-795994"
+      },
+      "bytes_hex": "6500706174687761790073746f7000c3a92d3432382d37393539393200706174687761795f6e6f6465003432392d373935393933003432382d37393539393400"
+    },
+    {
+      "id": "generated-429",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "pathway_node",
+          "id": "P429"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "é-430-348374"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f61726400706174687761795f6e6f646500503432390073746f7000c3a92d3433302d33343833373400"
+    },
+    {
+      "id": "generated-430",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "boarding_area",
+          "id": "P430\u0000629365"
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "🚇-431-629366"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f7000626f617264696e675f61726561005034333000ff36323933363500656e7472616e636500f09f9a872d3433312d36323933363600"
+    },
+    {
+      "id": "generated-431",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "pathway_node",
+          "id": "431-530463"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "id-432-530464"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c6967687400706174687761795f6e6f6465003433312d3533303436330073746f700069642d3433322d35333034363400"
+    },
+    {
+      "id": "generated-432",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": "id-432-881992"
+      },
+      "bytes_hex": "760073746f700069642d3433322d38383139393200"
+    },
+    {
+      "id": "generated-433",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "433-267693"
+      },
+      "bytes_hex": "7600656e7472616e6365003433332d32363736393300"
+    },
+    {
+      "id": "generated-434",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "id-434-385990"
+      },
+      "bytes_hex": "7600706174687761795f6e6f64650069642d3433342d33383539393000"
+    },
+    {
+      "id": "generated-435",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": "P435\u0000355312"
+      },
+      "bytes_hex": "7600626f617264696e675f61726561005034333500ff33353533313200"
+    },
+    {
+      "id": "generated-436",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "boarding_area",
+          "id": "P436\u0000356815"
+        },
+        "pathway_id": "é-436-356816"
+      },
+      "bytes_hex": "7600656c657661746f725f686f7000626f617264696e675f61726561005034333600ff33353638313500c3a92d3433362d33353638313600"
+    },
+    {
+      "id": "generated-437",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "stop",
+          "id": "é-437-119447"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "438-119448"
+        },
+        "pathway_id": "437-119449"
+      },
+      "bytes_hex": "6500706174687761790073746f7000c3a92d3433372d31313934343700706174687761795f6e6f6465003433382d313139343438003433372d31313934343900"
+    },
+    {
+      "id": "generated-438",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "stop",
+          "id": "id-438-305362"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "P439"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f6172640073746f700069642d3433382d33303533363200706174687761795f6e6f6465005034333900"
+    },
+    {
+      "id": "generated-439",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "pathway_node",
+          "id": "439-246615"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "id-440-246616"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f7000706174687761795f6e6f6465003433392d3234363631350073746f700069642d3434302d32343636313600"
+    },
+    {
+      "id": "generated-440",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "stop",
+          "id": "é-440-909556"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "441-909557"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c696768740073746f7000c3a92d3434302d39303935353600706174687761795f6e6f6465003434312d39303935353700"
+    },
+    {
+      "id": "generated-441",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": "é-441-989851"
+      },
+      "bytes_hex": "760073746f7000c3a92d3434312d39383938353100"
+    },
+    {
+      "id": "generated-442",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "é-442-633322"
+      },
+      "bytes_hex": "7600656e7472616e636500c3a92d3434322d36333333323200"
+    },
+    {
+      "id": "generated-443",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "P443"
+      },
+      "bytes_hex": "7600706174687761795f6e6f6465005034343300"
+    },
+    {
+      "id": "generated-444",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": "P444"
+      },
+      "bytes_hex": "7600626f617264696e675f61726561005034343400"
+    },
+    {
+      "id": "generated-445",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "pathway_node",
+          "id": "P445"
+        },
+        "pathway_id": "P445\u0000930366"
+      },
+      "bytes_hex": "7600656c657661746f725f686f7000706174687761795f6e6f64650050343435005034343500ff39333033363600"
+    },
+    {
+      "id": "generated-446",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "boarding_area",
+          "id": ""
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "id:447:512538"
+        },
+        "pathway_id": "id:446:512539"
+      },
+      "bytes_hex": "65007061746877617900626f617264696e675f617265610000656e7472616e63650069643a3434373a3531323533380069643a3434363a35313235333900"
+    },
+    {
+      "id": "generated-447",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "stop",
+          "id": "id-447-141921"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "P448"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f6172640073746f700069642d3434372d31343139323100706174687761795f6e6f6465005034343800"
+    },
+    {
+      "id": "generated-448",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "pathway_node",
+          "id": "P448"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "é-449-608131"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f7000706174687761795f6e6f646500503434380073746f7000c3a92d3434392d36303831333100"
+    },
+    {
+      "id": "generated-449",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "pathway_node",
+          "id": "P449"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "é-450-577946"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c6967687400706174687761795f6e6f646500503434390073746f7000c3a92d3435302d35373739343600"
+    },
+    {
+      "id": "generated-450",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": ""
+      },
+      "bytes_hex": "760073746f700000"
+    },
+    {
+      "id": "generated-451",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "id-451-109341"
+      },
+      "bytes_hex": "7600656e7472616e63650069642d3435312d31303933343100"
+    },
+    {
+      "id": "generated-452",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "452-336306"
+      },
+      "bytes_hex": "7600706174687761795f6e6f6465003435322d33333633303600"
+    },
+    {
+      "id": "generated-453",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": "é-453-41039"
+      },
+      "bytes_hex": "7600626f617264696e675f6172656100c3a92d3435332d343130333900"
+    },
+    {
+      "id": "generated-454",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "stop",
+          "id": "é-454-426350"
+        },
+        "pathway_id": "🚇-454-426351"
+      },
+      "bytes_hex": "7600656c657661746f725f686f700073746f7000c3a92d3435342d34323633353000f09f9a872d3435342d34323633353100"
+    },
+    {
+      "id": "generated-455",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "stop",
+          "id": "é-455-76749"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "456-76750"
+        },
+        "pathway_id": "455-76751"
+      },
+      "bytes_hex": "6500706174687761790073746f7000c3a92d3435352d373637343900706174687761795f6e6f6465003435362d3736373530003435352d373637353100"
+    },
+    {
+      "id": "generated-456",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "entrance",
+          "id": "🚇-456-398701"
+        },
+        "to": {
+          "kind": "boarding_area",
+          "id": ""
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f61726400656e7472616e636500f09f9a872d3435362d33393837303100626f617264696e675f617265610000"
+    },
+    {
+      "id": "generated-457",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "entrance",
+          "id": "🚇-457-908244"
+        },
+        "to": {
+          "kind": "boarding_area",
+          "id": ""
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f7000656e7472616e636500f09f9a872d3435372d39303832343400626f617264696e675f617265610000"
+    },
+    {
+      "id": "generated-458",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "pathway_node",
+          "id": "P458"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "é-459-826401"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c6967687400706174687761795f6e6f646500503435380073746f7000c3a92d3435392d38323634303100"
+    },
+    {
+      "id": "generated-459",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": "id:459:154486"
+      },
+      "bytes_hex": "760073746f700069643a3435393a31353434383600"
+    },
+    {
+      "id": "generated-460",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "é-460-868752"
+      },
+      "bytes_hex": "7600656e7472616e636500c3a92d3436302d38363837353200"
+    },
+    {
+      "id": "generated-461",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "id-461-131091"
+      },
+      "bytes_hex": "7600706174687761795f6e6f64650069642d3436312d31333130393100"
+    },
+    {
+      "id": "generated-462",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": ""
+      },
+      "bytes_hex": "7600626f617264696e675f617265610000"
+    },
+    {
+      "id": "generated-463",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "stop",
+          "id": "é-463-120261"
+        },
+        "pathway_id": "🚇-463-120262"
+      },
+      "bytes_hex": "7600656c657661746f725f686f700073746f7000c3a92d3436332d31323032363100f09f9a872d3436332d31323032363200"
+    },
+    {
+      "id": "generated-464",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "pathway_node",
+          "id": "464-645070"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "id-465-645071"
+        },
+        "pathway_id": "id-464-645072"
+      },
+      "bytes_hex": "65007061746877617900706174687761795f6e6f6465003436342d3634353037300073746f700069642d3436352d3634353037310069642d3436342d36343530373200"
+    },
+    {
+      "id": "generated-465",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "boarding_area",
+          "id": ""
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "id:466:615943"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f61726400626f617264696e675f617265610000656e7472616e63650069643a3436363a36313539343300"
+    },
+    {
+      "id": "generated-466",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "stop",
+          "id": "id-466-819886"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "P467"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f700073746f700069642d3436362d38313938383600706174687761795f6e6f6465005034363700"
+    },
+    {
+      "id": "generated-467",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "pathway_node",
+          "id": "467-971155"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "id-468-971156"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c6967687400706174687761795f6e6f6465003436372d3937313135350073746f700069642d3436382d39373131353600"
+    },
+    {
+      "id": "generated-468",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": "id-468-396404"
+      },
+      "bytes_hex": "760073746f700069642d3436382d33393634303400"
+    },
+    {
+      "id": "generated-469",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "🚇-469-80376"
+      },
+      "bytes_hex": "7600656e7472616e636500f09f9a872d3436392d383033373600"
+    },
+    {
+      "id": "generated-470",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "P470"
+      },
+      "bytes_hex": "7600706174687761795f6e6f6465005034373000"
+    },
+    {
+      "id": "generated-471",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": "é-471-577005"
+      },
+      "bytes_hex": "7600626f617264696e675f6172656100c3a92d3437312d35373730303500"
+    },
+    {
+      "id": "generated-472",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "pathway_node",
+          "id": "472-234582"
+        },
+        "pathway_id": ""
+      },
+      "bytes_hex": "7600656c657661746f725f686f7000706174687761795f6e6f6465003437322d3233343538320000"
+    },
+    {
+      "id": "generated-473",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "stop",
+          "id": "é-473-593459"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "474-593460"
+        },
+        "pathway_id": "473-593461"
+      },
+      "bytes_hex": "6500706174687761790073746f7000c3a92d3437332d35393334353900706174687761795f6e6f6465003437342d353933343630003437332d35393334363100"
+    },
+    {
+      "id": "generated-474",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "entrance",
+          "id": "🚇-474-85715"
+        },
+        "to": {
+          "kind": "boarding_area",
+          "id": ""
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f61726400656e7472616e636500f09f9a872d3437342d383537313500626f617264696e675f617265610000"
+    },
+    {
+      "id": "generated-475",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "pathway_node",
+          "id": "P475"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "é-476-998504"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f7000706174687761795f6e6f646500503437350073746f7000c3a92d3437362d39393835303400"
+    },
+    {
+      "id": "generated-476",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "entrance",
+          "id": "🚇-476-279681"
+        },
+        "to": {
+          "kind": "boarding_area",
+          "id": ""
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c6967687400656e7472616e636500f09f9a872d3437362d32373936383100626f617264696e675f617265610000"
+    },
+    {
+      "id": "generated-477",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": "477-382617"
+      },
+      "bytes_hex": "760073746f70003437372d33383236313700"
+    },
+    {
+      "id": "generated-478",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "🚇-478-934039"
+      },
+      "bytes_hex": "7600656e7472616e636500f09f9a872d3437382d39333430333900"
+    },
+    {
+      "id": "generated-479",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "🚇-479-309910"
+      },
+      "bytes_hex": "7600706174687761795f6e6f646500f09f9a872d3437392d33303939313000"
+    },
+    {
+      "id": "generated-480",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": "P480"
+      },
+      "bytes_hex": "7600626f617264696e675f61726561005034383000"
+    },
+    {
+      "id": "generated-481",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "pathway_node",
+          "id": "P481"
+        },
+        "pathway_id": "P481\u0000560250"
+      },
+      "bytes_hex": "7600656c657661746f725f686f7000706174687761795f6e6f64650050343831005034383100ff35363032353000"
+    },
+    {
+      "id": "generated-482",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "pathway_node",
+          "id": "482-970004"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "id-483-970005"
+        },
+        "pathway_id": "id-482-970006"
+      },
+      "bytes_hex": "65007061746877617900706174687761795f6e6f6465003438322d3937303030340073746f700069642d3438332d3937303030350069642d3438322d39373030303600"
+    },
+    {
+      "id": "generated-483",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "entrance",
+          "id": "id:483:119870"
+        },
+        "to": {
+          "kind": "boarding_area",
+          "id": "P484\u0000119871"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f61726400656e7472616e63650069643a3438333a31313938373000626f617264696e675f61726561005034383400ff31313938373100"
+    },
+    {
+      "id": "generated-484",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "pathway_node",
+          "id": "P484"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "é-485-480007"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f7000706174687761795f6e6f646500503438340073746f7000c3a92d3438352d34383030303700"
+    },
+    {
+      "id": "generated-485",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "pathway_node",
+          "id": "485-940321"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "id-486-940322"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c6967687400706174687761795f6e6f6465003438352d3934303332310073746f700069642d3438362d39343033323200"
+    },
+    {
+      "id": "generated-486",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": "486-290648"
+      },
+      "bytes_hex": "760073746f70003438362d32393036343800"
+    },
+    {
+      "id": "generated-487",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "P487\u0000112964"
+      },
+      "bytes_hex": "7600656e7472616e6365005034383700ff31313239363400"
+    },
+    {
+      "id": "generated-488",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "🚇-488-825245"
+      },
+      "bytes_hex": "7600706174687761795f6e6f646500f09f9a872d3438382d38323532343500"
+    },
+    {
+      "id": "generated-489",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": "id-489-47975"
+      },
+      "bytes_hex": "7600626f617264696e675f617265610069642d3438392d343739373500"
+    },
+    {
+      "id": "generated-490",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "stop",
+          "id": "é-490-867978"
+        },
+        "pathway_id": "🚇-490-867979"
+      },
+      "bytes_hex": "7600656c657661746f725f686f700073746f7000c3a92d3439302d38363739373800f09f9a872d3439302d38363739373900"
+    },
+    {
+      "id": "generated-491",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "boarding_area",
+          "id": "P491\u0000310104"
+        },
+        "to": {
+          "kind": "entrance",
+          "id": "🚇-492-310105"
+        },
+        "pathway_id": "🚇-491-310106"
+      },
+      "bytes_hex": "65007061746877617900626f617264696e675f61726561005034393100ff33313031303400656e7472616e636500f09f9a872d3439322d33313031303500f09f9a872d3439312d33313031303600"
+    },
+    {
+      "id": "generated-492",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "stop",
+          "id": "é-492-12984"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "493-12985"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f6172640073746f7000c3a92d3439322d313239383400706174687761795f6e6f6465003439332d313239383500"
+    },
+    {
+      "id": "generated-493",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "stop",
+          "id": "é-493-643487"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "494-643488"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f700073746f7000c3a92d3439332d36343334383700706174687761795f6e6f6465003439342d36343334383800"
+    },
+    {
+      "id": "generated-494",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "stop",
+          "id": "id-494-702978"
+        },
+        "to": {
+          "kind": "pathway_node",
+          "id": "P495"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c696768740073746f700069642d3439342d37303239373800706174687761795f6e6f6465005034393500"
+    },
+    {
+      "id": "generated-495",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": "495-15255"
+      },
+      "bytes_hex": "760073746f70003439352d313532353500"
+    },
+    {
+      "id": "generated-496",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": "id:496:96137"
+      },
+      "bytes_hex": "7600656e7472616e63650069643a3439363a393631333700"
+    },
+    {
+      "id": "generated-497",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "id-497-433623"
+      },
+      "bytes_hex": "7600706174687761795f6e6f64650069642d3439372d34333336323300"
+    },
+    {
+      "id": "generated-498",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": "id-498-120694"
+      },
+      "bytes_hex": "7600626f617264696e675f617265610069642d3439382d31323036393400"
+    },
+    {
+      "id": "generated-499",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "entrance",
+          "id": "🚇-499-866250"
+        },
+        "pathway_id": "499-866251"
+      },
+      "bytes_hex": "7600656c657661746f725f686f7000656e7472616e636500f09f9a872d3439392d383636323530003439392d38363632353100"
+    },
+    {
+      "id": "generated-500",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "entrance",
+          "id": "id:500:928053"
+        },
+        "to": {
+          "kind": "boarding_area",
+          "id": "P501\u0000928054"
+        },
+        "pathway_id": "P500\u0000928055"
+      },
+      "bytes_hex": "65007061746877617900656e7472616e63650069643a3530303a39323830353300626f617264696e675f61726561005035303100ff393238303534005035303000ff39323830353500"
+    },
+    {
+      "id": "generated-501",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "entrance",
+          "id": "🚇-501-828248"
+        },
+        "to": {
+          "kind": "boarding_area",
+          "id": ""
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f61726400656e7472616e636500f09f9a872d3530312d38323832343800626f617264696e675f617265610000"
+    },
+    {
+      "id": "generated-502",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "pathway_node",
+          "id": "502-41968"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "id-503-41969"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f7000706174687761795f6e6f6465003530322d34313936380073746f700069642d3530332d343139363900"
+    },
+    {
+      "id": "generated-503",
+      "key": {
+        "space": "e",
+        "kind": "elevator_alight",
+        "from": {
+          "kind": "pathway_node",
+          "id": "P503"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "é-504-197052"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f616c6967687400706174687761795f6e6f646500503530330073746f7000c3a92d3530342d31393730353200"
+    },
+    {
+      "id": "generated-504",
+      "key": {
+        "space": "v",
+        "kind": "stop",
+        "id": "P504"
+      },
+      "bytes_hex": "760073746f70005035303400"
+    },
+    {
+      "id": "generated-505",
+      "key": {
+        "space": "v",
+        "kind": "entrance",
+        "id": ""
+      },
+      "bytes_hex": "7600656e7472616e63650000"
+    },
+    {
+      "id": "generated-506",
+      "key": {
+        "space": "v",
+        "kind": "pathway_node",
+        "id": "P506\u0000615297"
+      },
+      "bytes_hex": "7600706174687761795f6e6f6465005035303600ff36313532393700"
+    },
+    {
+      "id": "generated-507",
+      "key": {
+        "space": "v",
+        "kind": "boarding_area",
+        "id": "é-507-441465"
+      },
+      "bytes_hex": "7600626f617264696e675f6172656100c3a92d3530372d34343134363500"
+    },
+    {
+      "id": "generated-508",
+      "key": {
+        "space": "v",
+        "kind": "elevator_hop",
+        "element": {
+          "kind": "boarding_area",
+          "id": ""
+        },
+        "pathway_id": "id-508-169892"
+      },
+      "bytes_hex": "7600656c657661746f725f686f7000626f617264696e675f61726561000069642d3530382d31363938393200"
+    },
+    {
+      "id": "generated-509",
+      "key": {
+        "space": "e",
+        "kind": "pathway",
+        "from": {
+          "kind": "entrance",
+          "id": "id:509:121172"
+        },
+        "to": {
+          "kind": "boarding_area",
+          "id": "P510\u0000121173"
+        },
+        "pathway_id": "P509\u0000121174"
+      },
+      "bytes_hex": "65007061746877617900656e7472616e63650069643a3530393a31323131373200626f617264696e675f61726561005035313000ff313231313733005035303900ff31323131373400"
+    },
+    {
+      "id": "generated-510",
+      "key": {
+        "space": "e",
+        "kind": "elevator_board",
+        "from": {
+          "kind": "pathway_node",
+          "id": "P510"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "é-511-472813"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f626f61726400706174687761795f6e6f646500503531300073746f7000c3a92d3531312d34373238313300"
+    },
+    {
+      "id": "generated-511",
+      "key": {
+        "space": "e",
+        "kind": "elevator_hop",
+        "from": {
+          "kind": "pathway_node",
+          "id": "P511"
+        },
+        "to": {
+          "kind": "stop",
+          "id": "é-512-175516"
+        }
+      },
+      "bytes_hex": "6500656c657661746f725f686f7000706174687761795f6e6f646500503531310073746f7000c3a92d3531322d31373535313600"
+    }
+  ],
+  "order": [
+    {
+      "id": "ascending-generated",
+      "ascending": [
+        "generated-170",
+        "generated-188",
+        "generated-260",
+        "generated-305",
+        "generated-359",
+        "generated-413",
+        "generated-143",
+        "generated-233",
+        "generated-026",
+        "generated-323",
+        "generated-341",
+        "generated-089",
+        "generated-314",
+        "generated-350",
+        "generated-215",
+        "generated-242",
+        "generated-251",
+        "generated-368",
+        "generated-476",
+        "generated-098",
+        "generated-107",
+        "generated-179",
+        "generated-269",
+        "generated-296",
+        "generated-431",
+        "generated-044",
+        "generated-467",
+        "generated-485",
+        "generated-062",
+        "generated-008",
+        "generated-116",
+        "generated-125",
+        "generated-161",
+        "generated-377",
+        "generated-449",
+        "generated-458",
+        "generated-503",
+        "generated-053",
+        "generated-134",
+        "generated-197",
+        "generated-287",
+        "generated-386",
+        "generated-422",
+        "generated-494",
+        "generated-071",
+        "generated-080",
+        "generated-152",
+        "generated-017",
+        "generated-206",
+        "generated-224",
+        "generated-278",
+        "generated-332",
+        "generated-035",
+        "generated-395",
+        "generated-404",
+        "generated-440",
+        "generated-105",
+        "generated-213",
+        "generated-231",
+        "generated-267",
+        "generated-033",
+        "generated-465",
+        "generated-051",
+        "generated-141",
+        "generated-186",
+        "generated-195",
+        "generated-303",
+        "generated-339",
+        "generated-366",
+        "generated-375",
+        "generated-402",
+        "generated-411",
+        "generated-042",
+        "generated-069",
+        "generated-078",
+        "generated-015",
+        "generated-357",
+        "generated-483",
+        "generated-096",
+        "generated-114",
+        "generated-024",
+        "generated-456",
+        "generated-474",
+        "generated-501",
+        "generated-132",
+        "generated-159",
+        "generated-348",
+        "generated-393",
+        "generated-420",
+        "generated-150",
+        "generated-177",
+        "generated-249",
+        "generated-258",
+        "generated-285",
+        "generated-321",
+        "generated-384",
+        "generated-429",
+        "generated-510",
+        "generated-006",
+        "generated-060",
+        "generated-087",
+        "generated-204",
+        "generated-294",
+        "generated-312",
+        "generated-438",
+        "generated-447",
+        "generated-123",
+        "generated-168",
+        "generated-222",
+        "generated-240",
+        "generated-276",
+        "generated-330",
+        "generated-492",
+        "generated-115",
+        "generated-205",
+        "generated-034",
+        "generated-061",
+        "generated-088",
+        "generated-133",
+        "generated-142",
+        "generated-016",
+        "generated-277",
+        "generated-331",
+        "generated-367",
+        "generated-430",
+        "generated-070",
+        "generated-151",
+        "generated-169",
+        "generated-223",
+        "generated-025",
+        "generated-241",
+        "generated-304",
+        "generated-340",
+        "generated-403",
+        "generated-457",
+        "generated-160",
+        "generated-187",
+        "generated-286",
+        "generated-349",
+        "generated-385",
+        "generated-439",
+        "generated-502",
+        "generated-007",
+        "generated-079",
+        "generated-295",
+        "generated-313",
+        "generated-412",
+        "generated-448",
+        "generated-475",
+        "generated-484",
+        "generated-511",
+        "generated-124",
+        "generated-178",
+        "generated-196",
+        "generated-214",
+        "generated-268",
+        "generated-043",
+        "generated-466",
+        "generated-052",
+        "generated-106",
+        "generated-232",
+        "generated-250",
+        "generated-259",
+        "generated-322",
+        "generated-358",
+        "generated-376",
+        "generated-394",
+        "generated-421",
+        "generated-493",
+        "generated-097",
+        "generated-131",
+        "generated-266",
+        "generated-302",
+        "generated-338",
+        "generated-374",
+        "generated-383",
+        "generated-446",
+        "generated-095",
+        "generated-014",
+        "generated-176",
+        "generated-185",
+        "generated-212",
+        "generated-032",
+        "generated-356",
+        "generated-401",
+        "generated-410",
+        "generated-491",
+        "generated-113",
+        "generated-140",
+        "generated-221",
+        "generated-248",
+        "generated-275",
+        "generated-365",
+        "generated-500",
+        "generated-509",
+        "generated-149",
+        "generated-158",
+        "generated-203",
+        "generated-239",
+        "generated-068",
+        "generated-104",
+        "generated-122",
+        "generated-392",
+        "generated-419",
+        "generated-464",
+        "generated-482",
+        "generated-077",
+        "generated-167",
+        "generated-230",
+        "generated-005",
+        "generated-050",
+        "generated-059",
+        "generated-086",
+        "generated-194",
+        "generated-023",
+        "generated-257",
+        "generated-293",
+        "generated-311",
+        "generated-320",
+        "generated-284",
+        "generated-329",
+        "generated-347",
+        "generated-041",
+        "generated-428",
+        "generated-437",
+        "generated-455",
+        "generated-473",
+        "generated-003",
+        "generated-066",
+        "generated-219",
+        "generated-264",
+        "generated-282",
+        "generated-336",
+        "generated-462",
+        "generated-021",
+        "generated-228",
+        "generated-039",
+        "generated-102",
+        "generated-111",
+        "generated-129",
+        "generated-165",
+        "generated-201",
+        "generated-237",
+        "generated-246",
+        "generated-255",
+        "generated-291",
+        "generated-300",
+        "generated-309",
+        "generated-318",
+        "generated-345",
+        "generated-363",
+        "generated-435",
+        "generated-444",
+        "generated-480",
+        "generated-057",
+        "generated-075",
+        "generated-138",
+        "generated-192",
+        "generated-273",
+        "generated-327",
+        "generated-390",
+        "generated-489",
+        "generated-498",
+        "generated-012",
+        "generated-156",
+        "generated-174",
+        "generated-210",
+        "generated-372",
+        "generated-381",
+        "generated-399",
+        "generated-408",
+        "generated-417",
+        "generated-048",
+        "generated-147",
+        "generated-183",
+        "generated-030",
+        "generated-354",
+        "generated-426",
+        "generated-453",
+        "generated-471",
+        "generated-507",
+        "generated-093",
+        "generated-120",
+        "generated-084",
+        "generated-112",
+        "generated-175",
+        "generated-202",
+        "generated-247",
+        "generated-265",
+        "generated-274",
+        "generated-301",
+        "generated-031",
+        "generated-310",
+        "generated-049",
+        "generated-508",
+        "generated-121",
+        "generated-139",
+        "generated-283",
+        "generated-400",
+        "generated-436",
+        "generated-166",
+        "generated-193",
+        "generated-346",
+        "generated-373",
+        "generated-094",
+        "generated-013",
+        "generated-130",
+        "generated-148",
+        "generated-157",
+        "generated-292",
+        "generated-499",
+        "generated-211",
+        "generated-229",
+        "generated-256",
+        "generated-328",
+        "generated-337",
+        "generated-472",
+        "generated-058",
+        "generated-067",
+        "generated-076",
+        "generated-220",
+        "generated-355",
+        "generated-040",
+        "generated-409",
+        "generated-445",
+        "generated-481",
+        "generated-184",
+        "generated-391",
+        "generated-004",
+        "generated-427",
+        "generated-103",
+        "generated-022",
+        "generated-238",
+        "generated-319",
+        "generated-364",
+        "generated-382",
+        "generated-418",
+        "generated-454",
+        "generated-463",
+        "generated-490",
+        "generated-085",
+        "generated-001",
+        "generated-037",
+        "generated-145",
+        "generated-316",
+        "generated-352",
+        "generated-505",
+        "generated-226",
+        "generated-235",
+        "generated-271",
+        "generated-379",
+        "generated-433",
+        "generated-055",
+        "generated-073",
+        "generated-118",
+        "generated-127",
+        "generated-154",
+        "generated-163",
+        "generated-019",
+        "generated-190",
+        "generated-208",
+        "generated-253",
+        "generated-028",
+        "generated-280",
+        "generated-289",
+        "generated-298",
+        "generated-325",
+        "generated-334",
+        "generated-343",
+        "generated-361",
+        "generated-406",
+        "generated-487",
+        "generated-010",
+        "generated-100",
+        "generated-181",
+        "generated-217",
+        "generated-262",
+        "generated-370",
+        "generated-388",
+        "generated-424",
+        "generated-451",
+        "generated-046",
+        "generated-064",
+        "generated-091",
+        "generated-109",
+        "generated-136",
+        "generated-172",
+        "generated-307",
+        "generated-496",
+        "generated-415",
+        "generated-442",
+        "generated-460",
+        "generated-199",
+        "generated-244",
+        "generated-397",
+        "generated-469",
+        "generated-478",
+        "generated-082",
+        "generated-119",
+        "generated-128",
+        "generated-245",
+        "generated-290",
+        "generated-326",
+        "generated-416",
+        "generated-308",
+        "generated-452",
+        "generated-047",
+        "generated-146",
+        "generated-182",
+        "generated-200",
+        "generated-209",
+        "generated-281",
+        "generated-299",
+        "generated-344",
+        "generated-353",
+        "generated-038",
+        "generated-380",
+        "generated-398",
+        "generated-425",
+        "generated-443",
+        "generated-470",
+        "generated-506",
+        "generated-065",
+        "generated-074",
+        "generated-164",
+        "generated-020",
+        "generated-236",
+        "generated-317",
+        "generated-407",
+        "generated-434",
+        "generated-461",
+        "generated-497",
+        "generated-092",
+        "generated-110",
+        "generated-155",
+        "generated-191",
+        "generated-272",
+        "generated-029",
+        "generated-002",
+        "generated-083",
+        "generated-101",
+        "generated-254",
+        "generated-263",
+        "generated-362",
+        "generated-389",
+        "generated-056",
+        "generated-011",
+        "generated-137",
+        "generated-173",
+        "generated-218",
+        "generated-227",
+        "generated-335",
+        "generated-371",
+        "generated-479",
+        "generated-488",
+        "generated-018",
+        "generated-108",
+        "generated-117",
+        "generated-126",
+        "generated-144",
+        "generated-333",
+        "generated-369",
+        "generated-450",
+        "generated-243",
+        "generated-252",
+        "generated-288",
+        "generated-315",
+        "generated-351",
+        "generated-387",
+        "generated-414",
+        "generated-045",
+        "generated-477",
+        "generated-486",
+        "generated-495",
+        "generated-090",
+        "generated-099",
+        "generated-153",
+        "generated-162",
+        "generated-171",
+        "generated-180",
+        "generated-189",
+        "generated-198",
+        "generated-207",
+        "generated-297",
+        "generated-342",
+        "generated-405",
+        "generated-423",
+        "generated-504",
+        "generated-072",
+        "generated-135",
+        "generated-234",
+        "generated-270",
+        "generated-306",
+        "generated-396",
+        "generated-432",
+        "generated-468",
+        "generated-063",
+        "generated-009",
+        "generated-225",
+        "generated-261",
+        "generated-324",
+        "generated-360",
+        "generated-378",
+        "generated-459",
+        "generated-000",
+        "generated-279",
+        "generated-036",
+        "generated-441",
+        "generated-216",
+        "generated-027",
+        "generated-054",
+        "generated-081"
+      ]
+    }
+  ]
+}
 }

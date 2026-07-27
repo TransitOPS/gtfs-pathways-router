@@ -4,6 +4,7 @@ defmodule PathwaysRouter.OrderingTest do
   alias PathwaysRouter.{CorpusLoader, Ordering, OrderingCases}
 
   @vectors Path.expand("../../../corpus/vectors/ordering-v1.json", __DIR__)
+  @encoder Path.expand("../../../corpus/harness/encode-ordering-v1.py", __DIR__)
 
   test "the normative vectors encode, reject, and order exactly" do
     vectors = CorpusLoader.load_ordering_vectors!(@vectors)
@@ -50,6 +51,51 @@ defmodule PathwaysRouter.OrderingTest do
       end)
 
     assert length(bytes) == length(Enum.uniq(bytes))
+  end
+
+  test "independent generated conformance vectors agree with Elixir and Python check mode" do
+    vectors = CorpusLoader.load_ordering_vectors!(@vectors)
+
+    encoded =
+      Map.new(vectors.conformance.encode, fn vector ->
+        {vector.id, encode(vector.key)}
+      end)
+
+    assert vectors.conformance.generator == %{seed: 1, count: 512}
+
+    for vector <- vectors.conformance.encode do
+      assert encoded[vector.id] == vector.bytes
+    end
+
+    for %{ascending: ids} <- vectors.conformance.order do
+      assert ids == Enum.sort_by(ids, &encoded[&1])
+    end
+
+    assert {_, 0} = System.cmd("python3", [@encoder, "--check", @vectors], stderr_to_stdout: true)
+  end
+
+  test "independent encoder check rejects a corrupted conformance byte without rewriting the copy" do
+    corrupted =
+      Path.join(System.tmp_dir!(), "ordering-corrupt-#{System.unique_integer([:positive])}.json")
+
+    original = File.read!(@vectors)
+    [prefix, conformance] = String.split(original, "\"conformance\":", parts: 2)
+
+    File.write!(
+      corrupted,
+      prefix <>
+        "\"conformance\":" <>
+        String.replace(conformance, ~r/("bytes_hex":\s*")[0-9a-f]/, "\\1f", global: false)
+    )
+
+    corrupted_before = File.read!(corrupted)
+
+    {output, status} =
+      System.cmd("python3", [@encoder, "--check", corrupted], stderr_to_stdout: true)
+
+    assert status != 0
+    assert output =~ "conformance drift"
+    assert File.read!(corrupted) == corrupted_before
   end
 
   test "queue keys combine transformed weight and cached vertex bytes" do

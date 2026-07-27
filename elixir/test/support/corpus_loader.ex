@@ -168,12 +168,21 @@ defmodule PathwaysRouter.CorpusLoader do
           raise ArgumentError, "file error: #{reason}"
       end
 
-    with %{"format" => 1, "ordering_version" => "ordering-v1", "normative" => normative} <-
-           document,
-         {:ok, normalized} <- normalize_normative(normative) do
-      %{version: "ordering-v1", normative: normalized}
+    with %{
+           "format" => 1,
+           "ordering_version" => "ordering-v1",
+           "normative" => normative,
+           "conformance" => conformance
+         } <- document,
+         {:ok, normalized_normative} <- normalize_normative(normative),
+         {:ok, normalized_conformance} <- normalize_conformance(conformance) do
+      %{
+        version: "ordering-v1",
+        normative: normalized_normative,
+        conformance: normalized_conformance
+      }
     else
-      %{"ordering_version" => version} ->
+      %{"ordering_version" => version} when version != "ordering-v1" ->
         raise ArgumentError, "unsupported ordering version: #{inspect(version)}"
 
       _ ->
@@ -197,6 +206,24 @@ defmodule PathwaysRouter.CorpusLoader do
   end
 
   defp normalize_normative(_), do: {:error, :schema}
+
+  defp normalize_conformance(%{
+         "generator" => %{"seed" => seed, "count" => count},
+         "encode" => encode,
+         "order" => order
+       })
+       when is_integer(seed) and is_integer(count) and count > 0 and is_list(encode) and
+              is_list(order) do
+    with true <- length(encode) == count,
+         {:ok, encode} <- map_all(encode, &normalize_encode/1),
+         {:ok, order} <- map_all(order, &normalize_order/1) do
+      {:ok, %{generator: %{seed: seed, count: count}, encode: encode, order: order}}
+    else
+      _ -> {:error, :schema}
+    end
+  end
+
+  defp normalize_conformance(_), do: {:error, :schema}
 
   defp normalize_encode(%{"id" => id, "key" => key, "bytes_hex" => hex}) when is_binary(id) do
     with {:ok, identity} <- descriptor_identity(key),
