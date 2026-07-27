@@ -1,0 +1,1 @@
+pathway_id,pathway_mode,from_stop_id,to_stop_id,is_bidirectional,traversal_time,length

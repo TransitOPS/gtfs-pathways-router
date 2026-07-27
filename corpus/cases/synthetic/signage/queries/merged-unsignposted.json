@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "id": "signage-merged-unsignposted",
+  "execution": "library",
+  "request": {"from": "MG-A", "to": "MG-B", "wheelchair": false, "preferences": {}},
+  "contract_items": ["C142"],
+  "expected": {
+    "source": "hand-computed",
+    "distance_tolerance_meters": 0.0,
+    "itinerary": {"duration_seconds": 75, "distance_meters": 100.0, "generalized_cost": 150, "steps": [{"relative_direction": "depart", "street_name": "pathway", "distance_meters": 100.0}]},
+    "error": null
+  }
+}

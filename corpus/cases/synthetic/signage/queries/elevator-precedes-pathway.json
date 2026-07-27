@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "id": "signage-elevator-precedes-pathway",
+  "execution": "library",
+  "request": {"from": "EL-A", "to": "EL-C", "wheelchair": false, "preferences": {}},
+  "contract_items": ["C85", "C146"],
+  "expected": {
+    "source": "hand-computed",
+    "distance_tolerance_meters": 0.0,
+    "itinerary": {"duration_seconds": 140, "distance_meters": 40.0, "generalized_cost": 296, "steps": [{"relative_direction": "depart", "street_name": "ElevatorBoardEdge", "distance_meters": 0.0}, {"relative_direction": "elevator", "street_name": "elevator", "distance_meters": 0.0}, {"relative_direction": "follow_signs", "street_name": "To Platform", "distance_meters": 40.0}]},
+    "error": null
+  }
+}

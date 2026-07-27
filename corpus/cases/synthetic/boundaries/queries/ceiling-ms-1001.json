@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "id": "boundaries-ceiling-ms-1001",
+  "execution": "library",
+  "request": {"from": "CE-E", "to": "CE-P3", "wheelchair": false, "preferences": {}},
+  "contract_items": ["C89"],
+  "expected": {
+    "source": "hand-computed",
+    "distance_tolerance_meters": 0.0,
+    "itinerary": {"duration_seconds": 2, "distance_meters": 1.3313300000000001, "generalized_cost": 2, "steps": [{"relative_direction": "depart", "street_name": "pathway", "distance_meters": 1.3313300000000001}]},
+    "error": null
+  }
+}

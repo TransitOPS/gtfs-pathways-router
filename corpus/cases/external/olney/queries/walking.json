@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "id": "olney-walking-32627-to-32156",
+  "execution": "library",
+  "request": {
+    "from": "32627",
+    "to": "32156",
+    "wheelchair": false,
+    "preferences": {}
+  },
+  "contract_items": ["C57", "C141", "C142", "C147"],
+  "expected": {
+    "source": "official-septa-gtfs+pinned-otp",
+    "distance_tolerance_meters": 0.01,
+    "itinerary": {
+      "duration_seconds": 130,
+      "distance_meters": 171.9677372578419,
+      "generalized_cost": 303,
+      "steps": [
+        {
+          "relative_direction": "depart",
+          "street_name": "pathway",
+          "distance_meters": 19.240000000000002
+        },
+        {
+          "relative_direction": "follow_signs",
+          "street_name": "B1, B2, B3 Northbound & Southbound",
+          "distance_meters": 19.109168876778842
+        },
+        {
+          "relative_direction": "continue",
+          "street_name": "pathway",
+          "distance_meters": 19.7
+        },
+        {
+          "relative_direction": "follow_signs",
+          "street_name": "B1, B2, B3 Northbound & Southbound",
+          "distance_meters": 15.9
+        },
+        {
+          "relative_direction": "follow_signs",
+          "street_name": "B1, B2, B3 Northbound & Southbound",
+          "distance_meters": 8.37
+        },
+        {
+          "relative_direction": "continue",
+          "street_name": "pathway",
+          "distance_meters": 13.97
+        },
+        {
+          "relative_direction": "follow_signs",
+          "street_name": "B1, B2, B3 Northbound Fern Rock Transit Center",
+          "distance_meters": 14.56
+        },
+        {
+          "relative_direction": "slightly_right",
+          "street_name": "pathway",
+          "distance_meters": 10.06856838106303
+        },
+        {
+          "relative_direction": "follow_signs",
+          "street_name": "B2, B3 Northbound Fern Rock Transit Center",
+          "distance_meters": 51.05
+        },
+        {
+          "relative_direction": "hard_right",
+          "street_name": "pathway",
+          "distance_meters": 0.0
+        }
+      ]
+    },
+    "error": null
+  },
+  "step_parity": "diverged-d6",
+  "otp_observation": {
+    "provenance": {
+      "commit": "e72f02dcf071292eb5c82e03eb3613a30cf3a9ed",
+      "serialization_version_id": 244,
+      "required_jdk": 21
+    },
+    "duration_seconds": 130,
+    "distance_meters": 171.97,
+    "generalized_cost": 303,
+    "steps": [
+      {"relative_direction": "depart", "street_name": "pathway", "distance_meters": 58.05},
+      {
+        "relative_direction": "follow_signs",
+        "street_name": "B1, B2, B3 Northbound & Southbound",
+        "distance_meters": 15.9
+      },
+      {
+        "relative_direction": "follow_signs",
+        "street_name": "B1, B2, B3 Northbound & Southbound",
+        "distance_meters": 8.37
+      },
+      {"relative_direction": "continue", "street_name": "pathway", "distance_meters": 38.6},
+      {
+        "relative_direction": "follow_signs",
+        "street_name": "B2, B3 Northbound Fern Rock Transit Center",
+        "distance_meters": 51.05
+      },
+      {"relative_direction": "hard_right", "street_name": "pathway", "distance_meters": 0.0}
+    ]
+  },
+  "note": "Pinned OTP and the library agree on duration, distance, and generalized cost. The exact library step sequence is asserted; OTP's shorter presentation is retained separately as the known D6/C147 zag-removal observation."
+}

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "id": "boundaries-distance-below",
+  "execution": "library",
+  "request": {"from": "D-E", "to": "D-P0", "wheelchair": false, "preferences": {}},
+  "contract_items": ["C29", "C57.2"],
+  "expected": {
+    "source": "hand-computed",
+    "distance_tolerance_meters": 0.0,
+    "itinerary": {"duration_seconds": 0, "distance_meters": 1.3299999999999998e-3, "generalized_cost": 1, "steps": [{"relative_direction": "depart", "street_name": "pathway", "distance_meters": 1.3299999999999998e-3}]},
+    "error": null
+  }
+}

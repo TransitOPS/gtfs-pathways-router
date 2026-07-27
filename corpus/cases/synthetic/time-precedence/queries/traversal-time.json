@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "id": "time-precedence-traversal-time",
+  "execution": "library",
+  "request": {"from": "A", "to": "B", "wheelchair": false, "preferences": {}},
+  "contract_items": ["C57"],
+  "expected": {
+    "source": "hand-computed",
+    "distance_tolerance_meters": 0.0,
+    "itinerary": {"duration_seconds": 60, "distance_meters": 100.0, "generalized_cost": 240, "steps": [{"relative_direction": "depart", "street_name": "pathway", "distance_meters": 100.0}]},
+    "error": null
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "id": "wheelchair-slope-above",
+  "execution": "library",
+  "request": {"from": "A", "to": "B", "wheelchair": true, "preferences": {"wheelchair": {"max_slope": 0.08, "slope_exceeded_reluctance": 1.0}}},
+  "contract_items": ["C106"],
+  "expected": {
+    "source": "hand-computed",
+    "distance_tolerance_meters": 0.0,
+    "itinerary": {"duration_seconds": 60, "distance_meters": 50.0, "generalized_cost": 240, "steps": [{"relative_direction": "depart", "street_name": "pathway", "distance_meters": 50.0}]},
+    "error": null
+  }
+}

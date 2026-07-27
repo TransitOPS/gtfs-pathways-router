@@ -1,0 +1,5 @@
+pathway_id,pathway_mode,from_stop_id,to_stop_id,is_bidirectional,traversal_time
+EL-1LEVEL,5,L0,L1,1,0
+EL-3LEVEL,5,L0,L3,1,0
+EL-EQUAL,5,EQ-A,EQ-B,1,0
+EL-UNRESOLVABLE,5,UN-A,UN-B,1,0

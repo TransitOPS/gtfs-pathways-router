@@ -1,0 +1,9 @@
+stop_id,stop_name,stop_lat,stop_lon,location_type,level_id
+SG-A,Signposted Origin,40.0,-75.0,2,
+SG-B,Signposted Dest,40.0,-75.0,0,
+MG-A,Merge Origin,40.0,-75.0,2,
+MG-N,Merge Node,40.0,-75.0,3,
+MG-B,Merge Dest,40.0,-75.0,0,
+EL-A,Elevator Origin,40.0,-75.0,0,LV0
+EL-B,Elevator Dest,40.0,-75.0,0,LV1
+EL-C,Elevator Then Sign,40.0,-75.0,0,LV1

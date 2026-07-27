@@ -1,0 +1,6 @@
+level_id,level_index,level_name
+LV0,0.0,Ground
+LV1,1.0,First
+LV3,3.0,Third
+LVA,2.0,Equal A
+LVB,2.0,Equal B

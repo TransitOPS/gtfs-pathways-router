@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "id": "boundaries-trunc-distance-exact",
+  "execution": "library",
+  "request": {"from": "TD-E", "to": "TD-P1", "wheelchair": false, "preferences": {}},
+  "contract_items": ["C57", "C80"],
+  "expected": {
+    "source": "hand-computed",
+    "distance_tolerance_meters": 0.0,
+    "itinerary": {"duration_seconds": 1, "distance_meters": 1.33, "generalized_cost": 2, "steps": [{"relative_direction": "depart", "street_name": "pathway", "distance_meters": 1.33}]},
+    "error": null
+  }
+}

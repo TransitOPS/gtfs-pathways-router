@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "id": "bidirectional-forward",
+  "execution": "library",
+  "request": {"from": "A", "to": "B", "wheelchair": false, "preferences": {}},
+  "contract_items": ["C57", "C72"],
+  "expected": {
+    "source": "hand-computed",
+    "distance_tolerance_meters": 0.0,
+    "itinerary": {"duration_seconds": 45, "distance_meters": 30.0, "generalized_cost": 180, "steps": [{"relative_direction": "follow_signs", "street_name": "Stairs Up", "distance_meters": 30.0}]},
+    "error": null
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "id": "olney-entrance-id-failure",
+  "execution": "reference-only",
+  "request": {
+    "from": "32095_entrance_a_busway_01",
+    "to": "32156",
+    "wheelchair": false,
+    "preferences": {}
+  },
+  "contract_items": ["C119", "C121"],
+  "expected": {
+    "source": "otp-capture",
+    "distance_tolerance_meters": 0.0,
+    "itinerary": null,
+    "error": "no_route"
+  },
+  "otp_provenance": {
+    "commit": "e72f02dcf071292eb5c82e03eb3613a30cf3a9ed",
+    "serialization_version_id": 244,
+    "required_jdk": 21
+  },
+  "note": "Captured against the pinned OTP build and the official SEPTA release. OTP returns no route for the real location_type=2 entrance ID because StreetIndex indexes only location_type=0 stops. D1 makes the same entrance routable in this library."
+}

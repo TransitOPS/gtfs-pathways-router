@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "id": "time-precedence-empty",
+  "execution": "library",
+  "request": {"from": "A", "to": "E", "wheelchair": false, "preferences": {}},
+  "contract_items": ["C61"],
+  "expected": {
+    "source": "hand-computed",
+    "distance_tolerance_meters": 0.0,
+    "itinerary": {"duration_seconds": 0, "distance_meters": 0.0, "generalized_cost": 1, "steps": [{"relative_direction": "depart", "street_name": "pathway", "distance_meters": 0.0}]},
+    "error": null
+  }
+}

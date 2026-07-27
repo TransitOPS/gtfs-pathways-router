@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "id": "elevators-one-level",
+  "execution": "library",
+  "request": {"from": "L0", "to": "L1", "wheelchair": false, "preferences": {}},
+  "contract_items": ["C44", "C85", "C86"],
+  "expected": {
+    "source": "hand-computed",
+    "distance_tolerance_meters": 0.0,
+    "itinerary": {"duration_seconds": 110, "distance_meters": 0.0, "generalized_cost": 236, "steps": [{"relative_direction": "depart", "street_name": "ElevatorBoardEdge", "distance_meters": 0.0}, {"relative_direction": "elevator", "street_name": "elevator", "distance_meters": 0.0}]},
+    "error": null
+  }
+}

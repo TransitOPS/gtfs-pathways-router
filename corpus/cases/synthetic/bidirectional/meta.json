@@ -1,0 +1,14 @@
+{
+  "id": "bidirectional",
+  "title": "Bidirectional traversal with reverse signage and C72 descending stairs",
+  "description": "A bidirectional stairs pathway traversed both ways. Forward direction pays stairs reluctance (steps=12>0); reverse direction has negated steps (-12) which fails the stairs? predicate, paying no stairs reluctance (C72). Also asserts reversed_signposted_as is used for the reverse step name.",
+  "provenance": {
+    "source": "hand-computed",
+    "computed_by": "PathwaysRouter library (verified against OTP reference tables in step 9)",
+    "date": "2026-07-27"
+  },
+  "derivation": {
+    "forward": "traversal_time=45, steps=12>0 so stairs: reluctance=2.0*2.0=4.0, weight=45.0*4.0=180.0, cost=180, signposted_as='Stairs Up'",
+    "reverse": "traversal_time=45, steps=-12 (negated), stairs?(-12)=false: reluctance=2.0, weight=45.0*2.0=90.0, cost=90, reversed_signposted_as='Stairs Down'"
+  }
+}

@@ -1,0 +1,6 @@
+pathway_id,pathway_mode,from_stop_id,to_stop_id,is_bidirectional,traversal_time,length,signposted_as
+PW-SIGN,1,SG-A,SG-B,0,60,80.0,Follow signs to Platform
+PW-MERGE1,1,MG-A,MG-N,0,30,40.0,
+PW-MERGE2,1,MG-N,MG-B,0,45,60.0,
+EL-AB,5,EL-A,EL-B,1,0,,
+PW-ELSIGN,1,EL-B,EL-C,0,30,40.0,To Platform
