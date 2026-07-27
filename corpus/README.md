@@ -45,6 +45,14 @@ Every expectation declares its source:
 Expectation files become visible only after the complete capture invocation succeeds.
 A failed run leaves all query expectations unchanged.
 
+## Performance budget
+
+Graph build benchmark (`mix test test/pathways_router/performance_test.exs --include performance`):
+
+- Feed: 1000 pathways, 1001 station elements (seed 99)
+- Budget: 250 ms
+- Measured: 9 ms
+
 ## Cache policy
 
 External feed bytes live only in `.cache/` (git-ignored). No publisher feed bytes
