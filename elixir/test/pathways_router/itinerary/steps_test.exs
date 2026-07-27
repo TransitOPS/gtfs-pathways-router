@@ -1,0 +1,169 @@
+defmodule PathwaysRouter.Itinerary.StepsTest do
+  use ExUnit.Case, async: true
+
+  alias PathwaysRouter.Graph.Edge.{ElevatorAlightEdge, ElevatorBoardEdge, ElevatorHopEdge, PathwayEdge}
+  alias PathwaysRouter.Itinerary.Steps
+  alias PathwaysRouter.State
+
+  defp pathway_edge(from, to, opts) do
+    %PathwayEdge{
+      from: from,
+      to: to,
+      traversal_time: Keyword.get(opts, :traversal_time, 10),
+      distance: Keyword.get(opts, :distance, 5.0),
+      steps: Keyword.get(opts, :steps, 0),
+      slope: 0.0,
+      wheelchair_accessible: true,
+      signposted_as: Keyword.get(opts, :signposted_as, nil),
+      pathway_id: Keyword.get(opts, :pathway_id, "pw-#{from}-#{to}")
+    }
+  end
+
+  describe "ElevatorAlightEdge dispatch" do
+    test "produces :elevator direction with street_name elevator and zero distance" do
+      alight = %ElevatorAlightEdge{from: :e1, to: :platform}
+
+      states = [
+        %State{vertex: :e1, elapsed_ms: 0, weight: 0.0, back_edge: nil, back_state: nil},
+        %State{vertex: :platform, elapsed_ms: 5000, weight: 10.0, back_edge: alight, back_state: nil}
+      ]
+
+      [step] = Steps.from_states(states)
+
+      assert step.relative_direction == :elevator
+      assert step.street_name == "elevator"
+      assert step.distance_meters == 0.0
+      assert step.name_derived? == false
+    end
+  end
+
+  describe "ElevatorBoardEdge and ElevatorHopEdge dispatch" do
+    test "produce no step" do
+      board = %ElevatorBoardEdge{from: :entrance, to: :e1}
+      hop = %ElevatorHopEdge{from: :e1, to: :e2, travel_time: 5, levels: 1}
+      alight = %ElevatorAlightEdge{from: :e2, to: :platform}
+
+      s0 = %State{vertex: :entrance, elapsed_ms: 0, weight: 0.0, back_edge: nil, back_state: nil}
+      s1 = %State{vertex: :e1, elapsed_ms: 2000, weight: 4.0, back_edge: board, back_state: s0}
+      s2 = %State{vertex: :e2, elapsed_ms: 7000, weight: 14.0, back_edge: hop, back_state: s1}
+      s3 = %State{vertex: :platform, elapsed_ms: 7000, weight: 15.0, back_edge: alight, back_state: s2}
+
+      steps = Steps.from_states([s0, s1, s2, s3])
+
+      assert length(steps) == 1
+      assert hd(steps).relative_direction == :elevator
+    end
+  end
+
+  describe "signposted PathwayEdge dispatch" do
+    test "produces :follow_signs with sign text" do
+      edge = pathway_edge(:a, :b, signposted_as: "Exit A")
+
+      s0 = %State{vertex: :a, elapsed_ms: 0, weight: 0.0, back_edge: nil, back_state: nil}
+      s1 = %State{vertex: :b, elapsed_ms: 10_000, weight: 20.0, back_edge: edge, back_state: s0}
+
+      [step] = Steps.from_states([s0, s1])
+
+      assert step.relative_direction == :follow_signs
+      assert step.street_name == "Exit A"
+      assert step.distance_meters == 5.0
+      assert step.name_derived? == false
+    end
+  end
+
+  describe "unsignposted PathwayEdge dispatch" do
+    test "produces pathway step with name_derived? true" do
+      edge = pathway_edge(:a, :b, distance: 12.5)
+
+      s0 = %State{vertex: :a, elapsed_ms: 0, weight: 0.0, back_edge: nil, back_state: nil}
+      s1 = %State{vertex: :b, elapsed_ms: 10_000, weight: 20.0, back_edge: edge, back_state: s0}
+
+      [step] = Steps.from_states([s0, s1])
+
+      assert step.relative_direction == :depart
+      assert step.street_name == "pathway"
+      assert step.distance_meters == 12.5
+      assert step.name_derived? == true
+    end
+
+    test "three consecutive unsignposted pathways merge into one step with summed distance (C142)" do
+      e1 = pathway_edge(:a, :b, distance: 10.0)
+      e2 = pathway_edge(:b, :c, distance: 20.0)
+      e3 = pathway_edge(:c, :d, distance: 30.0)
+
+      s0 = %State{vertex: :a, elapsed_ms: 0, weight: 0.0, back_edge: nil, back_state: nil}
+      s1 = %State{vertex: :b, elapsed_ms: 10_000, weight: 20.0, back_edge: e1, back_state: s0}
+      s2 = %State{vertex: :c, elapsed_ms: 20_000, weight: 40.0, back_edge: e2, back_state: s1}
+      s3 = %State{vertex: :d, elapsed_ms: 30_000, weight: 60.0, back_edge: e3, back_state: s2}
+
+      steps = Steps.from_states([s0, s1, s2, s3])
+
+      assert length(steps) == 1
+      [step] = steps
+      assert step.relative_direction == :depart
+      assert step.street_name == "pathway"
+      assert step.distance_meters == 60.0
+      assert step.name_derived? == true
+    end
+  end
+
+  describe "signposted elevator yields :elevator not :follow_signs (C146)" do
+    test "elevator alight always produces :elevator regardless of order" do
+      alight = %ElevatorAlightEdge{from: :e1, to: :platform}
+      signposted = pathway_edge(:platform, :exit, signposted_as: "Follow signs")
+
+      s0 = %State{vertex: :e1, elapsed_ms: 0, weight: 0.0, back_edge: nil, back_state: nil}
+      s1 = %State{vertex: :platform, elapsed_ms: 5000, weight: 10.0, back_edge: alight, back_state: s0}
+      s2 = %State{vertex: :exit, elapsed_ms: 15_000, weight: 30.0, back_edge: signposted, back_state: s1}
+
+      steps = Steps.from_states([s0, s1, s2])
+
+      assert length(steps) == 2
+      assert Enum.at(steps, 0).relative_direction == :elevator
+      assert Enum.at(steps, 1).relative_direction == :follow_signs
+    end
+  end
+
+  describe "stairs pathway produces ordinary pathway step (C144)" do
+    test "a :stairs pathway produces a pathway step, not a stairs step" do
+      edge = pathway_edge(:a, :b, steps: 20, distance: 8.0)
+
+      s0 = %State{vertex: :a, elapsed_ms: 0, weight: 0.0, back_edge: nil, back_state: nil}
+      s1 = %State{vertex: :b, elapsed_ms: 10_000, weight: 20.0, back_edge: edge, back_state: s0}
+
+      [step] = Steps.from_states([s0, s1])
+
+      assert step.relative_direction == :depart
+      assert step.street_name == "pathway"
+      assert step.name_derived? == true
+    end
+  end
+
+  describe "first step direction rules" do
+    test "first signposted step retains :follow_signs" do
+      edge = pathway_edge(:a, :b, signposted_as: "North Exit")
+
+      s0 = %State{vertex: :a, elapsed_ms: 0, weight: 0.0, back_edge: nil, back_state: nil}
+      s1 = %State{vertex: :b, elapsed_ms: 10_000, weight: 20.0, back_edge: edge, back_state: s0}
+
+      [step] = Steps.from_states([s0, s1])
+
+      assert step.relative_direction == :follow_signs
+    end
+
+    test "second generic unsignposted step gets :continue" do
+      e1 = pathway_edge(:a, :b, distance: 10.0, signposted_as: "Exit")
+      e2 = pathway_edge(:b, :c, distance: 15.0)
+
+      s0 = %State{vertex: :a, elapsed_ms: 0, weight: 0.0, back_edge: nil, back_state: nil}
+      s1 = %State{vertex: :b, elapsed_ms: 10_000, weight: 20.0, back_edge: e1, back_state: s0}
+      s2 = %State{vertex: :c, elapsed_ms: 20_000, weight: 40.0, back_edge: e2, back_state: s1}
+
+      steps = Steps.from_states([s0, s1, s2])
+
+      assert length(steps) == 2
+      assert Enum.at(steps, 0).relative_direction == :follow_signs
+      assert Enum.at(steps, 1).relative_direction == :depart
+    end
+  end
+end
