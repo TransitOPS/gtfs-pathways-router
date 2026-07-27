@@ -174,18 +174,23 @@ def test_pathways_router_error_repr_does_not_reveal_diagnostics_identity() -> No
     assert err1.diagnostics is not err2.diagnostics
 
 
-def test_init_public_surface_only_foundational_names() -> None:
-    """Step 1 re-exports only the concrete foundational types.
+def test_init_public_surface_only_re_exports_concrete_names() -> None:
+    """``__all__`` re-exports only concrete names implemented to date.
 
-    Step 10 owns the first complete ``__all__``; later names are reserved.
+    Step 10 owns the first complete ``__all__``; placeholder or reserved names
+    for facade functions, preferences, itinerary values, or graph types are
+    never exported ahead of their owning step.
     """
     expected = {
         "Diagnostic",
         "DiagnosticCode",
         "DiagnosticSeverity",
+        "Feed",
         "FeedFileError",
+        "LoadResult",
         "NoPathError",
         "PathwaysRouterError",
+        "Row",
         "RoutingError",
         "SameOriginAndDestinationError",
         "UnknownElementError",
@@ -196,7 +201,11 @@ def test_init_public_surface_only_foundational_names() -> None:
 
 
 def test_later_step_modules_are_not_imported_in_init() -> None:
-    """cross-step-contract: __init__ does not pre-import step 2+ modules."""
+    """cross-step-contract: __init__ does not pre-import step 3+ modules.
+
+    Step 2 added ``_feed`` to ``__init__``'s re-exports; that import is now
+    permitted. The remaining private modules are owned by later steps.
+    """
     import sys
 
     pre = set(sys.modules)
@@ -206,7 +215,6 @@ def test_later_step_modules_are_not_imported_in_init() -> None:
     importlib.import_module("pathways_router")
     reserved = [
         "pathways_router._api",
-        "pathways_router._feed",
         "pathways_router._csv",
         "pathways_router._preferences",
         "pathways_router._geometry",

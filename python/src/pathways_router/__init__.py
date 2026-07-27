@@ -3,10 +3,10 @@
 A standalone, zero-runtime-dependency Python port of the GTFS pathways router
 originally implemented in Elixir. Python 3.11+.
 
-This module currently re-exports only the concrete foundational diagnostic,
-error, and compatibility values defined in step 1. Step 10 owns the first
-complete ``__all__`` after every public name has a concrete implementation;
-no placeholder exports are introduced.
+This module re-exports the concrete foundational names implemented to date.
+Step 10 owns the first complete ``__all__`` after every public name has a
+concrete implementation; no placeholder exports are introduced for the
+graph, preference, itinerary, or facade names.
 """
 
 from __future__ import annotations
@@ -20,14 +20,18 @@ from ._errors import (
     SameOriginAndDestinationError,
     UnknownElementError,
 )
+from ._feed import Feed, LoadResult, Row
 
 __all__ = [
     "Diagnostic",
     "DiagnosticCode",
     "DiagnosticSeverity",
+    "Feed",
     "FeedFileError",
+    "LoadResult",
     "NoPathError",
     "PathwaysRouterError",
+    "Row",
     "RoutingError",
     "SameOriginAndDestinationError",
     "UnknownElementError",
