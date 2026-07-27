@@ -178,22 +178,27 @@ def test_init_public_surface_only_re_exports_concrete_names() -> None:
     """``__all__`` re-exports only concrete names implemented to date.
 
     Step 10 owns the first complete ``__all__``; placeholder or reserved names
-    for facade functions, preferences, itinerary values, or graph types are
-    never exported ahead of their owning step.
+    for facade functions, itinerary values, or graph types are never exported
+    ahead of their owning step.
     """
     expected = {
         "Diagnostic",
         "DiagnosticCode",
         "DiagnosticSeverity",
+        "ElevatorAccessibilityPreferences",
+        "ElevatorPreferences",
         "Feed",
         "FeedFileError",
         "LoadResult",
         "NoPathError",
         "PathwaysRouterError",
+        "Preferences",
         "Row",
         "RoutingError",
         "SameOriginAndDestinationError",
         "UnknownElementError",
+        "WalkPreferences",
+        "WheelchairPreferences",
     }
     assert set(pathways_router.__all__) == expected
     for name in expected:
