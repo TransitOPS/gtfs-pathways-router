@@ -14,3 +14,5 @@ export {
 } from "./errors.js";
 
 export { load } from "./api.js";
+
+export { DEFAULT_PREFERENCES, createPreferences } from "./preferences.js";
