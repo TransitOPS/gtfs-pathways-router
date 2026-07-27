@@ -1,7 +1,5 @@
 defmodule PathwaysRouter.Geometry do
-  @moduledoc """
-  Great-circle distance calculations ported from OTP's DistanceUtils.
-  """
+  @moduledoc false
 
   @doc """
   Returns the great-circle distance in meters between two WGS84 coordinates.

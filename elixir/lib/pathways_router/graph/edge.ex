@@ -66,7 +66,8 @@ defmodule PathwaysRouter.Graph.Edge do
     defstruct [:from, :to]
   end
 
-  @type t :: PathwayEdge.t() | ElevatorBoardEdge.t() | ElevatorHopEdge.t() | ElevatorAlightEdge.t()
+  @type t ::
+          PathwayEdge.t() | ElevatorBoardEdge.t() | ElevatorHopEdge.t() | ElevatorAlightEdge.t()
 
   @doc """
   Produces a canonical string ordering for deterministic edge traversal.

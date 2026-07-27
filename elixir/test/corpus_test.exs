@@ -49,7 +49,9 @@ defmodule PathwaysRouter.CorpusTest do
           from = unquote(request["from"])
           to = unquote(request["to"])
           wheelchair? = unquote(request["wheelchair"] || false)
-          preferences = CorpusLoader.build_preferences(unquote(Macro.escape(request["preferences"] || %{})))
+
+          preferences =
+            CorpusLoader.build_preferences(unquote(Macro.escape(request["preferences"] || %{})))
 
           opts = [from: from, to: to, wheelchair: wheelchair?, preferences: preferences]
 

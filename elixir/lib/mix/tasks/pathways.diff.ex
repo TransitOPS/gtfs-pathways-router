@@ -54,22 +54,31 @@ defmodule Mix.Tasks.Pathways.Diff do
         result.comparisons
         |> Enum.with_index()
         |> Enum.filter(fn {c, _} -> c.mismatch? end)
-        |> Enum.map(fn {c, idx} -> {result.feed, Enum.at(result.queries, idx), c, result.seed} end)
+        |> Enum.map(fn {c, idx} ->
+          {result.feed, Enum.at(result.queries, idx), c, result.seed}
+        end)
       end)
 
     Enum.each(mismatches, fn {feed, query, comparison, seed} ->
-      oracle = build_oracle()
-
-      if oracle do
-        result = Shrinker.shrink(feed, query, oracle)
-
-        if result.mismatch? do
-          divergence = hd(comparison.categories)
-          case_dir = Shrinker.write_corpus_case(result, corpus_root, seed: seed, divergence: divergence)
-          Mix.shell().info("Wrote minimized case: #{case_dir}")
-        end
-      end
+      shrink_one(feed, query, comparison, seed, corpus_root)
     end)
+  end
+
+  defp shrink_one(feed, query, comparison, seed, corpus_root) do
+    oracle = build_oracle()
+
+    if oracle do
+      result = Shrinker.shrink(feed, query, oracle)
+
+      if result.mismatch? do
+        divergence = hd(comparison.categories)
+
+        case_dir =
+          Shrinker.write_corpus_case(result, corpus_root, seed: seed, divergence: divergence)
+
+        Mix.shell().info("Wrote minimized case: #{case_dir}")
+      end
+    end
   end
 
   defp default_corpus_root do

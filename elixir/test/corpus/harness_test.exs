@@ -12,7 +12,9 @@ defmodule PathwaysRouter.Corpus.HarnessTest do
   end
 
   describe "capture.sh guard 1: hand-computed refusal" do
-    test "exits non-zero and changes nothing when target has hand-computed expectation", %{tmp: tmp} do
+    test "exits non-zero and changes nothing when target has hand-computed expectation", %{
+      tmp: tmp
+    } do
       case_dir = Path.join(tmp, "case-001")
       File.mkdir_p!(case_dir)
 

@@ -98,7 +98,8 @@ defmodule PathwaysRouter.CorpusLoaderTest do
 
   describe "classify_tier/1" do
     test "classifies synthetic paths as :synthetic" do
-      assert CorpusLoader.classify_tier("corpus/cases/synthetic/foo/queries/bar.json") == :synthetic
+      assert CorpusLoader.classify_tier("corpus/cases/synthetic/foo/queries/bar.json") ==
+               :synthetic
     end
 
     test "classifies external paths as :external" do
@@ -112,7 +113,8 @@ defmodule PathwaysRouter.CorpusLoaderTest do
     end
 
     test "classifies reference-only execution" do
-      assert CorpusLoader.classify_execution(%{"execution" => "reference-only"}) == :reference_only
+      assert CorpusLoader.classify_execution(%{"execution" => "reference-only"}) ==
+               :reference_only
     end
 
     test "defaults to library when execution is absent" do

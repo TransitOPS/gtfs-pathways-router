@@ -1,7 +1,13 @@
 defmodule PathwaysRouter.Itinerary.StepsTest do
   use ExUnit.Case, async: true
 
-  alias PathwaysRouter.Graph.Edge.{ElevatorAlightEdge, ElevatorBoardEdge, ElevatorHopEdge, PathwayEdge}
+  alias PathwaysRouter.Graph.Edge.{
+    ElevatorAlightEdge,
+    ElevatorBoardEdge,
+    ElevatorHopEdge,
+    PathwayEdge
+  }
+
   alias PathwaysRouter.Itinerary.Steps
   alias PathwaysRouter.State
 
@@ -25,7 +31,13 @@ defmodule PathwaysRouter.Itinerary.StepsTest do
 
       states = [
         %State{vertex: :e1, elapsed_ms: 0, weight: 0.0, back_edge: nil, back_state: nil},
-        %State{vertex: :platform, elapsed_ms: 5000, weight: 10.0, back_edge: alight, back_state: nil}
+        %State{
+          vertex: :platform,
+          elapsed_ms: 5000,
+          weight: 10.0,
+          back_edge: alight,
+          back_state: nil
+        }
       ]
 
       [step] = Steps.from_states(states)
@@ -46,7 +58,14 @@ defmodule PathwaysRouter.Itinerary.StepsTest do
       s0 = %State{vertex: :entrance, elapsed_ms: 0, weight: 0.0, back_edge: nil, back_state: nil}
       s1 = %State{vertex: :e1, elapsed_ms: 2000, weight: 4.0, back_edge: board, back_state: s0}
       s2 = %State{vertex: :e2, elapsed_ms: 7000, weight: 14.0, back_edge: hop, back_state: s1}
-      s3 = %State{vertex: :platform, elapsed_ms: 7000, weight: 15.0, back_edge: alight, back_state: s2}
+
+      s3 = %State{
+        vertex: :platform,
+        elapsed_ms: 7000,
+        weight: 15.0,
+        back_edge: alight,
+        back_state: s2
+      }
 
       steps = Steps.from_states([s0, s1, s2, s3])
 
@@ -113,8 +132,22 @@ defmodule PathwaysRouter.Itinerary.StepsTest do
       signposted = pathway_edge(:platform, :exit, signposted_as: "Follow signs")
 
       s0 = %State{vertex: :e1, elapsed_ms: 0, weight: 0.0, back_edge: nil, back_state: nil}
-      s1 = %State{vertex: :platform, elapsed_ms: 5000, weight: 10.0, back_edge: alight, back_state: s0}
-      s2 = %State{vertex: :exit, elapsed_ms: 15_000, weight: 30.0, back_edge: signposted, back_state: s1}
+
+      s1 = %State{
+        vertex: :platform,
+        elapsed_ms: 5000,
+        weight: 10.0,
+        back_edge: alight,
+        back_state: s0
+      }
+
+      s2 = %State{
+        vertex: :exit,
+        elapsed_ms: 15_000,
+        weight: 30.0,
+        back_edge: signposted,
+        back_state: s1
+      }
 
       steps = Steps.from_states([s0, s1, s2])
 

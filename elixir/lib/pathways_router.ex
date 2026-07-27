@@ -80,8 +80,7 @@ defmodule PathwaysRouter do
           {:ok, Itinerary.t()}
           | {:ok, Itinerary.t(), [PathwaysRouter.Diagnostic.t()]}
           | {:error, :no_path | :same_origin_and_destination | {:unknown_element, String.t()}}
-          | {:error,
-             :no_path | :same_origin_and_destination | {:unknown_element, String.t()},
+          | {:error, :no_path | :same_origin_and_destination | {:unknown_element, String.t()},
              [PathwaysRouter.Diagnostic.t()]}
   def plan(graph_or_feed_opts, route_opts)
 
@@ -96,7 +95,8 @@ defmodule PathwaysRouter do
     else
       with {:ok, from_key} <- resolve_element(graph, from),
            {:ok, to_key} <- resolve_element(graph, to),
-           {:ok, states} <- Search.shortest_path(graph, from_key, to_key, preferences, wheelchair?) do
+           {:ok, states} <-
+             Search.shortest_path(graph, from_key, to_key, preferences, wheelchair?) do
         {:ok, Itinerary.from_states(states)}
       end
     end

@@ -54,18 +54,53 @@ defmodule PathwaysRouter.Dev.Differential.GeneratorTest do
         %{id: "A", name: "A", lat: 40.0, lon: -75.0, location_type: 0, wheelchair_boarding: 1},
         %{id: "B", name: "B", lat: 40.0001, lon: -75.0, location_type: 0, wheelchair_boarding: 1},
         %{id: "C", name: "C", lat: 40.0, lon: -75.0001, location_type: 0, wheelchair_boarding: 1},
-        %{id: "D", name: "D", lat: 40.0001, lon: -75.0001, location_type: 0, wheelchair_boarding: 1}
+        %{
+          id: "D",
+          name: "D",
+          lat: 40.0001,
+          lon: -75.0001,
+          location_type: 0,
+          wheelchair_boarding: 1
+        }
       ]
 
       pathways = [
-        %{pathway_id: "AB", pathway_mode: 1, from_stop_id: "A", to_stop_id: "B",
-          is_bidirectional: 1, traversal_time: 60, length: 80.0},
-        %{pathway_id: "AC", pathway_mode: 1, from_stop_id: "A", to_stop_id: "C",
-          is_bidirectional: 1, traversal_time: 60, length: 80.0},
-        %{pathway_id: "BD", pathway_mode: 1, from_stop_id: "B", to_stop_id: "D",
-          is_bidirectional: 1, traversal_time: 60, length: 80.0},
-        %{pathway_id: "CD", pathway_mode: 1, from_stop_id: "C", to_stop_id: "D",
-          is_bidirectional: 1, traversal_time: 60, length: 80.0}
+        %{
+          pathway_id: "AB",
+          pathway_mode: 1,
+          from_stop_id: "A",
+          to_stop_id: "B",
+          is_bidirectional: 1,
+          traversal_time: 60,
+          length: 80.0
+        },
+        %{
+          pathway_id: "AC",
+          pathway_mode: 1,
+          from_stop_id: "A",
+          to_stop_id: "C",
+          is_bidirectional: 1,
+          traversal_time: 60,
+          length: 80.0
+        },
+        %{
+          pathway_id: "BD",
+          pathway_mode: 1,
+          from_stop_id: "B",
+          to_stop_id: "D",
+          is_bidirectional: 1,
+          traversal_time: 60,
+          length: 80.0
+        },
+        %{
+          pathway_id: "CD",
+          pathway_mode: 1,
+          from_stop_id: "C",
+          to_stop_id: "D",
+          is_bidirectional: 1,
+          traversal_time: 60,
+          length: 80.0
+        }
       ]
 
       {feed, _diags} = Loader.load(stops: stops, pathways: pathways, levels: [])

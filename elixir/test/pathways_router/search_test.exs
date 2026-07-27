@@ -2,6 +2,7 @@ defmodule PathwaysRouter.SearchTest do
   use ExUnit.Case, async: true
 
   alias PathwaysRouter.Graph
+  alias PathwaysRouter.Graph.Edge
   alias PathwaysRouter.Graph.Edge.PathwayEdge
   alias PathwaysRouter.Graph.Vertex
   alias PathwaysRouter.Preferences
@@ -35,12 +36,12 @@ defmodule PathwaysRouter.SearchTest do
     out_edges =
       edges
       |> Enum.group_by(& &1.from)
-      |> Map.new(fn {k, es} -> {k, Enum.sort_by(es, &PathwaysRouter.Graph.Edge.sort_key/1)} end)
+      |> Map.new(fn {k, es} -> {k, Enum.sort_by(es, &Edge.sort_key/1)} end)
 
     in_edges =
       edges
       |> Enum.group_by(& &1.to)
-      |> Map.new(fn {k, es} -> {k, Enum.sort_by(es, &PathwaysRouter.Graph.Edge.sort_key/1)} end)
+      |> Map.new(fn {k, es} -> {k, Enum.sort_by(es, &Edge.sort_key/1)} end)
 
     %Graph{vertices: vertices, out_edges: out_edges, in_edges: in_edges}
   end
@@ -159,10 +160,11 @@ defmodule PathwaysRouter.SearchTest do
       b = Vertex.element_key(:stop, "b")
       c = Vertex.element_key(:stop, "c")
 
-      graph = build_graph([
-        edge(a, b, traversal_time: 10, pathway_id: "pw-ab"),
-        edge(b, c, traversal_time: 10, pathway_id: "pw-bc")
-      ])
+      graph =
+        build_graph([
+          edge(a, b, traversal_time: 10, pathway_id: "pw-ab"),
+          edge(b, c, traversal_time: 10, pathway_id: "pw-bc")
+        ])
 
       {:ok, states} = Search.shortest_path(graph, a, c, prefs(), false)
 

@@ -4,7 +4,15 @@ defmodule PathwaysRouter.Graph.BuilderTest do
   alias PathwaysRouter.Feed
   alias PathwaysRouter.Feed.{Level, Pathway, Stop}
   alias PathwaysRouter.Graph.Builder
-  alias PathwaysRouter.Graph.Edge.{ElevatorAlightEdge, ElevatorBoardEdge, ElevatorHopEdge, PathwayEdge}
+  alias PathwaysRouter.Graph.Edge
+
+  alias PathwaysRouter.Graph.Edge.{
+    ElevatorAlightEdge,
+    ElevatorBoardEdge,
+    ElevatorHopEdge,
+    PathwayEdge
+  }
+
   alias PathwaysRouter.Graph.Vertex
 
   defp build_feed(opts) do
@@ -266,7 +274,8 @@ defmodule PathwaysRouter.Graph.BuilderTest do
         build_feed(
           stops: %{
             "s1" => stop("s1", location_type: 1),
-            "b1" => stop("b1", location_type: 4, parent_station: "s1", wheelchair_boarding: :possible)
+            "b1" =>
+              stop("b1", location_type: 4, parent_station: "s1", wheelchair_boarding: :possible)
           }
         )
 
@@ -294,9 +303,20 @@ defmodule PathwaysRouter.Graph.BuilderTest do
         build_feed(
           stops: %{
             "s1" => stop("s1", location_type: 1),
-            "b1" => stop("b1", location_type: 4, parent_station: "s1", wheelchair_boarding: :possible),
-            "b2" => stop("b2", location_type: 4, parent_station: "s1", wheelchair_boarding: :no_information),
-            "b3" => stop("b3", location_type: 4, parent_station: "s1", wheelchair_boarding: :not_possible)
+            "b1" =>
+              stop("b1", location_type: 4, parent_station: "s1", wheelchair_boarding: :possible),
+            "b2" =>
+              stop("b2",
+                location_type: 4,
+                parent_station: "s1",
+                wheelchair_boarding: :no_information
+              ),
+            "b3" =>
+              stop("b3",
+                location_type: 4,
+                parent_station: "s1",
+                wheelchair_boarding: :not_possible
+              )
           }
         )
 
@@ -354,36 +374,42 @@ defmodule PathwaysRouter.Graph.BuilderTest do
       assert length(elevator_edges) == 6
 
       s1_out = graph.out_edges[{:stop, "s1"}]
+
       assert Enum.any?(s1_out, fn
                %ElevatorBoardEdge{to: ^hop_a} -> true
                _ -> false
              end)
 
       hop_a_out = graph.out_edges[hop_a]
+
       assert Enum.any?(hop_a_out, fn
                %ElevatorHopEdge{to: ^hop_b} -> true
                _ -> false
              end)
 
       hop_b_out = graph.out_edges[hop_b]
+
       assert Enum.any?(hop_b_out, fn
                %ElevatorAlightEdge{to: {:stop, "s2"}} -> true
                _ -> false
              end)
 
       s2_out = graph.out_edges[{:stop, "s2"}]
+
       assert Enum.any?(s2_out, fn
                %ElevatorBoardEdge{to: ^hop_b} -> true
                _ -> false
              end)
 
       hop_b_out_rev = graph.out_edges[hop_b]
+
       assert Enum.any?(hop_b_out_rev, fn
                %ElevatorHopEdge{to: ^hop_a} -> true
                _ -> false
              end)
 
       hop_a_out_rev = graph.out_edges[hop_a]
+
       assert Enum.any?(hop_a_out_rev, fn
                %ElevatorAlightEdge{to: {:stop, "s1"}} -> true
                _ -> false
@@ -636,7 +662,7 @@ defmodule PathwaysRouter.Graph.BuilderTest do
       {graph, _diags} = Builder.build(feed)
 
       edges = graph.out_edges[{:stop, "s1"}]
-      keys = Enum.map(edges, &PathwaysRouter.Graph.Edge.sort_key/1)
+      keys = Enum.map(edges, &Edge.sort_key/1)
       assert keys == Enum.sort(keys)
     end
 

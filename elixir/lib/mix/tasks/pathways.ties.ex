@@ -38,14 +38,7 @@ defmodule Mix.Tasks.Pathways.Ties do
         vertex_keys = Map.keys(graph.vertices) |> Enum.sort_by(&Vertex.sort_key/1)
 
         for from <- vertex_keys, to <- vertex_keys, from != to do
-          case Search.shortest_path_with_ties(graph, from, to, prefs, false) do
-            {:ok, _states, tie_count} ->
-              elevator_tie? = elevator_tie?(graph, from, to, prefs)
-              %{tie_count: tie_count, elevator: elevator_tie?}
-
-            {:error, :no_path} ->
-              nil
-          end
+          query_ties(graph, from, to, prefs)
         end
         |> Enum.reject(&is_nil/1)
       end)
@@ -77,6 +70,17 @@ defmodule Mix.Tasks.Pathways.Ties do
       "elevator_tie_fraction: #{report.elevator_tie_fraction}"
     ]
     |> Enum.join("\n")
+  end
+
+  defp query_ties(graph, from, to, prefs) do
+    case Search.shortest_path_with_ties(graph, from, to, prefs, false) do
+      {:ok, _states, tie_count} ->
+        elevator_tie? = elevator_tie?(graph, from, to, prefs)
+        %{tie_count: tie_count, elevator: elevator_tie?}
+
+      {:error, :no_path} ->
+        nil
+    end
   end
 
   defp elevator_tie?(graph, _from, _to, _prefs) do

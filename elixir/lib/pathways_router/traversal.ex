@@ -1,12 +1,18 @@
 defmodule PathwaysRouter.Traversal do
   @moduledoc false
 
-  alias PathwaysRouter.Graph.Edge.{ElevatorAlightEdge, ElevatorBoardEdge, ElevatorHopEdge, PathwayEdge}
+  alias PathwaysRouter.Graph.Edge.{
+    ElevatorAlightEdge,
+    ElevatorBoardEdge,
+    ElevatorHopEdge,
+    PathwayEdge
+  }
+
   alias PathwaysRouter.Preferences
   alias PathwaysRouter.State
 
   @spec traverse(PathwaysRouter.Graph.Edge.t(), State.t(), Preferences.t(), boolean()) ::
-          {:ok, State.t()} | :blocked
+          {:ok, State.t()}
   def traverse(edge, state, preferences, wheelchair?)
 
   def traverse(%PathwayEdge{} = edge, state, prefs, wheelchair?) do
@@ -108,7 +114,9 @@ defmodule PathwaysRouter.Traversal do
 
   defp pathway_reluctance(edge, prefs, true) do
     reluctance =
-      if edge.wheelchair_accessible, do: 1.0, else: prefs.wheelchair.inaccessible_street_reluctance
+      if edge.wheelchair_accessible,
+        do: 1.0,
+        else: prefs.wheelchair.inaccessible_street_reluctance
 
     reluctance = reluctance * prefs.walk.reluctance
 

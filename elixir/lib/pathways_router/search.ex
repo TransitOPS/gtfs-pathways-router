@@ -20,10 +20,24 @@ defmodule PathwaysRouter.Search do
           {:ok, [State.t()], non_neg_integer()} | {:error, :no_path}
   def shortest_path_with_ties(graph, from_key, to_key, preferences, wheelchair?) do
     if from_key == to_key do
-      state = %State{vertex: from_key, elapsed_ms: 0, weight: 0.0, back_edge: nil, back_state: nil}
+      state = %State{
+        vertex: from_key,
+        elapsed_ms: 0,
+        weight: 0.0,
+        back_edge: nil,
+        back_state: nil
+      }
+
       {:ok, [state], 0}
     else
-      initial = %State{vertex: from_key, elapsed_ms: 0, weight: 0.0, back_edge: nil, back_state: nil}
+      initial = %State{
+        vertex: from_key,
+        elapsed_ms: 0,
+        weight: 0.0,
+        back_edge: nil,
+        back_state: nil
+      }
+
       queue = :gb_sets.singleton({0.0, Vertex.sort_key(from_key), from_key})
       known = %{from_key => initial}
 
@@ -66,14 +80,9 @@ defmodule PathwaysRouter.Search do
   end
 
   defp relax_edges([edge | rest_edges], state, prefs, wheelchair?, graph, queue, known, tied) do
-    case Traversal.traverse(edge, state, prefs, wheelchair?) do
-      :blocked ->
-        relax_edges(rest_edges, state, prefs, wheelchair?, graph, queue, known, tied)
-
-      {:ok, new_state} ->
-        {queue, known, tied} = maybe_update(new_state, queue, known, tied)
-        relax_edges(rest_edges, state, prefs, wheelchair?, graph, queue, known, tied)
-    end
+    {:ok, new_state} = Traversal.traverse(edge, state, prefs, wheelchair?)
+    {queue, known, tied} = maybe_update(new_state, queue, known, tied)
+    relax_edges(rest_edges, state, prefs, wheelchair?, graph, queue, known, tied)
   end
 
   defp maybe_update(new_state, queue, known, tied) do

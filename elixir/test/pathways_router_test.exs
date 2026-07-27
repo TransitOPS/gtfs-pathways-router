@@ -11,7 +11,13 @@ defmodule PathwaysRouterTest do
     [
       stops: [
         FeedBuilder.stop(id: "ENT1", name: "Entrance", location_type: 2),
-        FeedBuilder.stop(id: "PLAT1", name: "Platform", location_type: 0, lat: 40.0001, lon: -75.0001)
+        FeedBuilder.stop(
+          id: "PLAT1",
+          name: "Platform",
+          location_type: 0,
+          lat: 40.0001,
+          lon: -75.0001
+        )
       ],
       pathways: [
         FeedBuilder.pathway(

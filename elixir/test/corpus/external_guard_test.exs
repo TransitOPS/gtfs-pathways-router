@@ -6,7 +6,9 @@ defmodule PathwaysRouter.Corpus.ExternalGuardTest do
   describe "check-external-guard.sh" do
     test "rejects a staged .txt file under corpus/cases/external/" do
       {output, exit_code} =
-        System.cmd("bash", [@guard_script, "--files", "corpus/cases/external/olney/feed/stops.txt"],
+        System.cmd(
+          "bash",
+          [@guard_script, "--files", "corpus/cases/external/olney/feed/stops.txt"],
           stderr_to_stdout: true
         )
 
@@ -17,7 +19,9 @@ defmodule PathwaysRouter.Corpus.ExternalGuardTest do
 
     test "rejects a staged .zip file under corpus/cases/external/" do
       {output, exit_code} =
-        System.cmd("bash", [@guard_script, "--files", "corpus/cases/external/olney/google_bus.zip"],
+        System.cmd(
+          "bash",
+          [@guard_script, "--files", "corpus/cases/external/olney/google_bus.zip"],
           stderr_to_stdout: true
         )
 

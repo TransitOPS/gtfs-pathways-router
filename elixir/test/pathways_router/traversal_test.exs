@@ -1,7 +1,13 @@
 defmodule PathwaysRouter.TraversalTest do
   use ExUnit.Case, async: true
 
-  alias PathwaysRouter.Graph.Edge.{ElevatorAlightEdge, ElevatorBoardEdge, ElevatorHopEdge, PathwayEdge}
+  alias PathwaysRouter.Graph.Edge.{
+    ElevatorAlightEdge,
+    ElevatorBoardEdge,
+    ElevatorHopEdge,
+    PathwayEdge
+  }
+
   alias PathwaysRouter.Graph.Vertex
   alias PathwaysRouter.Preferences
   alias PathwaysRouter.State

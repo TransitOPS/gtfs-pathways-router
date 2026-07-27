@@ -7,10 +7,23 @@ defmodule PathwaysRouter.Graph.Builder do
   alias PathwaysRouter.Geometry
   alias PathwaysRouter.Graph
   alias PathwaysRouter.Graph.Edge
-  alias PathwaysRouter.Graph.Edge.{ElevatorAlightEdge, ElevatorBoardEdge, ElevatorHopEdge, PathwayEdge}
+
+  alias PathwaysRouter.Graph.Edge.{
+    ElevatorAlightEdge,
+    ElevatorBoardEdge,
+    ElevatorHopEdge,
+    PathwayEdge
+  }
+
   alias PathwaysRouter.Graph.Vertex
 
-  @location_type_to_kind %{0 => :stop, 1 => :stop, 2 => :entrance, 3 => :pathway_node, 4 => :boarding_area}
+  @location_type_to_kind %{
+    0 => :stop,
+    1 => :stop,
+    2 => :entrance,
+    3 => :pathway_node,
+    4 => :boarding_area
+  }
 
   @spec build(Feed.t()) :: {Graph.t(), [Diagnostic.t()]}
   def build(%Feed{} = feed) do
@@ -58,28 +71,24 @@ defmodule PathwaysRouter.Graph.Builder do
     from_key = vertex_key_for_stop(feed, pw.from_stop_id)
     to_key = vertex_key_for_stop(feed, pw.to_stop_id)
 
-    cond do
-      not MapSet.member?(vertex_keys, from_key) or not MapSet.member?(vertex_keys, to_key) ->
-        diag = Diagnostic.new(:warning, :missing_endpoint, "pathway", pw.pathway_id)
-        {edges, diags ++ [diag]}
+    if MapSet.member?(vertex_keys, from_key) and MapSet.member?(vertex_keys, to_key) do
+      distance = compute_distance(pw, feed, from_key, to_key)
+      accessible = pw.mode not in [:stairs, :escalator]
 
-      true ->
-        distance = compute_distance(pw, feed, from_key, to_key)
-        accessible = pw.mode not in [:stairs, :escalator]
+      fwd = %PathwayEdge{
+        from: from_key,
+        to: to_key,
+        traversal_time: pw.traversal_time,
+        distance: distance,
+        steps: pw.stair_count,
+        slope: pw.max_slope,
+        wheelchair_accessible: accessible,
+        signposted_as: pw.signposted_as,
+        pathway_id: pw.pathway_id
+      }
 
-        fwd = %PathwayEdge{
-          from: from_key,
-          to: to_key,
-          traversal_time: pw.traversal_time,
-          distance: distance,
-          steps: pw.stair_count,
-          slope: pw.max_slope,
-          wheelchair_accessible: accessible,
-          signposted_as: pw.signposted_as,
-          pathway_id: pw.pathway_id
-        }
-
-        new_edges = if pw.bidirectional? do
+      new_edges =
+        if pw.bidirectional? do
           rev = %PathwayEdge{
             from: to_key,
             to: from_key,
@@ -97,7 +106,10 @@ defmodule PathwaysRouter.Graph.Builder do
           [fwd]
         end
 
-        {edges ++ new_edges, diags}
+      {edges ++ new_edges, diags}
+    else
+      diag = Diagnostic.new(:warning, :missing_endpoint, "pathway", pw.pathway_id)
+      {edges, diags ++ [diag]}
     end
   end
 
@@ -117,52 +129,60 @@ defmodule PathwaysRouter.Graph.Builder do
     |> Enum.reduce({[], []}, fn {id, ba}, {edges, diags} ->
       ba_key = Vertex.element_key(:boarding_area, id)
 
-      if not MapSet.member?(vertex_keys, ba_key) do
-        {edges, diags}
+      if MapSet.member?(vertex_keys, ba_key) do
+        connect_boarding_area(id, ba, ba_key, feed, vertex_keys, edges, diags)
       else
-        parent_key = resolve_parent_key(feed, ba)
-
-        case parent_key do
-          nil ->
-            diag = Diagnostic.new(:warning, :orphan_boarding_area, "stop", id)
-            {edges, diags ++ [diag]}
-
-          pk ->
-            if MapSet.member?(vertex_keys, pk) do
-              accessible = ba.wheelchair_boarding == :possible
-
-              to_ba = %PathwayEdge{
-                from: pk,
-                to: ba_key,
-                traversal_time: 0,
-                distance: 0.0,
-                steps: 0,
-                slope: 0.0,
-                wheelchair_accessible: accessible,
-                signposted_as: nil,
-                pathway_id: "boarding_area:" <> id
-              }
-
-              from_ba = %PathwayEdge{
-                from: ba_key,
-                to: pk,
-                traversal_time: 0,
-                distance: 0.0,
-                steps: 0,
-                slope: 0.0,
-                wheelchair_accessible: accessible,
-                signposted_as: nil,
-                pathway_id: "boarding_area:" <> id
-              }
-
-              {edges ++ [to_ba, from_ba], diags}
-            else
-              diag = Diagnostic.new(:warning, :orphan_boarding_area, "stop", id)
-              {edges, diags ++ [diag]}
-            end
-        end
+        {edges, diags}
       end
     end)
+  end
+
+  defp connect_boarding_area(id, ba, ba_key, feed, vertex_keys, edges, diags) do
+    parent_key = resolve_parent_key(feed, ba)
+
+    case parent_key do
+      nil ->
+        diag = Diagnostic.new(:warning, :orphan_boarding_area, "stop", id)
+        {edges, diags ++ [diag]}
+
+      pk ->
+        if MapSet.member?(vertex_keys, pk) do
+          {edges ++ boarding_area_pair(pk, ba_key, id, ba), diags}
+        else
+          diag = Diagnostic.new(:warning, :orphan_boarding_area, "stop", id)
+          {edges, diags ++ [diag]}
+        end
+    end
+  end
+
+  defp boarding_area_pair(pk, ba_key, id, ba) do
+    accessible = ba.wheelchair_boarding == :possible
+
+    to_ba = %PathwayEdge{
+      from: pk,
+      to: ba_key,
+      traversal_time: 0,
+      distance: 0.0,
+      steps: 0,
+      slope: 0.0,
+      wheelchair_accessible: accessible,
+      signposted_as: nil,
+      pathway_id: "boarding_area:" <> id
+    }
+
+    from_ba = %PathwayEdge{
+      from: ba_key,
+      to: pk,
+      traversal_time: 0,
+      distance: 0.0,
+      steps: 0,
+      slope: 0.0,
+      wheelchair_accessible: accessible,
+      signposted_as: nil,
+      pathway_id: "boarding_area:" <> id
+    }
+
+    [to_ba, from_ba]
   end
 
   defp resolve_parent_key(feed, ba) do
@@ -185,42 +205,59 @@ defmodule PathwaysRouter.Graph.Builder do
       from_key = vertex_key_for_stop(feed, pw.from_stop_id)
       to_key = vertex_key_for_stop(feed, pw.to_stop_id)
 
-      if not MapSet.member?(vertex_keys, from_key) or not MapSet.member?(vertex_keys, to_key) do
+      if MapSet.member?(vertex_keys, from_key) and MapSet.member?(vertex_keys, to_key) do
+        build_elevator_for_pathway(pw, from_key, to_key, feed, edges, verts, diags)
+      else
         diag = Diagnostic.new(:warning, :missing_endpoint, "pathway", pw.pathway_id)
         {edges, verts, diags ++ [diag]}
-      else
-        {levels, level_diags} = resolve_levels(feed, pw)
-
-        hop_a = Vertex.elevator_hop_key(from_key, pw.pathway_id)
-        hop_b = Vertex.elevator_hop_key(to_key, pw.pathway_id)
-
-        new_verts =
-          verts
-          |> Map.put(hop_a, hop_a)
-          |> Map.put(hop_b, hop_b)
-
-        fwd_edges = [
-          %ElevatorBoardEdge{from: from_key, to: hop_a},
-          %ElevatorHopEdge{from: hop_a, to: hop_b, travel_time: pw.traversal_time, levels: levels},
-          %ElevatorAlightEdge{from: hop_b, to: to_key}
-        ]
-
-        all_new_edges =
-          if pw.bidirectional? do
-            rev_edges = [
-              %ElevatorBoardEdge{from: to_key, to: hop_b},
-              %ElevatorHopEdge{from: hop_b, to: hop_a, travel_time: pw.traversal_time, levels: levels},
-              %ElevatorAlightEdge{from: hop_a, to: from_key}
-            ]
-
-            fwd_edges ++ rev_edges
-          else
-            fwd_edges
-          end
-
-        {edges ++ all_new_edges, new_verts, diags ++ level_diags}
       end
     end)
+  end
+
+  defp build_elevator_for_pathway(pw, from_key, to_key, feed, edges, verts, diags) do
+    {levels, level_diags} = resolve_levels(feed, pw)
+
+    hop_a = Vertex.elevator_hop_key(from_key, pw.pathway_id)
+    hop_b = Vertex.elevator_hop_key(to_key, pw.pathway_id)
+
+    new_verts =
+      verts
+      |> Map.put(hop_a, hop_a)
+      |> Map.put(hop_b, hop_b)
+
+    all_new_edges = elevator_edge_set(pw, from_key, to_key, hop_a, hop_b, levels)
+
+    {edges ++ all_new_edges, new_verts, diags ++ level_diags}
+  end
+
+  defp elevator_edge_set(pw, from_key, to_key, hop_a, hop_b, levels) do
+    fwd = [
+      %ElevatorBoardEdge{from: from_key, to: hop_a},
+      %ElevatorHopEdge{
+        from: hop_a,
+        to: hop_b,
+        travel_time: pw.traversal_time,
+        levels: levels
+      },
+      %ElevatorAlightEdge{from: hop_b, to: to_key}
+    ]
+
+    if pw.bidirectional? do
+      rev = [
+        %ElevatorBoardEdge{from: to_key, to: hop_b},
+        %ElevatorHopEdge{
+          from: hop_b,
+          to: hop_a,
+          travel_time: pw.traversal_time,
+          levels: levels
+        },
+        %ElevatorAlightEdge{from: hop_a, to: from_key}
+      ]
+
+      fwd ++ rev
+    else
+      fwd
+    end
   end
 
   defp resolve_levels(feed, pw) do

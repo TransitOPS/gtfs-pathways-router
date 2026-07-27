@@ -1,8 +1,8 @@
 defmodule PathwaysRouter.Dev.Differential.ShrinkerTest do
   use ExUnit.Case, async: true
 
-  alias PathwaysRouter.Dev.Differential.Shrinker
   alias PathwaysRouter.Dev.Differential.Runner
+  alias PathwaysRouter.Dev.Differential.Shrinker
 
   setup do
     tmp = Path.join(System.tmp_dir!(), "shrinker_test_#{System.unique_integer([:positive])}")
@@ -20,12 +20,33 @@ defmodule PathwaysRouter.Dev.Differential.ShrinkerTest do
       ]
 
       pathways = [
-        %{pathway_id: "PW1", pathway_mode: 1, from_stop_id: "A", to_stop_id: "B",
-          is_bidirectional: 1, traversal_time: 60, length: 80.0},
-        %{pathway_id: "PW2", pathway_mode: 1, from_stop_id: "B", to_stop_id: "C",
-          is_bidirectional: 1, traversal_time: 30, length: 40.0},
-        %{pathway_id: "PW3", pathway_mode: 1, from_stop_id: "A", to_stop_id: "C",
-          is_bidirectional: 1, traversal_time: 120, length: 160.0}
+        %{
+          pathway_id: "PW1",
+          pathway_mode: 1,
+          from_stop_id: "A",
+          to_stop_id: "B",
+          is_bidirectional: 1,
+          traversal_time: 60,
+          length: 80.0
+        },
+        %{
+          pathway_id: "PW2",
+          pathway_mode: 1,
+          from_stop_id: "B",
+          to_stop_id: "C",
+          is_bidirectional: 1,
+          traversal_time: 30,
+          length: 40.0
+        },
+        %{
+          pathway_id: "PW3",
+          pathway_mode: 1,
+          from_stop_id: "A",
+          to_stop_id: "C",
+          is_bidirectional: 1,
+          traversal_time: 120,
+          length: 160.0
+        }
       ]
 
       feed = %{stops: stops, pathways: pathways, levels: []}
@@ -52,8 +73,15 @@ defmodule PathwaysRouter.Dev.Differential.ShrinkerTest do
       ]
 
       pathways = [
-        %{pathway_id: "PW1", pathway_mode: 1, from_stop_id: "X", to_stop_id: "Y",
-          is_bidirectional: 1, traversal_time: 60, length: 80.0}
+        %{
+          pathway_id: "PW1",
+          pathway_mode: 1,
+          from_stop_id: "X",
+          to_stop_id: "Y",
+          is_bidirectional: 1,
+          traversal_time: 60,
+          length: 80.0
+        }
       ]
 
       feed = %{stops: stops, pathways: pathways, levels: []}
@@ -80,8 +108,15 @@ defmodule PathwaysRouter.Dev.Differential.ShrinkerTest do
       ]
 
       pathways = [
-        %{pathway_id: "PW1", pathway_mode: 1, from_stop_id: "A", to_stop_id: "B",
-          is_bidirectional: 1, traversal_time: 60, length: 80.0}
+        %{
+          pathway_id: "PW1",
+          pathway_mode: 1,
+          from_stop_id: "A",
+          to_stop_id: "B",
+          is_bidirectional: 1,
+          traversal_time: 60,
+          length: 80.0
+        }
       ]
 
       feed = %{stops: stops, pathways: pathways, levels: []}
@@ -135,15 +170,28 @@ defmodule PathwaysRouter.Dev.Differential.ShrinkerTest do
       ]
 
       pathways = [
-        %{pathway_id: "PW1", pathway_mode: 1, from_stop_id: "A", to_stop_id: "B",
-          is_bidirectional: 1, traversal_time: 60, length: 80.0}
+        %{
+          pathway_id: "PW1",
+          pathway_mode: 1,
+          from_stop_id: "A",
+          to_stop_id: "B",
+          is_bidirectional: 1,
+          traversal_time: 60,
+          length: 80.0
+        }
       ]
 
       feed = %{stops: stops, pathways: pathways, levels: []}
 
-      oracle_result = %{duration_seconds: 999, distance_meters: 999.0, generalized_cost: 999, steps: []}
+      oracle_result = %{
+        duration_seconds: 999,
+        distance_meters: 999.0,
+        generalized_cost: 999,
+        steps: []
+      }
 
-      comparison = Runner.compare(feed, %{from: "A", to: "B"}, fn _, _, _ -> {:ok, oracle_result} end)
+      comparison =
+        Runner.compare(feed, %{from: "A", to: "B"}, fn _, _, _ -> {:ok, oracle_result} end)
 
       assert comparison.mismatch?
       assert :duration in comparison.categories
@@ -156,13 +204,22 @@ defmodule PathwaysRouter.Dev.Differential.ShrinkerTest do
       ]
 
       pathways = [
-        %{pathway_id: "PW1", pathway_mode: 1, from_stop_id: "A", to_stop_id: "B",
-          is_bidirectional: 1, traversal_time: 60, length: 80.0}
+        %{
+          pathway_id: "PW1",
+          pathway_mode: 1,
+          from_stop_id: "A",
+          to_stop_id: "B",
+          is_bidirectional: 1,
+          traversal_time: 60,
+          length: 80.0
+        }
       ]
 
       feed = %{stops: stops, pathways: pathways, levels: []}
 
-      {:ok, feed_struct, _diags} = PathwaysRouter.load(stops: stops, pathways: pathways, levels: [])
+      {:ok, feed_struct, _diags} =
+        PathwaysRouter.load(stops: stops, pathways: pathways, levels: [])
+
       {:ok, graph, _diags} = PathwaysRouter.build(feed_struct)
       {:ok, itin} = PathwaysRouter.plan(graph, from: "A", to: "B")
 
@@ -173,7 +230,8 @@ defmodule PathwaysRouter.Dev.Differential.ShrinkerTest do
         steps: []
       }
 
-      comparison = Runner.compare(feed, %{from: "A", to: "B"}, fn _, _, _ -> {:ok, oracle_result} end)
+      comparison =
+        Runner.compare(feed, %{from: "A", to: "B"}, fn _, _, _ -> {:ok, oracle_result} end)
 
       assert comparison.mismatch?
       assert :generalized_cost in comparison.categories
@@ -187,17 +245,39 @@ defmodule PathwaysRouter.Dev.Differential.ShrinkerTest do
       ]
 
       pathways = [
-        %{pathway_id: "PW1", pathway_mode: 1, from_stop_id: "A", to_stop_id: "B",
-          is_bidirectional: 1, traversal_time: 60, length: 80.0, signposted_as: "To B"},
-        %{pathway_id: "PW2", pathway_mode: 1, from_stop_id: "B", to_stop_id: "C",
-          is_bidirectional: 1, traversal_time: 60, length: 80.0, signposted_as: "To C"}
+        %{
+          pathway_id: "PW1",
+          pathway_mode: 1,
+          from_stop_id: "A",
+          to_stop_id: "B",
+          is_bidirectional: 1,
+          traversal_time: 60,
+          length: 80.0,
+          signposted_as: "To B"
+        },
+        %{
+          pathway_id: "PW2",
+          pathway_mode: 1,
+          from_stop_id: "B",
+          to_stop_id: "C",
+          is_bidirectional: 1,
+          traversal_time: 60,
+          length: 80.0,
+          signposted_as: "To C"
+        }
       ]
 
       feed = %{stops: stops, pathways: pathways, levels: []}
 
-      oracle_result = %{duration_seconds: 120, distance_meters: 160.0, generalized_cost: 200, steps: []}
+      oracle_result = %{
+        duration_seconds: 120,
+        distance_meters: 160.0,
+        generalized_cost: 200,
+        steps: []
+      }
 
-      comparison = Runner.compare(feed, %{from: "A", to: "C"}, fn _, _, _ -> {:ok, oracle_result} end)
+      comparison =
+        Runner.compare(feed, %{from: "A", to: "C"}, fn _, _, _ -> {:ok, oracle_result} end)
 
       assert comparison.mismatch?
       assert :steps in comparison.categories
@@ -211,13 +291,22 @@ defmodule PathwaysRouter.Dev.Differential.ShrinkerTest do
       ]
 
       pathways = [
-        %{pathway_id: "PW1", pathway_mode: 1, from_stop_id: "A", to_stop_id: "B",
-          is_bidirectional: 1, traversal_time: 60, length: 80.0}
+        %{
+          pathway_id: "PW1",
+          pathway_mode: 1,
+          from_stop_id: "A",
+          to_stop_id: "B",
+          is_bidirectional: 1,
+          traversal_time: 60,
+          length: 80.0
+        }
       ]
 
       feed = %{stops: stops, pathways: pathways, levels: []}
 
-      {:ok, feed_struct, _diags} = PathwaysRouter.load(stops: stops, pathways: pathways, levels: [])
+      {:ok, feed_struct, _diags} =
+        PathwaysRouter.load(stops: stops, pathways: pathways, levels: [])
+
       {:ok, graph, _diags} = PathwaysRouter.build(feed_struct)
       {:ok, itin} = PathwaysRouter.plan(graph, from: "A", to: "B")
 
@@ -225,12 +314,18 @@ defmodule PathwaysRouter.Dev.Differential.ShrinkerTest do
         duration_seconds: itin.duration_seconds,
         distance_meters: itin.distance_meters,
         generalized_cost: itin.generalized_cost,
-        steps: Enum.map(itin.steps, fn s ->
-          %{relative_direction: Atom.to_string(s.relative_direction), street_name: s.street_name, distance_meters: s.distance_meters}
-        end)
+        steps:
+          Enum.map(itin.steps, fn s ->
+            %{
+              relative_direction: Atom.to_string(s.relative_direction),
+              street_name: s.street_name,
+              distance_meters: s.distance_meters
+            }
+          end)
       }
 
-      comparison = Runner.compare(feed, %{from: "A", to: "B"}, fn _, _, _ -> {:ok, oracle_result} end)
+      comparison =
+        Runner.compare(feed, %{from: "A", to: "B"}, fn _, _, _ -> {:ok, oracle_result} end)
 
       refute comparison.mismatch?
     end
@@ -243,7 +338,9 @@ defmodule PathwaysRouter.Dev.Differential.ShrinkerTest do
 
       feed = %{stops: stops, pathways: [], levels: []}
 
-      stub_oracle = fn _, _, _ -> {:ok, %{duration_seconds: 60, distance_meters: 80.0, generalized_cost: 100, steps: []}} end
+      stub_oracle = fn _, _, _ ->
+        {:ok, %{duration_seconds: 60, distance_meters: 80.0, generalized_cost: 100, steps: []}}
+      end
 
       comparison = Runner.compare(feed, %{from: "A", to: "B"}, stub_oracle)
 

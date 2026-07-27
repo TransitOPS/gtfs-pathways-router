@@ -1,7 +1,13 @@
 defmodule PathwaysRouter.ItineraryTest do
   use ExUnit.Case, async: true
 
-  alias PathwaysRouter.Graph.Edge.{ElevatorAlightEdge, ElevatorBoardEdge, ElevatorHopEdge, PathwayEdge}
+  alias PathwaysRouter.Graph.Edge.{
+    ElevatorAlightEdge,
+    ElevatorBoardEdge,
+    ElevatorHopEdge,
+    PathwayEdge
+  }
+
   alias PathwaysRouter.Itinerary
   alias PathwaysRouter.State
 
@@ -14,7 +20,14 @@ defmodule PathwaysRouter.ItineraryTest do
       s0 = %State{vertex: :entrance, elapsed_ms: 0, weight: 0.0, back_edge: nil, back_state: nil}
       s1 = %State{vertex: :e1, elapsed_ms: 2000, weight: 4.0, back_edge: board, back_state: s0}
       s2 = %State{vertex: :e2, elapsed_ms: 7000, weight: 14.0, back_edge: hop, back_state: s1}
-      s3 = %State{vertex: :platform, elapsed_ms: 7000, weight: 15.0, back_edge: alight, back_state: s2}
+
+      s3 = %State{
+        vertex: :platform,
+        elapsed_ms: 7000,
+        weight: 15.0,
+        back_edge: alight,
+        back_state: s2
+      }
 
       itinerary = Itinerary.from_states([s0, s1, s2, s3])
 
