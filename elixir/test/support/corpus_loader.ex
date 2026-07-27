@@ -150,4 +150,201 @@ defmodule PathwaysRouter.CorpusLoader do
     Map.get(@preference_categories, category) ||
       raise ArgumentError, "unknown corpus preference category: #{inspect(category)}"
   end
+
+  @spec load_ordering_vectors!(Path.t()) :: map()
+  def load_ordering_vectors!(path) do
+    document =
+      case File.read(path) do
+        {:ok, content} ->
+          case Jason.decode(content) do
+            {:ok, value} ->
+              value
+
+            {:error, error} ->
+              raise ArgumentError, "JSON parse error: #{Exception.message(error)}"
+          end
+
+        {:error, reason} ->
+          raise ArgumentError, "file error: #{reason}"
+      end
+
+    with %{"format" => 1, "ordering_version" => "ordering-v1", "normative" => normative} <-
+           document,
+         {:ok, normalized} <- normalize_normative(normative) do
+      %{version: "ordering-v1", normative: normalized}
+    else
+      %{"ordering_version" => version} ->
+        raise ArgumentError, "unsupported ordering version: #{inspect(version)}"
+
+      _ ->
+        raise ArgumentError, "invalid ordering vector schema"
+    end
+  end
+
+  defp normalize_normative(%{
+         "encode" => encode,
+         "reject" => reject,
+         "order" => order,
+         "weight_encode" => weights
+       })
+       when is_list(encode) and is_list(reject) and is_list(order) and is_list(weights) do
+    with {:ok, encode} <- map_all(encode, &normalize_encode/1),
+         {:ok, reject} <- map_all(reject, &normalize_reject/1),
+         {:ok, order} <- map_all(order, &normalize_order/1),
+         {:ok, weights} <- map_all(weights, &normalize_weight/1) do
+      {:ok, %{encode: encode, reject: reject, order: order, weight_encode: weights}}
+    end
+  end
+
+  defp normalize_normative(_), do: {:error, :schema}
+
+  defp normalize_encode(%{"id" => id, "key" => key, "bytes_hex" => hex}) when is_binary(id) do
+    with {:ok, identity} <- descriptor_identity(key),
+         {:ok, bytes} <- hex_decode(hex) do
+      {:ok, %{id: id, key: identity, bytes: bytes}}
+    end
+  end
+
+  defp normalize_encode(_), do: {:error, :schema}
+
+  defp normalize_reject(%{"id" => id, "key" => key, "reason" => "ill_formed_unicode"})
+       when is_binary(id) do
+    with {:ok, identity} <- descriptor_identity(key) do
+      {:ok, %{id: id, input: {:identity, identity.identity}, reason: "ill_formed_unicode"}}
+    end
+  end
+
+  defp normalize_reject(%{
+         "id" => id,
+         "weight" => %{"non_finite_bits_hex" => hex},
+         "reason" => "non_finite_weight"
+       })
+       when is_binary(id) do
+    with {:ok, bits} <- hex_decode(hex), true <- byte_size(bits) == 8 do
+      {:ok, %{id: id, input: {:weight_bits, bits}, reason: "non_finite_weight"}}
+    else
+      _ -> {:error, :schema}
+    end
+  end
+
+  defp normalize_reject(_), do: {:error, :schema}
+
+  defp normalize_order(%{"id" => id, "ascending" => ids})
+       when is_binary(id) and is_list(ids) and ids != [] do
+    if Enum.all?(ids, &is_binary/1), do: {:ok, %{id: id, ascending: ids}}, else: {:error, :schema}
+  end
+
+  defp normalize_order(_), do: {:error, :schema}
+
+  defp normalize_weight(%{"id" => id, "weight" => weight, "bytes_hex" => hex})
+       when is_binary(id) and is_number(weight) do
+    with {:ok, bytes} <- hex_decode(hex), true <- byte_size(bytes) == 8 do
+      {:ok, %{id: id, weight: weight * 1.0, bytes: bytes}}
+    else
+      _ -> {:error, :schema}
+    end
+  end
+
+  defp normalize_weight(_), do: {:error, :schema}
+
+  defp descriptor_identity(%{"space" => "v", "kind" => kind} = descriptor) do
+    with {:ok, kind} <- standard_kind(kind) do
+      case descriptor do
+        %{"id" => id} ->
+          with {:ok, id} <- materialize_field(id),
+               do: {:ok, %{space: :vertex, identity: {kind, id}}}
+
+        %{"element" => element, "pathway_id" => pathway_id} when kind == :elevator_hop ->
+          with {:ok, element} <- descriptor_element(element),
+               {:ok, pathway_id} <- materialize_field(pathway_id) do
+            {:ok, %{space: :vertex, identity: {:elevator_hop, element, pathway_id}}}
+          end
+
+        _ ->
+          {:error, :schema}
+      end
+    end
+  end
+
+  defp descriptor_identity(
+         %{"space" => "e", "kind" => kind, "from" => from, "to" => to} = descriptor
+       ) do
+    with {:ok, kind} <- edge_kind(kind),
+         {:ok, from} <- descriptor_element(from),
+         {:ok, to} <- descriptor_element(to) do
+      case {kind, descriptor} do
+        {:pathway, %{"pathway_id" => pathway_id}} ->
+          with {:ok, pathway_id} <- materialize_field(pathway_id),
+               do: {:ok, %{space: :edge, identity: {:pathway, from, to, pathway_id}}}
+
+        {:pathway, _} ->
+          {:error, :schema}
+
+        _ ->
+          {:ok, %{space: :edge, identity: {kind, from, to}}}
+      end
+    end
+  end
+
+  defp descriptor_identity(_), do: {:error, :schema}
+
+  defp descriptor_element(%{"kind" => kind, "id" => id}),
+    do:
+      with(
+        {:ok, kind} <- standard_kind(kind),
+        {:ok, id} <- materialize_field(id),
+        do: {:ok, {kind, id}}
+      )
+
+  defp descriptor_element(_), do: {:error, :schema}
+  defp standard_kind("stop"), do: {:ok, :stop}
+  defp standard_kind("entrance"), do: {:ok, :entrance}
+  defp standard_kind("pathway_node"), do: {:ok, :pathway_node}
+  defp standard_kind("boarding_area"), do: {:ok, :boarding_area}
+  defp standard_kind("elevator_hop"), do: {:ok, :elevator_hop}
+  defp standard_kind(_), do: {:error, :schema}
+  defp edge_kind("pathway"), do: {:ok, :pathway}
+  defp edge_kind("elevator_board"), do: {:ok, :elevator_board}
+  defp edge_kind("elevator_hop"), do: {:ok, :elevator_hop}
+  defp edge_kind("elevator_alight"), do: {:ok, :elevator_alight}
+  defp edge_kind(_), do: {:error, :schema}
+
+  defp materialize_field(value) when is_binary(value), do: {:ok, value}
+
+  defp materialize_field(%{"ill_formed" => %{"encoding" => "utf8-bytes", "bytes_hex" => hex}}),
+    do: hex_decode(hex)
+
+  defp materialize_field(%{
+         "ill_formed" => %{"encoding" => "utf16-code-units", "units_hex" => hex}
+       }) do
+    with {:ok, units} <- hex_decode(hex), true <- rem(byte_size(units), 2) == 0 do
+      {:ok, for(<<unit::unsigned-big-16 <- units>>, into: <<>>, do: <<unit::unsigned-big-16>>)}
+    else
+      _ -> {:error, :schema}
+    end
+  end
+
+  defp materialize_field(_), do: {:error, :schema}
+
+  defp hex_decode(hex) when is_binary(hex) and rem(byte_size(hex), 2) == 0 do
+    case Base.decode16(hex, case: :mixed) do
+      {:ok, bytes} -> {:ok, bytes}
+      :error -> {:error, :schema}
+    end
+  end
+
+  defp hex_decode(_), do: {:error, :schema}
+
+  defp map_all(values, fun),
+    do:
+      Enum.reduce_while(values, {:ok, []}, fn value, {:ok, acc} ->
+        case fun.(value) do
+          {:ok, normalized} -> {:cont, {:ok, [normalized | acc]}}
+          error -> {:halt, error}
+        end
+      end)
+      |> then(fn
+        {:ok, values} -> {:ok, Enum.reverse(values)}
+        error -> error
+      end)
 end
