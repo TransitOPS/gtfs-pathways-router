@@ -1,0 +1,11 @@
+{
+  "repository": "https://github.com/opentripplanner/OpenTripPlanner",
+  "branch": "dev-2.x",
+  "commit": "e72f02dcf071292eb5c82e03eb3613a30cf3a9ed",
+  "commit_date": "2026-02-23",
+  "jar": "otp-shaded-2.9.0-SNAPSHOT.jar",
+  "serialization_version_id": 244,
+  "required_jdk": 21,
+  "jar_path_env": "OTP_JAR_PATH",
+  "java_home_env": "OTP_JAVA_HOME"
+}

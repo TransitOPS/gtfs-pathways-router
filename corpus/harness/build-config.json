@@ -1,0 +1,29 @@
+{
+  "transitFeeds": ["gtfs"],
+  "netexFeed": null,
+  "osm": null,
+  "elevationBucket": null,
+  "fares": null,
+  "embedRouterConfig": false,
+  "areaVisibility": false,
+  "platformEntriesLinking": false,
+  "matchBusRoutesToStreets": false,
+  "dataImportReport": false,
+  "subwayAccessTime": 0,
+  "stations": null,
+  "maxTransferDistance": 2000,
+  "extraEdgesStopPlatformLink": true,
+  "distanceBetweenEgressAndPlatform": 20,
+  "banDiscouragedWalking": false,
+  "banDiscouragedCycling": false,
+  "maxStopToShapeSnapDistance": 150,
+  "maxInterlineDistance": 2000,
+  "islandPruning": {
+    "islandWithoutStopsMaxSize": 5,
+    "islandWithStopsMaxSize": 40,
+    "adaptivePruningFactor": 20,
+    "adaptivePruningIncrease": 1.5
+  },
+  "boardingLocationTags": ["platform"],
+  "maxAreaNodes": 500000
+}
