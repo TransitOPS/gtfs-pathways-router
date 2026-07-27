@@ -1,0 +1,3 @@
+stop_id,stop_name,stop_lat,stop_lon,location_type
+A,Entrance A,40.0,-75.0,2
+B,Platform B,40.0,-75.0,0

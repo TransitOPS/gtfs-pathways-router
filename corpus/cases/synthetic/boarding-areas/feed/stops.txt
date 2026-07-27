@@ -1,0 +1,4 @@
+stop_id,stop_name,stop_lat,stop_lon,location_type,parent_station,wheelchair_boarding
+PLAT,Platform,40.0,-75.0,0,,
+BA1,Boarding Area 1,40.0,-75.0,4,PLAT,1
+BA2,Boarding Area 2,40.0,-75.0,4,PLAT,2

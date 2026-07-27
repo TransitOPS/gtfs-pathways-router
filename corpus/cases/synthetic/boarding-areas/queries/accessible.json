@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "id": "boarding-areas-accessible",
+  "execution": "library",
+  "request": {"from": "PLAT", "to": "BA1", "wheelchair": false, "preferences": {}},
+  "contract_items": ["C26"],
+  "expected": {
+    "source": "hand-computed",
+    "distance_tolerance_meters": 0.0,
+    "itinerary": {"duration_seconds": 0, "distance_meters": 0.0, "generalized_cost": 1, "steps": []},
+    "error": null
+  }
+}

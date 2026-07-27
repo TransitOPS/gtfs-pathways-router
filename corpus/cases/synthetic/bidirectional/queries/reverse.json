@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "id": "bidirectional-reverse",
+  "execution": "library",
+  "request": {"from": "B", "to": "A", "wheelchair": false, "preferences": {}},
+  "contract_items": ["C57", "C72"],
+  "expected": {
+    "source": "hand-computed",
+    "distance_tolerance_meters": 0.0,
+    "itinerary": {"duration_seconds": 45, "distance_meters": 30.0, "generalized_cost": 90, "steps": []},
+    "error": null
+  }
+}

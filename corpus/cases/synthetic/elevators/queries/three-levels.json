@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "id": "elevators-three-levels",
+  "execution": "library",
+  "request": {"from": "L0", "to": "L3", "wheelchair": false, "preferences": {}},
+  "contract_items": ["C44"],
+  "expected": {
+    "source": "hand-computed",
+    "distance_tolerance_meters": 0.0,
+    "itinerary": {"duration_seconds": 150, "distance_meters": 0.0, "generalized_cost": 316, "steps": []},
+    "error": null
+  }
+}

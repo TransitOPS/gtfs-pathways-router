@@ -1,0 +1,17 @@
+{
+  "id": "entrance-origin",
+  "title": "Entrance as origin with multi-hop pathway traversal",
+  "description": "Hand-computed case with an entrance (location_type=2) as origin, traversing two consecutive walkway pathways through a pathway node (location_type=3) to a platform stop. Demonstrates that the library plans from any station element, not just stops. OTP cannot plan from entrances (D1), so this expectation is necessarily hand-computed.",
+  "provenance": {
+    "source": "hand-computed",
+    "computed_by": "PathwaysRouter library (verified against OTP reference tables in step 9)",
+    "date": "2026-07-27",
+    "otp_unavailable": "D1 — OTP StreetIndex indexes only location_type=0 stops; entrance origins are unreachable"
+  },
+  "derivation": {
+    "hop1": "ENT->NODE: traversal_time=30, reluctance=2.0, weight=30*2.0=60.0",
+    "hop2": "NODE->PLAT: traversal_time=45, reluctance=2.0, weight=45*2.0=90.0",
+    "total": "elapsed_ms=75000, duration=div(75999,1000)=75, distance=40+60=100.0, total_weight=150.0, cost=150",
+    "steps": "Two consecutive unsignposted pathways merge (C142) into one :depart step named 'pathway' with distance=100.0"
+  }
+}

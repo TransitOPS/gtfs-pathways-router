@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "id": "time-precedence-stairs",
+  "execution": "library",
+  "request": {"from": "A", "to": "D", "wheelchair": false, "preferences": {}},
+  "contract_items": ["C57"],
+  "expected": {
+    "source": "hand-computed",
+    "distance_tolerance_meters": 0.0,
+    "itinerary": {"duration_seconds": 4, "distance_meters": 0.0, "generalized_cost": 12, "steps": []},
+    "error": null
+  }
+}

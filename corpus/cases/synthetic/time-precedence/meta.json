@@ -1,0 +1,16 @@
+{
+  "id": "time-precedence",
+  "title": "C57 time precedence chain and C61 empty pathway",
+  "description": "Exercises all four branches of the C57 traversal-time precedence chain: traversal_time set (branch 1), distance only (branch 2), stair_count only (branch 3), and nothing set producing the C61 zero-time weight-1 edge (branch 4).",
+  "provenance": {
+    "source": "hand-computed",
+    "computed_by": "PathwaysRouter library (verified against OTP reference tables in step 9)",
+    "date": "2026-07-27"
+  },
+  "derivation": {
+    "C57.1": "traversal_time=60 takes precedence: time_ms=60000, duration=div(60999,1000)=60, reluctance=walk.reluctance*stairs_reluctance=2.0*2.0=4.0 (steps=5>0), weight=60.0*4.0=240.0, cost=240",
+    "C57.2": "distance=80 only: time_ms=trunc(1000*80/1.33)=60150, duration=div(61149,1000)=61, reluctance=2.0, weight=60.15*2.0=120.3, cost=120",
+    "C57.3": "stair_count=10 only: time_ms=trunc(1000*0.4*10/1.33)=3007, duration=div(4006,1000)=4, reluctance=2.0*2.0=4.0, weight=3.007*4.0=12.028, cost=12",
+    "C61": "nothing set: time_ms=0, duration=0, weight+=1.0, cost=1"
+  }
+}

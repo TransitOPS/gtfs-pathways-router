@@ -1,0 +1,5 @@
+pathway_id,pathway_mode,from_stop_id,to_stop_id,is_bidirectional,traversal_time,length,stair_count
+PW-TT,1,A,B,0,60,100.0,5
+PW-DIST,1,A,C,0,0,80.0,0
+PW-STAIRS,2,A,D,0,0,0.0,10
+PW-EMPTY,1,A,E,0,0,0.0,0

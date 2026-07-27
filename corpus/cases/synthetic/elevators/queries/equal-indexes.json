@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "id": "elevators-equal-indexes",
+  "execution": "library",
+  "request": {"from": "EQ-A", "to": "EQ-B", "wheelchair": false, "preferences": {}},
+  "contract_items": ["C44"],
+  "expected": {
+    "source": "hand-computed",
+    "distance_tolerance_meters": 0.0,
+    "itinerary": {"duration_seconds": 110, "distance_meters": 0.0, "generalized_cost": 236, "steps": []},
+    "error": null
+  }
+}

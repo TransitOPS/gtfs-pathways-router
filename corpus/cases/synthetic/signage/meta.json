@@ -1,0 +1,16 @@
+{
+  "id": "signage",
+  "title": "Signage step generation: signposted, unsignposted, merged, and elevator precedence",
+  "description": "Exercises the C140 step dispatch chain: a signposted pathway yields :follow_signs (C141), an unsignposted pathway yields :depart with derived name 'pathway', two consecutive unsignposted pathways merge into one step (C142), and an elevator followed by a signposted pathway yields :elevator then :follow_signs (C146 — elevator always precedes pathway in dispatch).",
+  "provenance": {
+    "source": "hand-computed",
+    "computed_by": "PathwaysRouter library (verified against OTP reference tables in step 9)",
+    "date": "2026-07-27"
+  },
+  "derivation": {
+    "signposted": "signposted_as='Follow signs to Platform' -> step {:follow_signs, name, 80.0, false}",
+    "unsignposted": "no signposted_as -> step {:depart, 'pathway', 40.0, true}",
+    "merged": "two consecutive unsignposted pathways (40+60=100m) merge into one {:depart, 'pathway', 100.0, true} step per C142",
+    "elevator_precedes": "ElevatorAlightEdge dispatches at arm 5 before PathwayEdge at arm 9 (C146): steps are [{:elevator, 'elevator', 0.0, false}, {:follow_signs, 'To Platform', 40.0, false}]"
+  }
+}

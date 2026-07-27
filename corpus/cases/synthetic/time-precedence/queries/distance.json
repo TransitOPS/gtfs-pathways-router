@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "id": "time-precedence-distance",
+  "execution": "library",
+  "request": {"from": "A", "to": "C", "wheelchair": false, "preferences": {}},
+  "contract_items": ["C57"],
+  "expected": {
+    "source": "hand-computed",
+    "distance_tolerance_meters": 0.0,
+    "itinerary": {"duration_seconds": 61, "distance_meters": 80.0, "generalized_cost": 120, "steps": []},
+    "error": null
+  }
+}

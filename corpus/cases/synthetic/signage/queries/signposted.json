@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "id": "signage-signposted",
+  "execution": "library",
+  "request": {"from": "SG-A", "to": "SG-B", "wheelchair": false, "preferences": {}},
+  "contract_items": ["C141"],
+  "expected": {
+    "source": "hand-computed",
+    "distance_tolerance_meters": 0.0,
+    "itinerary": {"duration_seconds": 60, "distance_meters": 80.0, "generalized_cost": 120, "steps": []},
+    "error": null
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "id": "elevators",
+  "title": "Elevator level resolution (C44) and cost (C86)",
+  "description": "Exercises elevator level computation: one level (default), several levels (3), equal indexes (levels=1 per C44), and unresolvable level (falls back to levels=1 with diagnostic). All use the C86 smoke values: board_cost=15, board_slack=90, hop_time=20, reluctance=2.0.",
+  "provenance": {
+    "source": "hand-computed",
+    "computed_by": "PathwaysRouter library (verified against OTP reference tables in step 9)",
+    "date": "2026-07-27"
+  },
+  "derivation": {
+    "one_level": "levels=|1-0|=1, board: time=90 weight=15+2*90=195, hop: time=20*1=20 weight=2*20=40, alight: weight=1, total: time=110 cost=236",
+    "three_levels": "levels=|3-0|=3, hop: time=20*3=60 weight=2*60=120, total: time=90+60=150 cost=195+120+1=316",
+    "equal_indexes": "levels=|2-2|=0 -> clamped to 1 (C44), same as one_level: cost=236",
+    "unresolvable": "from_stop has no level_id -> levels defaults to 1 with :unresolvable_level diagnostic, cost=236"
+  }
+}

@@ -1,0 +1,3 @@
+pathway_id,pathway_mode,from_stop_id,to_stop_id,is_bidirectional,traversal_time,length,max_slope
+PW-ABOVE,1,A,B,0,60,50.0,0.09
+PW-BELOW,1,A,C,0,60,50.0,0.07

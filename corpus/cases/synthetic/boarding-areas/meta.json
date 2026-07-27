@@ -1,0 +1,15 @@
+{
+  "id": "boarding-areas",
+  "title": "Implicit boarding-area edges (C26) and strict accessibility (C27)",
+  "description": "Boarding areas produce implicit zero-cost bidirectional edges to their parent stop (C26). The wheelchair_accessible flag is true only when wheelchair_boarding is exactly :possible (C27), stricter than the general :no_information default. Walking queries traverse freely; wheelchair queries also traverse freely because zero-time edges add weight=1 regardless of accessibility.",
+  "provenance": {
+    "source": "hand-computed",
+    "computed_by": "PathwaysRouter library (verified against OTP reference tables in step 9)",
+    "date": "2026-07-27"
+  },
+  "derivation": {
+    "zero_cost": "boarding-area edges have traversal_time=0, distance=0, steps=0: time_ms=0, weight+=1.0, cost=1",
+    "C27_accessible": "BA1 has wheelchair_boarding=1 (:possible) -> edge.wheelchair_accessible=true",
+    "C27_not_possible": "BA2 has wheelchair_boarding=2 (:not_possible) -> edge.wheelchair_accessible=false, but zero-time traversal still costs weight=1"
+  }
+}

@@ -1,0 +1,8 @@
+stop_id,stop_name,stop_lat,stop_lon,location_type,level_id
+L0,Ground,40.0,-75.0,0,LV0
+L1,First,40.0,-75.0,0,LV1
+L3,Third,40.0,-75.0,0,LV3
+EQ-A,Equal A,40.0,-75.0,0,LVA
+EQ-B,Equal B,40.0,-75.0,0,LVB
+UN-A,Unresolvable A,40.0,-75.0,0,
+UN-B,Unresolvable B,40.0,-75.0,0,LV1

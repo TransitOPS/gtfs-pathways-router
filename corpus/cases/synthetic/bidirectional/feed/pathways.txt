@@ -1,0 +1,2 @@
+pathway_id,pathway_mode,from_stop_id,to_stop_id,is_bidirectional,traversal_time,length,stair_count,signposted_as,reversed_signposted_as
+PW-STAIRS,2,A,B,1,45,30.0,12,Stairs Up,Stairs Down

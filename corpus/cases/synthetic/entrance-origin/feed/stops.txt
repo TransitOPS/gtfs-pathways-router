@@ -1,0 +1,4 @@
+stop_id,stop_name,stop_lat,stop_lon,location_type
+ENT,Entrance,40.0,-75.0,2
+NODE,Node,40.0,-75.0,3
+PLAT,Platform,40.0,-75.0,0
