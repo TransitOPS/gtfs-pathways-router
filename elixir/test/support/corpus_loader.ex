@@ -1,12 +1,40 @@
 defmodule PathwaysRouter.CorpusLoader do
   @moduledoc false
 
-  @required_fields ["id", "contract_items", "expected"]
+  @required_fields ["version", "id", "contract_items", "expected"]
+  @preference_categories %{
+    "walk" => :walk,
+    "wheelchair" => :wheelchair,
+    "elevator" => :elevator,
+    "street" => :street
+  }
+  @preference_fields %{
+    "speed" => :speed,
+    "reluctance" => :reluctance,
+    "board_cost" => :board_cost,
+    "stairs_reluctance" => :stairs_reluctance,
+    "stairs_time_factor" => :stairs_time_factor,
+    "safety_factor" => :safety_factor,
+    "trip" => :trip,
+    "stop" => :stop,
+    "elevator" => :elevator,
+    "only_consider_accessible?" => :only_consider_accessible?,
+    "unknown_cost" => :unknown_cost,
+    "inaccessible_cost" => :inaccessible_cost,
+    "inaccessible_street_reluctance" => :inaccessible_street_reluctance,
+    "max_slope" => :max_slope,
+    "slope_exceeded_reluctance" => :slope_exceeded_reluctance,
+    "board_slack" => :board_slack,
+    "hop_time" => :hop_time,
+    "turn_reluctance" => :turn_reluctance,
+    "max_direct_duration" => :max_direct_duration,
+    "routing_timeout" => :routing_timeout
+  }
 
   @spec validate_query(map()) :: {:ok, map()} | {:error, String.t()}
   def validate_query(query) when is_map(query) do
     case missing_fields(query) do
-      [] -> validate_contract_items(query)
+      [] -> validate_version(query)
       fields -> {:error, "missing required fields: #{Enum.join(fields, ", ")}"}
     end
   end
@@ -19,6 +47,9 @@ defmodule PathwaysRouter.CorpusLoader do
       end
     end)
   end
+
+  defp validate_version(%{"version" => 1} = query), do: validate_contract_items(query)
+  defp validate_version(_query), do: {:error, "unsupported query version: expected 1"}
 
   defp validate_contract_items(query) do
     case Map.get(query, "contract_items") do
@@ -58,7 +89,6 @@ defmodule PathwaysRouter.CorpusLoader do
     else
       {:error, %Jason.DecodeError{} = e} -> {:error, "JSON parse error: #{Exception.message(e)}"}
       {:error, posix} when is_atom(posix) -> {:error, "file error: #{posix}"}
-      {:error, reason} -> {:error, reason}
     end
   end
 
@@ -75,7 +105,7 @@ defmodule PathwaysRouter.CorpusLoader do
     overrides =
       prefs_json
       |> Enum.map(fn {category, fields} ->
-        {String.to_atom(category), atomize_keys(fields)}
+        {preference_category!(category), atomize_keys(fields)}
       end)
 
     if overrides == [] do
@@ -86,6 +116,18 @@ defmodule PathwaysRouter.CorpusLoader do
   end
 
   defp atomize_keys(map) when is_map(map) do
-    Map.new(map, fn {k, v} -> {String.to_atom(k), v} end)
+    Map.new(map, fn {key, value} ->
+      atom_key =
+        Map.get(@preference_fields, key) ||
+          raise ArgumentError, "unknown corpus preference field: #{inspect(key)}"
+
+      atom_value = if is_map(value), do: atomize_keys(value), else: value
+      {atom_key, atom_value}
+    end)
+  end
+
+  defp preference_category!(category) do
+    Map.get(@preference_categories, category) ||
+      raise ArgumentError, "unknown corpus preference category: #{inspect(category)}"
   end
 end

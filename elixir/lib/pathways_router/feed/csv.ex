@@ -48,8 +48,8 @@ defmodule PathwaysRouter.Feed.CSV do
     keys =
       Enum.map(headers, fn header ->
         case column_map do
-          nil -> String.to_atom(header)
-          map -> Map.get(map, header, String.to_atom(header))
+          nil -> header
+          map -> Map.get(map, header, header)
         end
       end)
 

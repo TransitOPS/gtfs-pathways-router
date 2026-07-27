@@ -12,10 +12,17 @@ defmodule PathwaysRouter.MixProject do
       start_permanent: Mix.env() == :prod,
       deps: deps(),
       aliases: aliases(),
+      test_coverage: [
+        ignore_modules: [
+          ~r/^Mix\.Tasks\./,
+          ~r/^PathwaysRouter\.Dev\./
+        ]
+      ],
       package: package(),
       docs: docs(),
       dialyzer: [
-        plt_local_path: "priv/plts"
+        plt_local_path: "priv/plts",
+        plt_add_apps: [:mix]
       ]
     ]
   end
@@ -26,14 +33,21 @@ defmodule PathwaysRouter.MixProject do
     ]
   end
 
+  def cli do
+    [
+      preferred_envs: [check: :test]
+    ]
+  end
+
   defp aliases do
     [
       check: [
         "compile --warnings-as-errors",
         "format --check-formatted",
+        "contract.coverage",
+        "test --cover",
         "credo --strict",
-        "dialyzer",
-        "test"
+        "dialyzer"
       ]
     ]
   end
@@ -67,6 +81,10 @@ defmodule PathwaysRouter.MixProject do
     [
       main: "PathwaysRouter",
       source_url: @source_url,
+      skip_undefined_reference_warnings_on: [
+        "t:PathwaysRouter.Feed.t/0",
+        "t:PathwaysRouter.Graph.t/0"
+      ],
       groups_for_modules: [
         "Public API": [
           PathwaysRouter,

@@ -7,6 +7,7 @@ defmodule Mix.Tasks.Pathways.Diff do
   alias PathwaysRouter.Dev.Differential.Shrinker
 
   @shortdoc "Runs the differential runner comparing library routes against OTP"
+  @pin_file Path.expand("../../../../corpus/otp-pin.json", __DIR__)
 
   @impl Mix.Task
   def run(args) do
@@ -34,12 +35,52 @@ defmodule Mix.Tasks.Pathways.Diff do
     jar = System.get_env("OTP_JAR_PATH")
     java_home = System.get_env("OTP_JAVA_HOME")
 
-    if jar && java_home do
-      fn feed, from, to ->
-        query_otp(feed, from, to, jar, java_home)
-      end
-    else
-      nil
+    case {jar, java_home} do
+      {nil, nil} ->
+        nil
+
+      {jar, java_home} when is_binary(jar) and is_binary(java_home) ->
+        verify_oracle!(jar, java_home)
+
+        fn feed, from, to ->
+          query_otp(feed, from, to, jar, java_home)
+        end
+
+      _ ->
+        Mix.raise("OTP_JAR_PATH and OTP_JAVA_HOME must be set together")
+    end
+  end
+
+  defp verify_oracle!(jar, java_home) do
+    pin = @pin_file |> File.read!() |> Jason.decode!()
+    java = Path.join(java_home, "java")
+
+    unless File.regular?(jar) do
+      Mix.raise("OTP jar not found at #{jar}")
+    end
+
+    unless File.regular?(java) do
+      Mix.raise("java not found at #{java}")
+    end
+
+    unless Path.basename(jar) == pin["jar"] do
+      Mix.raise("OTP jar name does not match corpus/otp-pin.json")
+    end
+
+    {java_version, java_status} = System.cmd(java, ["-version"], stderr_to_stdout: true)
+
+    unless java_status == 0 and Regex.match?(~r/version "21(?:[."]|$)/, java_version) do
+      Mix.raise("OTP differential oracle requires Java 21")
+    end
+
+    {otp_version, otp_status} =
+      System.cmd(java, ["-jar", jar, "--version"], stderr_to_stdout: true)
+
+    serialization_version = pin["serialization_version_id"]
+
+    unless otp_status == 0 and String.contains?(otp_version, pin["commit"]) and
+             Regex.match?(~r/ser\.ver\.id:?\s+#{serialization_version}\b/, otp_version) do
+      Mix.raise("OTP differential oracle does not match corpus/otp-pin.json provenance")
     end
   end
 
@@ -82,6 +123,6 @@ defmodule Mix.Tasks.Pathways.Diff do
   end
 
   defp default_corpus_root do
-    Path.expand("../../../corpus", __DIR__)
+    Path.expand("../../../../corpus", __DIR__)
   end
 end

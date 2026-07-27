@@ -4,6 +4,12 @@ defmodule PathwaysRouter.Preferences.UnitsTest do
   alias PathwaysRouter.Preferences.Units
 
   describe "ratio/1" do
+    test "accepts integer inputs" do
+      assert Units.ratio(0) === 0.0
+      assert Units.ratio(1) === 1.0
+    end
+
+    @tag contract: ["C103"]
     test "0.083 rounds to 3 dp and stays 0.083" do
       assert Units.ratio(0.083) === 0.083
     end
@@ -21,6 +27,13 @@ defmodule PathwaysRouter.Preferences.UnitsTest do
   end
 
   describe "reluctance/1" do
+    test "accepts integer inputs" do
+      assert Units.reluctance(1) === 1.0
+      assert Units.reluctance(5) === 5.0
+      assert Units.reluctance(10) === 10.0
+    end
+
+    @tag contract: ["C101", "C104"]
     test "|v| < 2 rounds to 2 dp" do
       assert Units.reluctance(1.335) === 1.34
       assert Units.reluctance(1.999) === 2.0
@@ -41,6 +54,13 @@ defmodule PathwaysRouter.Preferences.UnitsTest do
   end
 
   describe "speed/1" do
+    test "accepts integer inputs" do
+      assert Units.speed(0) === 0.1
+      assert Units.speed(5) === 5.0
+      assert Units.speed(340) === 340.0
+    end
+
+    @tag contract: ["C102"]
     test "clamps [0, 0.1) up to 0.1" do
       assert Units.speed(0.05) === 0.1
       assert Units.speed(0.0) === 0.1

@@ -7,7 +7,7 @@
   "expected": {
     "source": "hand-computed",
     "distance_tolerance_meters": 0.0,
-    "itinerary": {"duration_seconds": 110, "distance_meters": 0.0, "generalized_cost": 236, "steps": []},
+    "itinerary": {"duration_seconds": 110, "distance_meters": 0.0, "generalized_cost": 236, "steps": [{"relative_direction": "elevator", "street_name": "elevator", "distance_meters": 0.0}]},
     "error": null
   }
 }

@@ -94,6 +94,7 @@ defmodule PathwaysRouter.Graph.EdgeTest do
   end
 
   describe "PathwayEdge struct" do
+    @tag contract: ["C35"]
     test "does not have a pathway_mode field (C35)" do
       edge = %PathwayEdge{
         from: @from,
@@ -110,6 +111,7 @@ defmodule PathwaysRouter.Graph.EdgeTest do
       refute Map.has_key?(edge, :pathway_mode)
     end
 
+    @tag contract: ["C73", "C74"]
     test "carries all required fields" do
       edge = %PathwayEdge{
         from: @from,

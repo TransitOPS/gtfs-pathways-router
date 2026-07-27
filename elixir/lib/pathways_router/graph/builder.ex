@@ -237,7 +237,8 @@ defmodule PathwaysRouter.Graph.Builder do
         from: hop_a,
         to: hop_b,
         travel_time: pw.traversal_time,
-        levels: levels
+        levels: levels,
+        accessibility: :possible
       },
       %ElevatorAlightEdge{from: hop_b, to: to_key}
     ]
@@ -249,7 +250,8 @@ defmodule PathwaysRouter.Graph.Builder do
           from: hop_b,
           to: hop_a,
           travel_time: pw.traversal_time,
-          levels: levels
+          levels: levels,
+          accessibility: :possible
         },
         %ElevatorAlightEdge{from: hop_a, to: from_key}
       ]
@@ -278,7 +280,7 @@ defmodule PathwaysRouter.Graph.Builder do
 
       {fi, ti} ->
         diff = abs(fi - ti)
-        levels = if diff > 0, do: trunc(diff), else: 1
+        levels = if diff > 0, do: max(1, trunc(diff)), else: 1
         {levels, []}
     end
   end

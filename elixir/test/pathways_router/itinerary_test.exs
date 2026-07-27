@@ -12,6 +12,7 @@ defmodule PathwaysRouter.ItineraryTest do
   alias PathwaysRouter.State
 
   describe "from_states/1 aggregation" do
+    @tag contract: ["C137", "C138"]
     test "entrance→elevator→platform reports non-zero duration and cost with zero distance (C137)" do
       board = %ElevatorBoardEdge{from: :entrance, to: :e1}
       hop = %ElevatorHopEdge{from: :e1, to: :e2, travel_time: 5, levels: 1}
@@ -36,6 +37,7 @@ defmodule PathwaysRouter.ItineraryTest do
       assert itinerary.generalized_cost > 0
     end
 
+    @tag contract: ["C89", "C139"]
     test "duration uses integer ceiling (C89)" do
       edge = %PathwayEdge{
         from: :a,
@@ -78,6 +80,7 @@ defmodule PathwaysRouter.ItineraryTest do
       assert itinerary.duration_seconds == 1
     end
 
+    @tag contract: ["C108"]
     test "generalized cost is truncated exactly once (C108)" do
       edge = %PathwayEdge{
         from: :a,
@@ -99,6 +102,7 @@ defmodule PathwaysRouter.ItineraryTest do
       assert itinerary.generalized_cost == 7
     end
 
+    @tag contract: ["C74", "C75", "C136"]
     test "distance sums only PathwayEdge distances" do
       e1 = %PathwayEdge{
         from: :a,

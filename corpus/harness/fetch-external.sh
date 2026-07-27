@@ -12,8 +12,8 @@ SOURCE_FILE="${1:?Usage: fetch-external.sh <source.json>}"
 CACHE_DIR="${CORPUS_CACHE_DIR:-$CORPUS_DIR/.cache}"
 mkdir -p "$CACHE_DIR"
 
-URL=$(python3 -c "import json; print(json.load(open('$SOURCE_FILE'))['url'])")
-EXPECTED_SHA=$(python3 -c "import json; print(json.load(open('$SOURCE_FILE'))['sha256'])")
+URL=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['url'])" "$SOURCE_FILE")
+EXPECTED_SHA=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['sha256'])" "$SOURCE_FILE")
 
 BASENAME=$(basename "$URL" | sed 's/[?#].*//')
 DOWNLOAD_PATH="$CACHE_DIR/$BASENAME"
@@ -40,10 +40,10 @@ fi
 
 MEMBER_CHECK=$(python3 -c "
 import json, sys
-s = json.load(open('$SOURCE_FILE'))
+s = json.load(open(sys.argv[1]))
 members = s.get('member_sha256', {})
 print(len(members))
-")
+" "$SOURCE_FILE")
 
 if [ "$MEMBER_CHECK" -gt 0 ]; then
   EXTRACT_DIR="$CACHE_DIR/extract_$$"
@@ -53,9 +53,9 @@ if [ "$MEMBER_CHECK" -gt 0 ]; then
   python3 -c "
 import json, hashlib, sys, os
 
-source = json.load(open('$SOURCE_FILE'))
+source = json.load(open(sys.argv[1]))
 members = source.get('member_sha256', {})
-extract_dir = '$EXTRACT_DIR'
+extract_dir = sys.argv[2]
 
 for member, expected in members.items():
     path = os.path.join(extract_dir, member)
@@ -66,7 +66,7 @@ for member, expected in members.items():
     if actual != expected:
         print(f'member sha256 mismatch for {member}: expected {expected}, got {actual}', file=sys.stderr)
         sys.exit(1)
-" || { rm -rf "$EXTRACT_DIR"; rm -f "$TMP_DOWNLOAD"; die "member sha256 mismatch — publisher rotated the feed"; }
+" "$SOURCE_FILE" "$EXTRACT_DIR" || { rm -rf "$EXTRACT_DIR"; rm -f "$TMP_DOWNLOAD"; die "member sha256 mismatch — publisher rotated the feed"; }
 
   rm -rf "$EXTRACT_DIR"
 fi
@@ -74,10 +74,10 @@ fi
 mv "$TMP_DOWNLOAD" "$DOWNLOAD_PATH"
 
 CLOSURE_COUNT=$(python3 -c "
-import json
-s = json.load(open('$SOURCE_FILE'))
+import json, sys
+s = json.load(open(sys.argv[1]))
 print(len(s.get('station_closure', [])))
-")
+" "$SOURCE_FILE")
 
 if [ "$CLOSURE_COUNT" -gt 0 ]; then
   echo "fetch-external: station closure slicing requested ($CLOSURE_COUNT closures) — apply via corpus tooling"

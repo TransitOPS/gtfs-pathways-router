@@ -24,11 +24,11 @@ defmodule PathwaysRouter.Feed.Loader do
       Enum.map(rows, fn row ->
         id = fetch(row, :id)
         parent = fetch(row, :parent_station)
-        lat = to_optional_float(fetch(row, :lat))
-        lon = to_optional_float(fetch(row, :lon))
+        lat = to_optional_float(fetch_first(row, [:stop_lat, :lat]))
+        lon = to_optional_float(fetch_first(row, [:stop_lon, :lon]))
         location_type = to_integer(fetch(row, :location_type)) || 0
 
-        %Stop{
+        stop = %Stop{
           id: id,
           name: blank_to_nil(fetch(row, :name)),
           code: blank_to_nil(fetch(row, :code)),
@@ -40,22 +40,26 @@ defmodule PathwaysRouter.Feed.Loader do
           level_id: blank_to_nil(fetch(row, :level_id)),
           parent_station: blank_to_nil(parent)
         }
+
+        {stop, fetch(row, :wheelchair_boarding)}
       end)
 
-    stop_map = Map.new(raw_stops, &{&1.id, &1})
+    stop_map = Map.new(raw_stops, fn {stop, _wheelchair_boarding} -> {stop.id, stop} end)
 
-    {resolved, diags} =
-      Enum.map_reduce(raw_stops, [], fn stop, acc ->
+    {resolved, reversed_diags} =
+      Enum.map_reduce(raw_stops, [], fn {stop, raw_wheelchair_boarding}, acc ->
         {lat, lon} = resolve_coordinates(stop, stop_map)
 
         {wb, wb_diags} =
-          normalize_wheelchair(fetch(find_row(rows, stop.id), :wheelchair_boarding), stop.id)
+          normalize_wheelchair(raw_wheelchair_boarding, stop.id)
 
         name = default_name(stop.location_type, stop.name)
 
         resolved = %{stop | lat: lat, lon: lon, wheelchair_boarding: wb, name: name}
-        {resolved, acc ++ wb_diags}
+        {resolved, Enum.reverse(wb_diags, acc)}
       end)
+
+    diags = Enum.reverse(reversed_diags)
 
     coord_diags =
       resolved
@@ -69,15 +73,19 @@ defmodule PathwaysRouter.Feed.Loader do
   end
 
   defp load_pathways(rows, stops) do
-    Enum.reduce(rows, {[], []}, fn row, {pathways, diags} ->
-      pathway_id = blank_to_nil(fetch(row, :pathway_id))
+    {reversed_pathways, reversed_diags} =
+      Enum.reduce(rows, {[], []}, fn row, {pathways, diags} ->
+        pathway_id = blank_to_nil(fetch(row, :pathway_id))
 
-      if pathway_id == nil do
-        {pathways, diags ++ [Diagnostic.new(:warning, :blank_pathway_id, "pathway", nil)]}
-      else
-        load_valid_pathway(row, pathway_id, stops, pathways, diags)
-      end
-    end)
+        if pathway_id == nil do
+          diag = Diagnostic.new(:warning, :blank_pathway_id, "pathway", nil)
+          {pathways, [diag | diags]}
+        else
+          load_valid_pathway(row, pathway_id, stops, pathways, diags)
+        end
+      end)
+
+    {Enum.reverse(reversed_pathways), Enum.reverse(reversed_diags)}
   end
 
   defp load_valid_pathway(row, pathway_id, stops, pathways, diags) do
@@ -87,7 +95,7 @@ defmodule PathwaysRouter.Feed.Loader do
     if invalid_endpoint?(stop_location_type(stops, from_id)) or
          invalid_endpoint?(stop_location_type(stops, to_id)) do
       diag = Diagnostic.new(:warning, :invalid_endpoint_location_type, "pathway", pathway_id)
-      {pathways, diags ++ [diag]}
+      {pathways, [diag | diags]}
     else
       build_pathway(row, pathway_id, from_id, to_id, pathways, diags)
     end
@@ -110,7 +118,7 @@ defmodule PathwaysRouter.Feed.Loader do
       max_slope: to_float(fetch(row, :max_slope)) || 0.0
     }
 
-    {pathways ++ [pw], diags ++ mode_diags}
+    {[pw | pathways], Enum.reverse(mode_diags, diags)}
   end
 
   defp load_levels(rows, stops) do
@@ -136,9 +144,25 @@ defmodule PathwaysRouter.Feed.Loader do
   end
 
   defp fetch(row, key) when is_map(row) do
-    case Map.fetch(row, key) do
+    case fetch_value(row, key) do
       {:ok, val} -> val
-      :error -> Map.get(row, Atom.to_string(key))
+      :error -> nil
+    end
+  end
+
+  defp fetch_first(_row, []), do: nil
+
+  defp fetch_first(row, [key | keys]) do
+    case fetch_value(row, key) do
+      {:ok, val} -> val
+      :error -> fetch_first(row, keys)
+    end
+  end
+
+  defp fetch_value(row, key) do
+    case Map.fetch(row, key) do
+      {:ok, val} -> {:ok, val}
+      :error -> Map.fetch(row, Atom.to_string(key))
     end
   end
 
@@ -222,28 +246,29 @@ defmodule PathwaysRouter.Feed.Loader do
   end
 
   defp normalize_wheelchair(raw, stop_id) do
-    int_val = to_integer(raw)
-
-    case int_val do
-      0 ->
-        {:no_information, []}
-
+    case blank_to_nil(raw) do
       nil ->
         {:no_information, []}
 
-      1 ->
-        {:possible, []}
+      value ->
+        case to_integer(value) do
+          0 ->
+            {:no_information, []}
 
-      2 ->
-        {:not_possible, []}
+          1 ->
+            {:possible, []}
 
-      _ ->
-        {:no_information,
-         [
-           Diagnostic.new(:warning, :invalid_wheelchair_boarding, "stop", stop_id, %{
-             raw_value: raw
-           })
-         ]}
+          2 ->
+            {:not_possible, []}
+
+          _ ->
+            {:no_information,
+             [
+               Diagnostic.new(:warning, :invalid_wheelchair_boarding, "stop", stop_id, %{
+                 raw_value: raw
+               })
+             ]}
+        end
     end
   end
 
@@ -273,8 +298,4 @@ defmodule PathwaysRouter.Feed.Loader do
   defp default_name(3, nil), do: "Pathway node"
   defp default_name(4, nil), do: "Boarding area"
   defp default_name(_, name), do: name
-
-  defp find_row(rows, id) do
-    Enum.find(rows, fn row -> fetch(row, :id) == id end) || %{}
-  end
 end

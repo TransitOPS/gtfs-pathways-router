@@ -20,6 +20,7 @@ defmodule PathwaysRouter.Feed.LoaderTest do
   end
 
   describe "diagnostics" do
+    @tag contract: ["C6"]
     test ":unknown_pathway_mode emits diagnostic and drops nothing" do
       {feed, diags} =
         load(
@@ -76,6 +77,7 @@ defmodule PathwaysRouter.Feed.LoaderTest do
       assert hd(feed.pathways).pathway_id == "pw-good"
     end
 
+    @tag contract: ["C10"]
     test ":invalid_wheelchair_boarding emits diagnostic and falls back to :no_information" do
       {feed, diags} =
         load(
@@ -90,6 +92,24 @@ defmodule PathwaysRouter.Feed.LoaderTest do
       assert feed.stops["s2"].wheelchair_boarding == :possible
     end
 
+    test ":invalid_wheelchair_boarding covers present non-integer values" do
+      for raw <- ["abc", 1.5, true] do
+        {feed, diags} =
+          load(stops: [FeedBuilder.stop(id: "s1", wheelchair_boarding: raw)])
+
+        assert [
+                 %Diagnostic{
+                   code: :invalid_wheelchair_boarding,
+                   entity_id: "s1",
+                   detail: %{raw_value: ^raw}
+                 }
+               ] = diags
+
+        assert feed.stops["s1"].wheelchair_boarding == :no_information
+      end
+    end
+
+    @tag contract: ["C16"]
     test ":missing_coordinate emits diagnostic when neither stop nor parent resolves" do
       {feed, diags} =
         load(
@@ -106,6 +126,75 @@ defmodule PathwaysRouter.Feed.LoaderTest do
   end
 
   describe "representation equivalence" do
+    @tag contract: ["C1", "C12"]
+    test "reads every in-scope pathway and station-element field" do
+      stops = [
+        FeedBuilder.stop(
+          id: "s1",
+          name: "Platform",
+          code: "P1",
+          desc: "Northbound platform",
+          lat: 40.0,
+          lon: -75.0,
+          wheelchair_boarding: 1,
+          level_id: "L1",
+          parent_station: "station"
+        ),
+        FeedBuilder.stop(id: "s2", lat: 40.1, lon: -75.1)
+      ]
+
+      pathways = [
+        FeedBuilder.pathway(
+          pathway_id: "pw-all",
+          pathway_mode: 2,
+          from_stop_id: "s1",
+          to_stop_id: "s2",
+          signposted_as: "Northbound",
+          reversed_signposted_as: "Exit",
+          is_bidirectional: 1,
+          traversal_time: 12,
+          length: 34.5,
+          stair_count: 6,
+          max_slope: 0.125
+        )
+      ]
+
+      {feed, []} =
+        load(
+          stops: [FeedBuilder.station(id: "station") | stops],
+          pathways: pathways,
+          levels: [FeedBuilder.level(level_id: "L1", level_index: 1.0)]
+        )
+
+      stop = feed.stops["s1"]
+
+      assert stop == %PathwaysRouter.Feed.Stop{
+               id: "s1",
+               name: "Platform",
+               code: "P1",
+               desc: "Northbound platform",
+               lat: 40.0,
+               lon: -75.0,
+               location_type: 0,
+               wheelchair_boarding: :possible,
+               level_id: "L1",
+               parent_station: "station"
+             }
+
+      [pathway] = feed.pathways
+      assert pathway.pathway_id == "pw-all"
+      assert pathway.mode == :stairs
+      assert pathway.from_stop_id == "s1"
+      assert pathway.to_stop_id == "s2"
+      assert pathway.signposted_as == "Northbound"
+      assert pathway.reversed_signposted_as == "Exit"
+      assert pathway.bidirectional?
+      assert pathway.traversal_time == 12
+      assert pathway.length == 34.5
+      assert pathway.stair_count == 6
+      assert pathway.max_slope == 0.125
+    end
+
     test "string-keyed and atom-keyed rows produce identical Feed structs" do
       atom_stops = [
         FeedBuilder.stop(id: "s1", lat: 40.0, lon: -75.0),
@@ -136,9 +225,26 @@ defmodule PathwaysRouter.Feed.LoaderTest do
       assert feed_atom == feed_string
       assert diags_atom == diags_string
     end
+
+    @tag contract: ["C9"]
+    test "multiple pathways reuse the same station-element entries" do
+      {feed, []} =
+        load(
+          stops: two_stops(),
+          pathways: [
+            FeedBuilder.pathway(pathway_id: "pw-1", from_stop_id: "s1", to_stop_id: "s2"),
+            FeedBuilder.pathway(pathway_id: "pw-2", from_stop_id: "s1", to_stop_id: "s2")
+          ]
+        )
+
+      assert map_size(feed.stops) == 2
+      assert Enum.map(feed.pathways, & &1.from_stop_id) == ["s1", "s1"]
+      assert Enum.map(feed.pathways, & &1.to_stop_id) == ["s2", "s2"]
+    end
   end
 
   describe "numeric normalization" do
+    @tag contract: ["C4"]
     test "absent traversal_time and explicit 0 are indistinguishable" do
       {feed_absent, _} =
         load(
@@ -181,6 +287,32 @@ defmodule PathwaysRouter.Feed.LoaderTest do
       assert feed_string == feed_float
     end
 
+    @tag contract: ["C105"]
+    test "pathway numerics retain raw values without preference normalization" do
+      {feed, []} =
+        load(
+          stops: two_stops(),
+          pathways: [
+            FeedBuilder.pathway(
+              pathway_id: "pw-raw",
+              from_stop_id: "s1",
+              to_stop_id: "s2",
+              traversal_time: 7,
+              length: 1.335,
+              stair_count: 3,
+              max_slope: 0.0915
+            )
+          ]
+        )
+
+      [pathway] = feed.pathways
+      assert pathway.traversal_time === 7
+      assert pathway.length === 1.335
+      assert pathway.stair_count === 3
+      assert pathway.max_slope === 0.0915
+    end
+
+    @tag contract: ["C4"]
     test "blank or malformed optional numerics become unset defaults" do
       {feed, _} =
         load(
@@ -203,6 +335,7 @@ defmodule PathwaysRouter.Feed.LoaderTest do
   end
 
   describe "mode mapping" do
+    @tag contract: ["C6"]
     test "maps all known modes" do
       expected = %{
         1 => :walkway,
@@ -228,6 +361,7 @@ defmodule PathwaysRouter.Feed.LoaderTest do
   end
 
   describe "bidirectionality" do
+    @tag contract: ["C3"]
     test "integer 1 and string \"1\" and Ecto true normalize to bidirectional" do
       for val <- [1, "1", true] do
         {feed, _} =
@@ -240,6 +374,7 @@ defmodule PathwaysRouter.Feed.LoaderTest do
       end
     end
 
+    @tag contract: ["C3"]
     test "0, \"0\", false, blank, and other values are not bidirectional" do
       for val <- [0, "0", false, "", nil, 2, "yes"] do
         {feed, _} =
@@ -254,6 +389,7 @@ defmodule PathwaysRouter.Feed.LoaderTest do
   end
 
   describe "location_type dispatch" do
+    @tag contract: ["C7"]
     test "maps known location types" do
       stops = [
         FeedBuilder.stop(id: "s0", location_type: 0),
@@ -292,6 +428,7 @@ defmodule PathwaysRouter.Feed.LoaderTest do
   end
 
   describe "default names" do
+    @tag contract: ["C14"]
     test "pathway nodes get default name" do
       {feed, _} = load(stops: [FeedBuilder.stop(id: "n1", location_type: 3, name: nil)])
       assert feed.stops["n1"].name == "Pathway node"
@@ -317,6 +454,19 @@ defmodule PathwaysRouter.Feed.LoaderTest do
   end
 
   describe "coordinate inheritance" do
+    test "reads canonical stop_lat and stop_lon atom or string keys" do
+      for row <- [
+            %{id: "s1", stop_lat: 41.5, stop_lon: -73.5},
+            %{"id" => "s1", "stop_lat" => "41.5", "stop_lon" => "-73.5"}
+          ] do
+        {feed, []} = load(stops: [row])
+
+        assert feed.stops["s1"].lat == 41.5
+        assert feed.stops["s1"].lon == -73.5
+      end
+    end
+
+    @tag contract: ["C16"]
     test "inherits coordinates from parent_station" do
       {feed, diags} =
         load(
@@ -333,6 +483,7 @@ defmodule PathwaysRouter.Feed.LoaderTest do
   end
 
   describe "level filtering" do
+    @tag contract: ["C17"]
     test "only referenced levels are retained" do
       {feed, _} =
         load(
@@ -350,6 +501,7 @@ defmodule PathwaysRouter.Feed.LoaderTest do
   end
 
   describe "wheelchair boarding mapping" do
+    @tag contract: ["C10", "C11"]
     test "maps known values" do
       {feed, _} =
         load(
@@ -363,6 +515,14 @@ defmodule PathwaysRouter.Feed.LoaderTest do
       assert feed.stops["s0"].wheelchair_boarding == :no_information
       assert feed.stops["s1"].wheelchair_boarding == :possible
       assert feed.stops["s2"].wheelchair_boarding == :not_possible
+    end
+
+    @tag contract: ["C11"]
+    test "nil wheelchair boarding defaults to no information" do
+      {feed, []} =
+        load(stops: [FeedBuilder.stop(id: "s0", wheelchair_boarding: nil)])
+
+      assert feed.stops["s0"].wheelchair_boarding == :no_information
     end
   end
 

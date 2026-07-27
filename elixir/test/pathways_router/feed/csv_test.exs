@@ -89,5 +89,25 @@ defmodule PathwaysRouter.Feed.CSVTest do
 
       assert {:error, {:file_error, _path, :enoent}} = PathwaysRouter.load_files(empty_dir)
     end
+
+    test "unrecognized headers remain strings and do not allocate atoms" do
+      header = "untrusted_csv_header_#{System.unique_integer([:positive])}"
+      assert_raise ArgumentError, fn -> String.to_existing_atom(header) end
+
+      File.write!(
+        Path.join(@tmp_dir, "stops.txt"),
+        "stop_id,stop_lat,stop_lon,#{header}\nS1,40.0,-75.0,value\n"
+      )
+
+      File.write!(
+        Path.join(@tmp_dir, "pathways.txt"),
+        "pathway_id,pathway_mode,from_stop_id,to_stop_id\n"
+      )
+
+      File.write!(Path.join(@tmp_dir, "levels.txt"), "level_id,level_index\n")
+
+      assert {:ok, %Feed{}, []} = PathwaysRouter.load_files(@tmp_dir)
+      assert_raise ArgumentError, fn -> String.to_existing_atom(header) end
+    end
   end
 end

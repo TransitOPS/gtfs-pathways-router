@@ -73,19 +73,17 @@ defmodule PathwaysRouter.CorpusTest do
 
             expected_steps = expected_itinerary["steps"] || []
 
-            if expected_steps != [] do
-              assert length(itin.steps) == length(expected_steps)
+            assert length(itin.steps) == length(expected_steps)
 
-              for {actual_step, expected_step} <- Enum.zip(itin.steps, expected_steps) do
-                assert actual_step.relative_direction ==
-                         String.to_atom(expected_step["relative_direction"])
+            for {actual_step, expected_step} <- Enum.zip(itin.steps, expected_steps) do
+              assert Atom.to_string(actual_step.relative_direction) ==
+                       expected_step["relative_direction"]
 
-                assert actual_step.street_name == expected_step["street_name"]
+              assert actual_step.street_name == expected_step["street_name"]
 
-                assert_in_delta actual_step.distance_meters,
-                                expected_step["distance_meters"],
-                                tolerance
-              end
+              assert_in_delta actual_step.distance_meters,
+                              expected_step["distance_meters"],
+                              tolerance
             end
           end
         end

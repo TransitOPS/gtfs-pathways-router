@@ -45,6 +45,29 @@ defmodule PathwaysRouter.CorpusLoaderTest do
       assert reason =~ "contract_items"
     end
 
+    test "rejects a query missing version" do
+      query = %{
+        "id" => "bad-case",
+        "contract_items" => ["C57"],
+        "expected" => %{}
+      }
+
+      assert {:error, reason} = CorpusLoader.validate_query(query)
+      assert reason =~ "version"
+    end
+
+    test "rejects an unsupported query version" do
+      query = %{
+        "version" => 2,
+        "id" => "bad-case",
+        "contract_items" => ["C57"],
+        "expected" => %{}
+      }
+
+      assert {:error, reason} = CorpusLoader.validate_query(query)
+      assert reason =~ "expected 1"
+    end
+
     test "rejects a query missing expected" do
       query = %{
         "version" => 1,
@@ -119,6 +142,31 @@ defmodule PathwaysRouter.CorpusLoaderTest do
 
     test "defaults to library when execution is absent" do
       assert CorpusLoader.classify_execution(%{}) == :library
+    end
+  end
+
+  describe "build_preferences/1" do
+    test "maps the closed corpus preference vocabulary to existing atoms" do
+      preferences =
+        CorpusLoader.build_preferences(%{
+          "wheelchair" => %{
+            "max_slope" => 0.08,
+            "elevator" => %{"only_consider_accessible?" => true}
+          }
+        })
+
+      assert preferences.wheelchair.max_slope == 0.08
+      assert preferences.wheelchair.elevator.only_consider_accessible?
+    end
+
+    test "rejects unknown categories and fields" do
+      assert_raise ArgumentError, ~r/unknown corpus preference category/, fn ->
+        CorpusLoader.build_preferences(%{"invented" => %{}})
+      end
+
+      assert_raise ArgumentError, ~r/unknown corpus preference field/, fn ->
+        CorpusLoader.build_preferences(%{"walk" => %{"invented" => 1}})
+      end
     end
   end
 end

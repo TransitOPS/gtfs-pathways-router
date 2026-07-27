@@ -10,6 +10,9 @@
 # Where third-party dependencies like ExDoc output generated docs.
 /doc/
 
+# Dialyzer's project-local persistent lookup tables.
+/priv/plts/
+
 # Temporary files, for example, from tests.
 /tmp/
 
@@ -21,4 +24,3 @@ erl_crash.dump
 
 # Ignore package tarball (built via "mix hex.build").
 pathways_router-*.tar
-

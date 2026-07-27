@@ -4,7 +4,6 @@ defmodule PathwaysRouter.Integration.HarnessSmokeTest do
   @moduletag :jvm
 
   @capture_script Path.expand("../../../corpus/harness/capture.sh", __DIR__)
-  @pin_file Path.expand("../../../corpus/otp-pin.json", __DIR__)
 
   setup do
     tmp = Path.join(System.tmp_dir!(), "harness_smoke_#{System.unique_integer([:positive])}")
@@ -13,6 +12,7 @@ defmodule PathwaysRouter.Integration.HarnessSmokeTest do
     {:ok, tmp: tmp}
   end
 
+  @tag timeout: 180_000
   test "capture.sh writes a well-formed expectation for a two-stop synthetic case", %{tmp: tmp} do
     case_dir = Path.join(tmp, "synthetic-two-stop")
     gtfs_dir = Path.join(case_dir, "gtfs")
@@ -29,8 +29,44 @@ defmodule PathwaysRouter.Integration.HarnessSmokeTest do
     PW1,1,A,B,1,60
     """
 
-    File.write!(Path.join(gtfs_dir, "stops.txt"), stops_txt)
-    File.write!(Path.join(gtfs_dir, "pathways.txt"), pathways_txt)
+    agency_txt = """
+    agency_id,agency_name,agency_url,agency_timezone
+    TEST,Test Transit,https://example.com,America/New_York
+    """
+
+    routes_txt = """
+    route_id,agency_id,route_short_name,route_long_name,route_type
+    R1,TEST,R1,Test Route,3
+    """
+
+    trips_txt = """
+    route_id,service_id,trip_id
+    R1,S1,T1
+    """
+
+    stop_times_txt = """
+    trip_id,arrival_time,departure_time,stop_id,stop_sequence
+    T1,12:00:00,12:00:00,A,1
+    T1,12:05:00,12:05:00,B,2
+    """
+
+    calendar_txt = """
+    service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date
+    S1,1,1,1,1,1,1,1,20260101,20271231
+    """
+
+    zip_entries = [
+      {~c"agency.txt", agency_txt},
+      {~c"routes.txt", routes_txt},
+      {~c"trips.txt", trips_txt},
+      {~c"stop_times.txt", stop_times_txt},
+      {~c"calendar.txt", calendar_txt},
+      {~c"stops.txt", stops_txt},
+      {~c"pathways.txt", pathways_txt}
+    ]
+
+    {:ok, {~c"gtfs.zip", archive}} = :zip.create(~c"gtfs.zip", zip_entries, [:memory])
+    File.write!(Path.join(gtfs_dir, "gtfs.zip"), archive)
 
     query = %{
       "version" => 1,
@@ -54,9 +90,13 @@ defmodule PathwaysRouter.Integration.HarnessSmokeTest do
     query_path = Path.join(case_dir, "query.json")
     File.write!(query_path, Jason.encode!(query, pretty: true))
 
-    pin = Jason.decode!(File.read!(@pin_file))
-    jar_path = pin["jar"]
-    java_home = System.get_env("OTP_JAVA_HOME") || find_java_home()
+    jar_path =
+      System.get_env("OTP_JAR_PATH") ||
+        flunk("OTP_JAR_PATH must point to the real pinned OTP jar")
+
+    java_home =
+      System.get_env("OTP_JAVA_HOME") ||
+        flunk("OTP_JAVA_HOME must point to the pinned Java 21 bin directory")
 
     env = [
       {"OTP_JAVA_HOME", java_home},
@@ -72,25 +112,12 @@ defmodule PathwaysRouter.Integration.HarnessSmokeTest do
 
     expected = result["expected"]
     assert expected["source"] == "otp-capture"
+    assert expected["error"] == nil
 
-    if expected["error"] == nil do
-      itin = expected["itinerary"]
-      assert is_integer(itin["duration_seconds"])
-      assert is_number(itin["distance_meters"])
-      assert is_integer(itin["generalized_cost"])
-      assert is_list(itin["steps"])
-      assert itin["duration_seconds"] > 0
-    else
-      assert expected["error"] == "no_route"
-    end
-  end
-
-  defp find_java_home do
-    case System.cmd("bash", ["-c", "dirname $(dirname $(readlink -f $(which java)))"],
-           stderr_to_stdout: true
-         ) do
-      {path, 0} -> String.trim(path)
-      _ -> "/usr"
-    end
+    itin = expected["itinerary"]
+    assert itin["duration_seconds"] == 60
+    assert is_number(itin["distance_meters"])
+    assert itin["generalized_cost"] == 120
+    assert is_list(itin["steps"])
   end
 end

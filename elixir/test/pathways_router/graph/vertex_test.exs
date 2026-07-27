@@ -4,6 +4,7 @@ defmodule PathwaysRouter.Graph.VertexTest do
   alias PathwaysRouter.Graph.Vertex
 
   describe "elevator_hop_key/2" do
+    @tag contract: ["C40"]
     test "two elevator pathways touching the same element produce distinct hop-vertex keys (C40)" do
       element = Vertex.element_key(:stop, "platform-1")
 

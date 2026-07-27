@@ -49,6 +49,7 @@ defmodule PathwaysRouter.TraversalTest do
   end
 
   describe "PathwayEdgeTest reference table (§5.1)" do
+    @tag contract: ["C57", "C62"]
     test "traversalTime: 60s time, weight 120" do
       edge = pathway_edge(traversal_time: 60)
       {:ok, state} = Traversal.traverse(edge, fresh_state(), otp_test_prefs(), false)
@@ -73,6 +74,7 @@ defmodule PathwaysRouter.TraversalTest do
       assert state.weight == 12.0
     end
 
+    @tag contract: ["C64", "C65"]
     test "wheelchair inaccessible: 60m at speed 10 gives 6s, weight 300" do
       edge = pathway_edge(distance: 60.0, wheelchair_accessible: false)
       {:ok, state} = Traversal.traverse(edge, fresh_state(), otp_test_prefs(), true)
@@ -103,6 +105,7 @@ defmodule PathwaysRouter.TraversalTest do
       assert trunc(state.weight) == 120
     end
 
+    @tag contract: ["C64", "C106", "C107"]
     test "slope 0.09 → weight 239", %{prefs: prefs} do
       edge = pathway_edge(traversal_time: 60, distance: 100.0, slope: 0.09)
       {:ok, state} = Traversal.traverse(edge, fresh_state(), prefs, true)
@@ -137,6 +140,7 @@ defmodule PathwaysRouter.TraversalTest do
   end
 
   describe "ElevatorHopEdgeTest reference table (§5.2)" do
+    @tag contract: ["C79", "C80"]
     test "POSSIBLE, levels=1, travelTime unset, hopTime=20, reluctance=2.0, wheelchair → cost 40, time 20" do
       edge = %ElevatorHopEdge{from: @from, to: @to, travel_time: 0, levels: 1}
       prefs = Preferences.new(elevator: %{hop_time: 20, reluctance: 2.0})
@@ -164,6 +168,7 @@ defmodule PathwaysRouter.TraversalTest do
       assert state.elapsed_ms == 150_000
     end
 
+    @tag contract: ["C79"]
     test "POSSIBLE, levels=5, travelTime=25, hopTime=20, reluctance=3.0 → cost 75, time 25" do
       edge = %ElevatorHopEdge{from: @from, to: @to, travel_time: 25, levels: 5}
       prefs = Preferences.new(elevator: %{hop_time: 20, reluctance: 3.0})
@@ -173,6 +178,7 @@ defmodule PathwaysRouter.TraversalTest do
       assert state.elapsed_ms == 25_000
     end
 
+    @tag contract: ["C81"]
     test "travelTime=62 gives 62000ms elapsed" do
       edge = %ElevatorHopEdge{from: @from, to: @to, travel_time: 62, levels: 2}
       prefs = Preferences.default()
@@ -180,9 +186,54 @@ defmodule PathwaysRouter.TraversalTest do
 
       assert state.elapsed_ms == 62_000
     end
+
+    @tag contract: ["C81"]
+    test "travelTime 0 and -1 both fall back to hop time" do
+      prefs = Preferences.new(elevator: %{hop_time: 20, reluctance: 2.0})
+
+      for travel_time <- [0, -1] do
+        edge = %ElevatorHopEdge{
+          from: @from,
+          to: @to,
+          travel_time: travel_time,
+          levels: 2
+        }
+
+        assert {:ok, %State{elapsed_ms: 40_000, weight: 80.0}} =
+                 Traversal.traverse(edge, fresh_state(), prefs, false)
+      end
+    end
+
+    @tag contract: ["C82", "C87", "C93"]
+    test "wheelchair accessibility policies add costs or block an elevator hop" do
+      prefs = Preferences.default()
+
+      no_information = %ElevatorHopEdge{
+        from: @from,
+        to: @to,
+        travel_time: 0,
+        levels: 1,
+        accessibility: :no_information
+      }
+
+      not_possible = %{no_information | accessibility: :not_possible}
+
+      assert {:ok, %State{weight: 60.0}} =
+               Traversal.traverse(no_information, fresh_state(), prefs, true)
+
+      assert {:ok, %State{weight: 3640.0}} =
+               Traversal.traverse(not_possible, fresh_state(), prefs, true)
+
+      only_accessible =
+        put_in(prefs.wheelchair.elevator.only_consider_accessible?, true)
+
+      assert :blocked = Traversal.traverse(no_information, fresh_state(), only_accessible, true)
+      assert :blocked = Traversal.traverse(not_possible, fresh_state(), only_accessible, true)
+    end
   end
 
   describe "C86 default one-level elevator totals" do
+    @tag contract: ["C43", "C86", "C87"]
     test "board + hop + alight = 110s, weight 236" do
       prefs = Preferences.default()
       hop_from = Vertex.elevator_hop_key(@from, "pw-1")
@@ -208,6 +259,7 @@ defmodule PathwaysRouter.TraversalTest do
   end
 
   describe "C57 branch isolation" do
+    @tag contract: ["C57"]
     test "branch 1: traversal_time != 0 takes precedence" do
       edge = pathway_edge(traversal_time: 30, distance: 100.0, steps: 5)
       prefs = Preferences.default()
@@ -216,6 +268,7 @@ defmodule PathwaysRouter.TraversalTest do
       assert state.elapsed_ms == 30_000
     end
 
+    @tag contract: ["C57", "C60"]
     test "branch 2: distance > 0 when traversal_time is 0" do
       edge = pathway_edge(traversal_time: 0, distance: 13.3, steps: 5)
       prefs = Preferences.default()
@@ -243,6 +296,7 @@ defmodule PathwaysRouter.TraversalTest do
   end
 
   describe "C58 negative steps truncation" do
+    @tag contract: ["C58"]
     test "negative steps does not trigger stairs branch — falls to zero-time" do
       edge = pathway_edge(traversal_time: 0, distance: 0.0, steps: -7)
       prefs = Preferences.default()
@@ -252,6 +306,7 @@ defmodule PathwaysRouter.TraversalTest do
       assert state.weight == 1.0
     end
 
+    @tag contract: ["C58", "C59", "C63"]
     test "positive steps computes time via trunc (C58)" do
       edge = pathway_edge(traversal_time: 0, distance: 0.0, steps: 7)
       prefs = Preferences.default()
@@ -261,6 +316,7 @@ defmodule PathwaysRouter.TraversalTest do
       assert state.elapsed_ms == 2_105
     end
 
+    @tag contract: ["C59", "C72"]
     test "negative steps is not stairs — no stairs reluctance (C59/C72)" do
       edge = pathway_edge(traversal_time: 60, steps: -3)
       prefs = Preferences.default()
@@ -271,6 +327,7 @@ defmodule PathwaysRouter.TraversalTest do
   end
 
   describe "C61 empty pathway" do
+    @tag contract: ["C61", "C71"]
     test "adds weight 1 and zero time" do
       edge = pathway_edge(traversal_time: 0, distance: 0.0, steps: 0, slope: 0.0)
       prefs = Preferences.default()
@@ -282,7 +339,23 @@ defmodule PathwaysRouter.TraversalTest do
     end
   end
 
+  describe "C68 stairs time factor exclusion" do
+    @tag contract: ["C68"]
+    test "stairs and walkway edges with the same traversal time add the same elapsed time" do
+      prefs = Preferences.default()
+      walkway = pathway_edge(traversal_time: 30, steps: 0)
+      stairs = pathway_edge(traversal_time: 30, steps: 12)
+
+      {:ok, walkway_state} = Traversal.traverse(walkway, fresh_state(), prefs, false)
+      {:ok, stairs_state} = Traversal.traverse(stairs, fresh_state(), prefs, false)
+
+      assert walkway_state.elapsed_ms == 30_000
+      assert stairs_state.elapsed_ms == 30_000
+    end
+  end
+
   describe "C66 reverse slope symmetry" do
+    @tag contract: ["C66"]
     test "negated slope is penalised identically" do
       prefs = otp_test_prefs()
 
@@ -297,6 +370,7 @@ defmodule PathwaysRouter.TraversalTest do
   end
 
   describe "C67 slope_exceeded_reluctance == 0 disables slope term" do
+    @tag contract: ["C67"]
     test "no slope penalty when reluctance is zero" do
       prefs =
         Preferences.new(
@@ -317,6 +391,7 @@ defmodule PathwaysRouter.TraversalTest do
   end
 
   describe "C69 inaccessible pathway is never blocked" do
+    @tag contract: ["C69"]
     test "wheelchair user on inaccessible pathway gets a state, not :blocked" do
       edge = pathway_edge(distance: 60.0, wheelchair_accessible: false)
       prefs = otp_test_prefs()
@@ -327,6 +402,7 @@ defmodule PathwaysRouter.TraversalTest do
   end
 
   describe "state back-references" do
+    @tag contract: ["C88", "C94"]
     test "traverse sets back_edge and back_state" do
       edge = pathway_edge(traversal_time: 60)
       prefs = Preferences.default()
@@ -340,6 +416,7 @@ defmodule PathwaysRouter.TraversalTest do
   end
 
   describe "elevator board edge" do
+    @tag contract: ["C78"]
     test "board uses board_slack time and board_cost + reluctance * time weight" do
       prefs = Preferences.default()
       hop_v = Vertex.elevator_hop_key(@from, "pw-1")
@@ -353,6 +430,7 @@ defmodule PathwaysRouter.TraversalTest do
   end
 
   describe "elevator alight edge" do
+    @tag contract: ["C85"]
     test "alight adds weight 1, no time" do
       prefs = Preferences.default()
       edge = %ElevatorAlightEdge{from: @from, to: @to}
@@ -365,6 +443,7 @@ defmodule PathwaysRouter.TraversalTest do
   end
 
   describe "weight accumulation" do
+    @tag contract: ["C92"]
     test "weight accumulates from prior state" do
       edge = pathway_edge(traversal_time: 60)
       prefs = Preferences.default()

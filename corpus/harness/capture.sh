@@ -10,19 +10,19 @@ die() { echo "capture: $*" >&2; exit 1; }
 CASE_DIR="${1:?Usage: capture.sh <case-directory>}"
 [ -d "$CASE_DIR" ] || die "case directory not found: $CASE_DIR"
 
-PIN_COMMIT=$(python3 -c "import json,sys; print(json.load(open('$PIN_FILE'))['commit'])")
-PIN_SER_VER=$(python3 -c "import json,sys; print(json.load(open('$PIN_FILE'))['serialization_version_id'])")
-PIN_JAR=$(python3 -c "import json,sys; print(json.load(open('$PIN_FILE'))['jar'])")
+PIN_COMMIT=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['commit'])" "$PIN_FILE")
+PIN_SER_VER=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['serialization_version_id'])" "$PIN_FILE")
+PIN_JAR=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['jar'])" "$PIN_FILE")
 
 # --- Guard 1: Hand-computed refusal (before touching Java) ---
 for qf in "$CASE_DIR"/*.json; do
   [ -f "$qf" ] || continue
   src=$(python3 -c "
 import json, sys
-q = json.load(open('$qf'))
+q = json.load(open(sys.argv[1]))
 exp = q.get('expected') or {}
 print(exp.get('source', ''))
-")
+" "$qf")
   if [ "$src" = "hand-computed" ]; then
     die "refusing to overwrite hand-computed expectation in $(basename "$qf")"
   fi
@@ -34,6 +34,12 @@ OTP_JAR_PATH="${OTP_JAR_PATH:?OTP_JAR_PATH must be set}"
 JAVA="$OTP_JAVA_HOME/java"
 [ -x "$JAVA" ] || die "java not found or not executable at $JAVA"
 [ -f "$OTP_JAR_PATH" ] || die "OTP jar not found at $OTP_JAR_PATH"
+[ "$(basename "$OTP_JAR_PATH")" = "$PIN_JAR" ] ||
+  die "provenance check failed: jar name mismatch (expected $PIN_JAR)"
+
+JAVA_VERSION_OUTPUT=$("$JAVA" -version 2>&1) || die "java runtime version check failed"
+echo "$JAVA_VERSION_OUTPUT" | grep -Eq 'version "21([."]|$)' ||
+  die "provenance check failed: Java 21 is required"
 
 VERSION_OUTPUT=$("$JAVA" -jar "$OTP_JAR_PATH" --version 2>&1) || die "java --version failed"
 
@@ -41,7 +47,7 @@ if ! echo "$VERSION_OUTPUT" | grep -q "$PIN_COMMIT"; then
   die "provenance check failed: commit mismatch (expected $PIN_COMMIT)"
 fi
 
-if ! echo "$VERSION_OUTPUT" | grep -q "ser.ver.id $PIN_SER_VER"; then
+if ! echo "$VERSION_OUTPUT" | grep -Eq "ser\\.ver\\.id:? $PIN_SER_VER"; then
   die "provenance check failed: serialization version mismatch (expected $PIN_SER_VER)"
 fi
 
@@ -59,19 +65,23 @@ cleanup() {
 trap cleanup EXIT
 
 PORT=$(( (RANDOM % 20000) + 40000 ))
+GRAPHQL_URL="http://localhost:$PORT/otp/routers/default/index/graphql"
 
 GTFS_DIR="$CASE_DIR/gtfs"
 if [ -d "$GTFS_DIR" ]; then
   cp "$GTFS_DIR"/*.zip "$BUILD_DIR/" 2>/dev/null || true
   cp "$GTFS_DIR"/*.txt "$BUILD_DIR/" 2>/dev/null || true
 fi
+cp "$CORPUS_DIR/harness/build-config.json" "$BUILD_DIR/build-config.json"
 
-"$JAVA" -jar "$OTP_JAR_PATH" --build --save "$BUILD_DIR" --port "$PORT" &
+"$JAVA" -jar "$OTP_JAR_PATH" --build --save --serve --port "$PORT" "$BUILD_DIR" &
 SERVER_PID=$!
 
 TIMEOUT=120
 ELAPSED=0
-while ! curl -sf "http://localhost:$PORT/otp/routers/default" >/dev/null 2>&1; do
+while ! curl -sf -X POST "$GRAPHQL_URL" \
+  -H "Content-Type: application/json" \
+  -d '{"query":"{ __typename }"}' >/dev/null 2>&1; do
   sleep 1
   ELAPSED=$((ELAPSED + 1))
   if [ "$ELAPSED" -ge "$TIMEOUT" ]; then
@@ -89,20 +99,20 @@ for qf in "$CASE_DIR"/*.json; do
   [ -f "$qf" ] || continue
   src=$(python3 -c "
 import json, sys
-q = json.load(open('$qf'))
+q = json.load(open(sys.argv[1]))
 exp = q.get('expected') or {}
 print(exp.get('source', ''))
-")
+" "$qf")
   [ "$src" = "otp-capture" ] || continue
 
-  QUERY_ID=$(python3 -c "import json; print(json.load(open('$qf'))['id'])")
+  QUERY_ID=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['id'])" "$qf")
 
   REQUEST=$(python3 -c "
-import json
-q = json.load(open('$qf'))
+import json, sys
+q = json.load(open(sys.argv[1]))
 r = q['request']
 print(json.dumps(r))
-")
+" "$qf")
 
   FROM=$(echo "$REQUEST" | python3 -c "import json,sys; print(json.load(sys.stdin)['from'])")
   TO=$(echo "$REQUEST" | python3 -c "import json,sys; print(json.load(sys.stdin)['to'])")
@@ -110,10 +120,11 @@ print(json.dumps(r))
 
   GRAPHQL_QUERY="{
     plan(
-      from: {place: \"$FROM\"},
-      to: {place: \"$TO\"},
+      fromPlace: \"1:$FROM\",
+      toPlace: \"1:$TO\",
       wheelchair: $WHEELCHAIR,
-      numTripPatterns: 1
+      transportModes: [{mode: WALK}],
+      numItineraries: 1
     ) {
       itineraries {
         duration
@@ -125,12 +136,17 @@ print(json.dumps(r))
           duration
           from { name lat lon }
           to { name lat lon }
+          steps {
+            relativeDirection
+            streetName
+            distance
+          }
         }
       }
     }
   }"
 
-  RESPONSE=$(curl -sf -X POST "http://localhost:$PORT/otp/routers/default/index/graphql" \
+  RESPONSE=$(curl -sf -X POST "$GRAPHQL_URL" \
     -H "Content-Type: application/json" \
     -d "{\"query\": $(echo "$GRAPHQL_QUERY" | python3 -c 'import json,sys; print(json.dumps(sys.stdin.read()))')}") \
     || die "GraphQL query failed for $QUERY_ID"
@@ -138,11 +154,15 @@ print(json.dumps(r))
   python3 -c "
 import json, sys
 
-response = json.loads('''$RESPONSE''')
-query_file = '$qf'
-results_file = '$RESULTS_TMP'
+response = json.loads(sys.argv[1])
+query_file = sys.argv[2]
+results_file = sys.argv[3]
 
 q = json.load(open(query_file))
+if response.get('errors'):
+    print(f\"GraphQL errors for {q['id']}: {response['errors']}\", file=sys.stderr)
+    sys.exit(1)
+
 data = response.get('data', {}).get('plan', {})
 itineraries = data.get('itineraries', [])
 
@@ -151,13 +171,12 @@ if itineraries:
     legs = itin.get('legs', [])
     steps = []
     for leg in legs:
-        steps.append({
-            'mode': leg.get('mode', 'WALK'),
-            'distance_meters': leg.get('distance', 0.0),
-            'duration_seconds': leg.get('duration', 0),
-            'from_name': leg.get('from', {}).get('name', ''),
-            'to_name': leg.get('to', {}).get('name', '')
-        })
+        for step in leg.get('steps', []):
+            steps.append({
+                'relative_direction': step.get('relativeDirection', '').lower(),
+                'street_name': step.get('streetName', ''),
+                'distance_meters': step.get('distance', 0.0)
+            })
     q['expected'] = {
         'source': 'otp-capture',
         'distance_tolerance_meters': 1.0,
@@ -179,7 +198,7 @@ else:
 
 with open(results_file, 'a') as f:
     f.write(query_file + '\t' + json.dumps(q) + '\n')
-" || die "failed to process response for $QUERY_ID"
+" "$RESPONSE" "$qf" "$RESULTS_TMP" || die "failed to process response for $QUERY_ID"
 done
 
 # Atomic publication: rename only after all queries succeed

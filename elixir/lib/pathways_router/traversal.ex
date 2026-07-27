@@ -12,7 +12,7 @@ defmodule PathwaysRouter.Traversal do
   alias PathwaysRouter.State
 
   @spec traverse(PathwaysRouter.Graph.Edge.t(), State.t(), Preferences.t(), boolean()) ::
-          {:ok, State.t()}
+          {:ok, State.t()} | :blocked
   def traverse(edge, state, preferences, wheelchair?)
 
   def traverse(%PathwayEdge{} = edge, state, prefs, wheelchair?) do
@@ -57,12 +57,6 @@ defmodule PathwaysRouter.Traversal do
   end
 
   def traverse(%ElevatorHopEdge{} = edge, state, prefs, wheelchair?) do
-    # C82 wheelchair gate — unreachable for GTFS pathways because C43
-    # guarantees elevator edges are always wheelchair-accessible.
-    # Implemented for completeness; would return :blocked if the edge
-    # carried inaccessible status and onlyAccessible were requested.
-    _ = wheelchair?
-
     time =
       if edge.travel_time > 0 do
         edge.travel_time
@@ -70,16 +64,18 @@ defmodule PathwaysRouter.Traversal do
         trunc(prefs.elevator.hop_time * edge.levels)
       end
 
-    weight = prefs.elevator.reluctance * time
+    with {:ok, accessibility_cost} <- elevator_accessibility_cost(edge, prefs, wheelchair?) do
+      weight = prefs.elevator.reluctance * time + accessibility_cost
 
-    {:ok,
-     %State{
-       vertex: edge.to,
-       elapsed_ms: state.elapsed_ms + time * 1000,
-       weight: state.weight + weight,
-       back_edge: edge,
-       back_state: state
-     }}
+      {:ok,
+       %State{
+         vertex: edge.to,
+         elapsed_ms: state.elapsed_ms + time * 1000,
+         weight: state.weight + weight,
+         back_edge: edge,
+         back_state: state
+       }}
+    end
   end
 
   def traverse(%ElevatorAlightEdge{} = edge, state, _prefs, _wheelchair?) do
@@ -133,4 +129,22 @@ defmodule PathwaysRouter.Traversal do
   end
 
   defp stairs?(%PathwayEdge{steps: s}), do: s > 0
+
+  defp elevator_accessibility_cost(_edge, _prefs, false), do: {:ok, 0}
+
+  defp elevator_accessibility_cost(%ElevatorHopEdge{accessibility: :possible}, _prefs, true),
+    do: {:ok, 0}
+
+  defp elevator_accessibility_cost(%ElevatorHopEdge{accessibility: accessibility}, prefs, true) do
+    policy = prefs.wheelchair.elevator
+
+    if policy.only_consider_accessible? do
+      :blocked
+    else
+      case accessibility do
+        :no_information -> {:ok, policy.unknown_cost}
+        :not_possible -> {:ok, policy.inaccessible_cost}
+      end
+    end
+  end
 end

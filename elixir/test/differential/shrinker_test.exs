@@ -125,7 +125,12 @@ defmodule PathwaysRouter.Dev.Differential.ShrinkerTest do
         {:ok, %{duration_seconds: 999, distance_meters: 999.0, generalized_cost: 999, steps: []}}
       end
 
-      query = %{from: "A", to: "B"}
+      query = %{
+        from: "A",
+        to: "B",
+        wheelchair: true,
+        preferences: PathwaysRouter.Preferences.new(wheelchair: %{max_slope: 0.08})
+      }
 
       result = Shrinker.shrink(feed, query, stub_oracle)
       assert result.mismatch?
@@ -159,6 +164,47 @@ defmodule PathwaysRouter.Dev.Differential.ShrinkerTest do
       assert corpus_query["id"] != nil
       assert corpus_query["contract_items"] != nil
       assert corpus_query["expected"] != nil
+      assert corpus_query["request"]["wheelchair"]
+
+      assert corpus_query["request"]["preferences"]["wheelchair"]["max_slope"] == 0.08
+
+      assert Path.wildcard(Path.join([tmp, "cases", "synthetic", ".tmp-*"])) == []
+    end
+
+    test "removes the staging directory when corpus serialization fails", %{tmp: tmp} do
+      result = %Shrinker{
+        mismatch?: true,
+        query: %{from: "A", to: "B"},
+        feed: %{
+          stops: [
+            %{
+              id: "A",
+              name: "A",
+              lat: %{},
+              lon: -75.0,
+              location_type: 0,
+              wheelchair_boarding: 1
+            },
+            %{
+              id: "B",
+              name: "B",
+              lat: 40.0,
+              lon: -75.0,
+              location_type: 0,
+              wheelchair_boarding: 1
+            }
+          ],
+          pathways: [],
+          levels: []
+        }
+      }
+
+      assert_raise Protocol.UndefinedError, fn ->
+        Shrinker.write_corpus_case(result, tmp, seed: 99, divergence: :duration)
+      end
+
+      assert Path.wildcard(Path.join([tmp, "cases", "synthetic", ".tmp-*"])) == []
+      assert Path.wildcard(Path.join([tmp, "cases", "synthetic", "gen-99-*"])) == []
     end
   end
 

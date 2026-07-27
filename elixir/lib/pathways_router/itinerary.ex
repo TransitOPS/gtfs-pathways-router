@@ -25,6 +25,7 @@ defmodule PathwaysRouter.Itinerary do
 
   defstruct [:duration_seconds, :distance_meters, :generalized_cost, :steps]
 
+  @doc false
   @spec from_states([PathwaysRouter.State.t()]) :: t()
   def from_states(states) do
     last = List.last(states)

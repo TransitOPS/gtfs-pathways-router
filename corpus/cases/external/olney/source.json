@@ -1,10 +1,12 @@
 {
-  "release_url": "https://github.com/septadev/GTFS/releases/download/v202606282/gtfs_public.zip",
+  "url": "https://github.com/septadev/GTFS/releases/download/v202606282/gtfs_public.zip",
   "release_version": "v202606282",
-  "outer_sha256": "c343b768a50670ebf9dab965df30fcc88aa8cf7069f3ed5aa103d21623ad8a64",
+  "sha256": "c343b768a50670ebf9dab965df30fcc88aa8cf7069f3ed5aa103d21623ad8a64",
   "member": "google_bus.zip",
-  "member_sha256": "7748b339f02c9f3fa78b732ed50128b70dfe9201176de04a6faadefb44f81dd9",
-  "station": "32095",
+  "member_sha256": {
+    "google_bus.zip": "7748b339f02c9f3fa78b732ed50128b70dfe9201176de04a6faadefb44f81dd9"
+  },
+  "station_closure": ["32095"],
   "publisher": "SEPTA",
   "publisher_url": "https://septa.org/"
 }

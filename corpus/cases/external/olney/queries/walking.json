@@ -1,7 +1,7 @@
 {
   "version": 1,
   "id": "olney-walking-32627-to-32156",
-  "execution": "library",
+  "execution": "reference-only",
   "request": {"from": "32627", "to": "32156", "wheelchair": false, "preferences": {}},
   "contract_items": ["C57"],
   "expected": {
@@ -9,5 +9,6 @@
     "distance_tolerance_meters": 1.0,
     "itinerary": {"duration_seconds": 130, "distance_meters": null, "generalized_cost": null, "steps": []},
     "error": null
-  }
+  },
+  "note": "Reference observation only: the pinned publisher archive and member are verified by source.json, but no reproducible station-closure slicer or complete captured distance/cost expectation is committed yet."
 }

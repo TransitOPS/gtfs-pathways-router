@@ -47,6 +47,7 @@ defmodule PathwaysRouter.SearchTest do
   end
 
   describe "minimum-weight dominance" do
+    @tag contract: ["C132", "C134"]
     test "chooses lower-weight path over fewer hops" do
       a = Vertex.element_key(:stop, "a")
       b = Vertex.element_key(:stop, "b")
@@ -150,6 +151,25 @@ defmodule PathwaysRouter.SearchTest do
       {:ok, states, tie_count} = Search.shortest_path_with_ties(graph, a, b, prefs(), false)
 
       assert length(states) == 2
+      assert tie_count == 0
+    end
+
+    test "discards ties recorded against a superseded heavier state" do
+      a = Vertex.element_key(:stop, "a")
+      b = Vertex.element_key(:stop, "b")
+      z = Vertex.element_key(:stop, "z")
+
+      graph =
+        build_graph([
+          edge(a, z, traversal_time: 10, pathway_id: "pw-az-1"),
+          edge(a, z, traversal_time: 10, pathway_id: "pw-az-2"),
+          edge(a, b, traversal_time: 1, pathway_id: "pw-ab"),
+          edge(b, z, traversal_time: 1, pathway_id: "pw-bz")
+        ])
+
+      {:ok, states, tie_count} = Search.shortest_path_with_ties(graph, a, z, prefs(), false)
+
+      assert Enum.map(states, & &1.vertex) == [a, b, z]
       assert tie_count == 0
     end
   end

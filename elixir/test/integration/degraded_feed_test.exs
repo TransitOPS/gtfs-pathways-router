@@ -92,7 +92,7 @@ defmodule PathwaysRouter.Integration.DegradedFeedTest do
 
       assert itinerary.duration_seconds == 105
       assert itinerary.distance_meters == 130.0
-      assert length(itinerary.steps) > 0
+      assert itinerary.steps != []
     end
 
     test "diagnostics carry correct entity IDs", ctx do

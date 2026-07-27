@@ -49,10 +49,11 @@ defmodule PathwaysRouter.Graph.Edge do
             from: Vertex.key(),
             to: Vertex.key(),
             travel_time: integer(),
-            levels: integer()
+            levels: integer(),
+            accessibility: :possible | :no_information | :not_possible
           }
 
-    defstruct [:from, :to, :travel_time, :levels]
+    defstruct [:from, :to, :travel_time, :levels, accessibility: :possible]
   end
 
   defmodule ElevatorAlightEdge do

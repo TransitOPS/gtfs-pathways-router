@@ -7,7 +7,7 @@
   "expected": {
     "source": "hand-computed",
     "distance_tolerance_meters": 0.0,
-    "itinerary": {"duration_seconds": 45, "distance_meters": 30.0, "generalized_cost": 90, "steps": []},
+    "itinerary": {"duration_seconds": 45, "distance_meters": 30.0, "generalized_cost": 90, "steps": [{"relative_direction": "follow_signs", "street_name": "Stairs Down", "distance_meters": 30.0}]},
     "error": null
   }
 }

@@ -41,7 +41,7 @@ defmodule PathwaysRouter.Search do
       queue = :gb_sets.singleton({0.0, Vertex.sort_key(from_key), from_key})
       known = %{from_key => initial}
 
-      run(graph, to_key, preferences, wheelchair?, queue, known, MapSet.new(), MapSet.new())
+      run(graph, to_key, preferences, wheelchair?, queue, known, %{}, %{})
     end
   end
 
@@ -53,7 +53,7 @@ defmodule PathwaysRouter.Search do
       known_state = Map.fetch!(known, vertex)
 
       cond do
-        MapSet.member?(settled, vertex) ->
+        Map.has_key?(settled, vertex) ->
           run(graph, to_key, prefs, wheelchair?, rest, known, settled, tied)
 
         weight != known_state.weight ->
@@ -61,10 +61,10 @@ defmodule PathwaysRouter.Search do
 
         vertex == to_key ->
           states = reconstruct(known_state)
-          {:ok, states, MapSet.size(tied)}
+          {:ok, states, map_size(tied)}
 
         true ->
-          settled = MapSet.put(settled, vertex)
+          settled = Map.put(settled, vertex, true)
           edges = Map.get(graph.out_edges, vertex, [])
 
           {queue, known, tied} =
@@ -80,8 +80,12 @@ defmodule PathwaysRouter.Search do
   end
 
   defp relax_edges([edge | rest_edges], state, prefs, wheelchair?, graph, queue, known, tied) do
-    {:ok, new_state} = Traversal.traverse(edge, state, prefs, wheelchair?)
-    {queue, known, tied} = maybe_update(new_state, queue, known, tied)
+    {queue, known, tied} =
+      case Traversal.traverse(edge, state, prefs, wheelchair?) do
+        {:ok, new_state} -> maybe_update(new_state, queue, known, tied)
+        :blocked -> {queue, known, tied}
+      end
+
     relax_edges(rest_edges, state, prefs, wheelchair?, graph, queue, known, tied)
   end
 
@@ -98,11 +102,12 @@ defmodule PathwaysRouter.Search do
         cond do
           new_state.weight < existing.weight ->
             known = Map.put(known, vertex, new_state)
+            tied = Map.delete(tied, vertex)
             entry = {new_state.weight, Vertex.sort_key(vertex), vertex}
             {:gb_sets.add(entry, queue), known, tied}
 
           new_state.weight == existing.weight ->
-            {queue, known, MapSet.put(tied, vertex)}
+            {queue, known, Map.put(tied, vertex, true)}
 
           true ->
             {queue, known, tied}

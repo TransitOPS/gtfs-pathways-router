@@ -7,7 +7,7 @@
   "expected": {
     "source": "hand-computed",
     "distance_tolerance_meters": 0.0,
-    "itinerary": {"duration_seconds": 60, "distance_meters": 80.0, "generalized_cost": 120, "steps": []},
+    "itinerary": {"duration_seconds": 60, "distance_meters": 80.0, "generalized_cost": 120, "steps": [{"relative_direction": "follow_signs", "street_name": "Follow signs to Platform", "distance_meters": 80.0}]},
     "error": null
   }
 }

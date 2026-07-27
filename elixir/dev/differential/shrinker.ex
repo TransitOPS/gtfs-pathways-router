@@ -129,16 +129,24 @@ defmodule PathwaysRouter.Dev.Differential.Shrinker do
     divergence = Keyword.get(opts, :divergence, :unknown)
 
     case_id = "gen-#{seed}-#{System.unique_integer([:positive])}"
-    case_dir = Path.join([corpus_root, "cases", "synthetic", case_id])
+    synthetic_root = Path.join([corpus_root, "cases", "synthetic"])
+    case_dir = Path.join(synthetic_root, case_id)
+    staging_dir = Path.join(synthetic_root, ".tmp-#{case_id}")
+    File.mkdir_p!(synthetic_root)
 
-    feed_dir = Path.join(case_dir, "feed")
-    queries_dir = Path.join(case_dir, "queries")
-    File.mkdir_p!(feed_dir)
-    File.mkdir_p!(queries_dir)
+    try do
+      feed_dir = Path.join(staging_dir, "feed")
+      queries_dir = Path.join(staging_dir, "queries")
+      File.mkdir_p!(feed_dir)
+      File.mkdir_p!(queries_dir)
 
-    write_feed_files(feed_dir, result.feed)
-    write_query_file(queries_dir, result, case_id)
-    write_meta_file(case_dir, seed, divergence, case_id)
+      write_feed_files(feed_dir, result.feed)
+      write_query_file(queries_dir, result, case_id)
+      write_meta_file(staging_dir, seed, divergence, case_id)
+      File.rename!(staging_dir, case_dir)
+    after
+      File.rm_rf(staging_dir)
+    end
 
     case_dir
   end
@@ -154,7 +162,8 @@ defmodule PathwaysRouter.Dev.Differential.Shrinker do
   end
 
   defp to_stops_csv(stops) do
-    header = "stop_id,stop_name,stop_code,stop_lat,stop_lon,location_type,wheelchair_boarding,level_id,parent_station\n"
+    header =
+      "stop_id,stop_name,stop_code,stop_lat,stop_lon,location_type,wheelchair_boarding,level_id,parent_station\n"
 
     rows =
       Enum.map(stops, fn s ->
@@ -176,7 +185,8 @@ defmodule PathwaysRouter.Dev.Differential.Shrinker do
   end
 
   defp to_pathways_csv(pathways) do
-    header = "pathway_id,pathway_mode,from_stop_id,to_stop_id,is_bidirectional,traversal_time,length,stair_count,max_slope,signposted_as,reversed_signposted_as\n"
+    header =
+      "pathway_id,pathway_mode,from_stop_id,to_stop_id,is_bidirectional,traversal_time,length,stair_count,max_slope,signposted_as,reversed_signposted_as\n"
 
     rows =
       Enum.map(pathways, fn pw ->
@@ -219,8 +229,8 @@ defmodule PathwaysRouter.Dev.Differential.Shrinker do
       "request" => %{
         "from" => result.query.from,
         "to" => result.query.to,
-        "wheelchair" => false,
-        "preferences" => %{}
+        "wheelchair" => Map.get(result.query, :wheelchair, false),
+        "preferences" => serialize_preferences(Map.get(result.query, :preferences, %{}))
       },
       "contract_items" => ["C57"],
       "expected" => %{
@@ -234,6 +244,12 @@ defmodule PathwaysRouter.Dev.Differential.Shrinker do
     path = Path.join(queries_dir, "q1.json")
     File.write!(path, Jason.encode!(query, pretty: true))
   end
+
+  defp serialize_preferences(%PathwaysRouter.Preferences{} = preferences) do
+    Map.from_struct(preferences)
+  end
+
+  defp serialize_preferences(preferences), do: preferences
 
   defp write_meta_file(case_dir, seed, divergence, case_id) do
     meta = %{

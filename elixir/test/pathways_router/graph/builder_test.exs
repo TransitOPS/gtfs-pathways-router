@@ -59,6 +59,7 @@ defmodule PathwaysRouter.Graph.BuilderTest do
   end
 
   describe "vertices" do
+    @tag contract: ["C21"]
     test "creates one vertex per station element with resolved coordinate" do
       feed =
         build_feed(
@@ -89,6 +90,7 @@ defmodule PathwaysRouter.Graph.BuilderTest do
       refute Map.has_key?(graph.vertices, {:stop, "s2"})
     end
 
+    @tag contract: ["C21", "C22"]
     test "creates vertices for entrances, pathway nodes, and boarding areas" do
       feed =
         build_feed(
@@ -110,6 +112,7 @@ defmodule PathwaysRouter.Graph.BuilderTest do
   end
 
   describe "ordinary pathway edges (C29, C33)" do
+    @tag contract: ["C29"]
     test "uses length when length > 0" do
       feed =
         build_feed(
@@ -124,6 +127,7 @@ defmodule PathwaysRouter.Graph.BuilderTest do
       assert edge.distance == 25.5
     end
 
+    @tag contract: ["C29", "C32"]
     test "computes geometry distance when length is zero" do
       feed =
         build_feed(
@@ -142,6 +146,7 @@ defmodule PathwaysRouter.Graph.BuilderTest do
       assert edge.distance > 0.0
     end
 
+    @tag contract: ["C33"]
     test "forward and reverse edges share the same distance (C33)" do
       feed =
         build_feed(
@@ -158,9 +163,43 @@ defmodule PathwaysRouter.Graph.BuilderTest do
 
       assert fwd.distance == rev.distance
     end
+
+    @tag contract: ["C34", "C36"]
+    test "only elevator mode is decomposed into specialized edges" do
+      ordinary_modes = [
+        :walkway,
+        :stairs,
+        :moving_sidewalk,
+        :escalator,
+        :fare_gate,
+        :exit_gate,
+        :unknown
+      ]
+
+      for mode <- ordinary_modes do
+        feed =
+          build_feed(
+            stops: %{"s1" => stop("s1"), "s2" => stop("s2")},
+            pathways: [pathway("pw-#{mode}", "s1", "s2", mode: mode)]
+          )
+
+        {graph, _diags} = Builder.build(feed)
+        assert [%PathwayEdge{}] = graph.out_edges[{:stop, "s1"}]
+      end
+
+      elevator_feed =
+        build_feed(
+          stops: %{"s1" => stop("s1"), "s2" => stop("s2")},
+          pathways: [pathway("pw-elevator", "s1", "s2", mode: :elevator)]
+        )
+
+      {elevator_graph, _diags} = Builder.build(elevator_feed)
+      assert [%ElevatorBoardEdge{}] = elevator_graph.out_edges[{:stop, "s1"}]
+    end
   end
 
   describe "reverse edge four-way diff (C37, C38)" do
+    @tag contract: ["C37"]
     test "reverse differs in exactly four fields" do
       feed =
         build_feed(
@@ -202,6 +241,7 @@ defmodule PathwaysRouter.Graph.BuilderTest do
       assert fwd.pathway_id == rev.pathway_id
     end
 
+    @tag contract: ["C38"]
     test "absent signposts stay nil (C38)" do
       feed =
         build_feed(
@@ -219,6 +259,7 @@ defmodule PathwaysRouter.Graph.BuilderTest do
   end
 
   describe "wheelchair accessibility (C18)" do
+    @tag contract: ["C18"]
     test "walkway is accessible" do
       feed =
         build_feed(
@@ -231,6 +272,7 @@ defmodule PathwaysRouter.Graph.BuilderTest do
       assert edge.wheelchair_accessible == true
     end
 
+    @tag contract: ["C18"]
     test "stairs are not accessible" do
       feed =
         build_feed(
@@ -243,6 +285,7 @@ defmodule PathwaysRouter.Graph.BuilderTest do
       assert edge.wheelchair_accessible == false
     end
 
+    @tag contract: ["C18"]
     test "escalator is not accessible" do
       feed =
         build_feed(
@@ -255,6 +298,7 @@ defmodule PathwaysRouter.Graph.BuilderTest do
       assert edge.wheelchair_accessible == false
     end
 
+    @tag contract: ["C18"]
     test "unknown mode counts as accessible" do
       feed =
         build_feed(
@@ -269,6 +313,7 @@ defmodule PathwaysRouter.Graph.BuilderTest do
   end
 
   describe "boarding area edges (C26, C27)" do
+    @tag contract: ["C26"]
     test "produces two zero-cost bidirectional edges" do
       feed =
         build_feed(
@@ -298,6 +343,7 @@ defmodule PathwaysRouter.Graph.BuilderTest do
       assert to_stop.to == {:stop, "s1"}
     end
 
+    @tag contract: ["C27"]
     test "accessible iff wheelchair_boarding is exactly :possible (C27)" do
       feed =
         build_feed(
@@ -333,6 +379,7 @@ defmodule PathwaysRouter.Graph.BuilderTest do
   end
 
   describe "elevator decomposition (C39)" do
+    @tag contract: ["C39", "C41", "C43"]
     test "bidirectional elevator yields 2 hop vertices and 6 edges" do
       feed =
         build_feed(
@@ -443,6 +490,7 @@ defmodule PathwaysRouter.Graph.BuilderTest do
   end
 
   describe "elevator levels (C44, D4)" do
+    @tag contract: ["C44", "C46"]
     test "equal level indexes give levels == 1" do
       feed =
         build_feed(
@@ -468,6 +516,7 @@ defmodule PathwaysRouter.Graph.BuilderTest do
       assert hop_edge.levels == 1
     end
 
+    @tag contract: ["C44", "C47", "C48"]
     test "different level indexes give abs difference" do
       feed =
         build_feed(
@@ -494,6 +543,31 @@ defmodule PathwaysRouter.Graph.BuilderTest do
         end)
 
       assert hop_edge.levels == 2
+    end
+
+    test "fractional level differences still count as one level" do
+      feed =
+        build_feed(
+          stops: %{
+            "s1" => stop("s1", level_id: "L0"),
+            "s2" => stop("s2", level_id: "L0.5")
+          },
+          pathways: [pathway("elev1", "s1", "s2", mode: :elevator)],
+          levels: %{
+            "L0" => %Level{level_id: "L0", index: 0.0, name: nil},
+            "L0.5" => %Level{level_id: "L0.5", index: 0.5, name: nil}
+          }
+        )
+
+      {graph, []} = Builder.build(feed)
+
+      hop_edge =
+        graph.out_edges
+        |> Map.values()
+        |> List.flatten()
+        |> Enum.find(&match?(%ElevatorHopEdge{}, &1))
+
+      assert hop_edge.levels == 1
     end
 
     test "D4: resolves levels from entrance with level_id" do
@@ -604,6 +678,7 @@ defmodule PathwaysRouter.Graph.BuilderTest do
              end)
     end
 
+    @tag contract: ["C28"]
     test ":orphan_boarding_area when parent does not exist" do
       feed =
         build_feed(

@@ -55,6 +55,7 @@ defmodule PathwaysRouter.Preferences.Units do
 
   defp round_half_up(v, dp) do
     v
+    |> Kernel.*(1.0)
     |> from_float()
     |> Decimal.round(dp, :half_up)
     |> Decimal.to_float()

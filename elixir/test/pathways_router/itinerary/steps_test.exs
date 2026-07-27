@@ -26,6 +26,7 @@ defmodule PathwaysRouter.Itinerary.StepsTest do
   end
 
   describe "ElevatorAlightEdge dispatch" do
+    @tag contract: ["C85", "C140", "C145"]
     test "produces :elevator direction with street_name elevator and zero distance" do
       alight = %ElevatorAlightEdge{from: :e1, to: :platform}
 
@@ -50,6 +51,7 @@ defmodule PathwaysRouter.Itinerary.StepsTest do
   end
 
   describe "ElevatorBoardEdge and ElevatorHopEdge dispatch" do
+    @tag contract: ["C84", "C140"]
     test "produce no step" do
       board = %ElevatorBoardEdge{from: :entrance, to: :e1}
       hop = %ElevatorHopEdge{from: :e1, to: :e2, travel_time: 5, levels: 1}
@@ -75,6 +77,7 @@ defmodule PathwaysRouter.Itinerary.StepsTest do
   end
 
   describe "signposted PathwayEdge dispatch" do
+    @tag contract: ["C77", "C140", "C141", "C143"]
     test "produces :follow_signs with sign text" do
       edge = pathway_edge(:a, :b, signposted_as: "Exit A")
 
@@ -91,6 +94,7 @@ defmodule PathwaysRouter.Itinerary.StepsTest do
   end
 
   describe "unsignposted PathwayEdge dispatch" do
+    @tag contract: ["C77", "C142"]
     test "produces pathway step with name_derived? true" do
       edge = pathway_edge(:a, :b, distance: 12.5)
 
@@ -105,6 +109,7 @@ defmodule PathwaysRouter.Itinerary.StepsTest do
       assert step.name_derived? == true
     end
 
+    @tag contract: ["C142"]
     test "three consecutive unsignposted pathways merge into one step with summed distance (C142)" do
       e1 = pathway_edge(:a, :b, distance: 10.0)
       e2 = pathway_edge(:b, :c, distance: 20.0)
@@ -127,6 +132,7 @@ defmodule PathwaysRouter.Itinerary.StepsTest do
   end
 
   describe "signposted elevator yields :elevator not :follow_signs (C146)" do
+    @tag contract: ["C140", "C146"]
     test "elevator alight always produces :elevator regardless of order" do
       alight = %ElevatorAlightEdge{from: :e1, to: :platform}
       signposted = pathway_edge(:platform, :exit, signposted_as: "Follow signs")
@@ -158,6 +164,7 @@ defmodule PathwaysRouter.Itinerary.StepsTest do
   end
 
   describe "stairs pathway produces ordinary pathway step (C144)" do
+    @tag contract: ["C144"]
     test "a :stairs pathway produces a pathway step, not a stairs step" do
       edge = pathway_edge(:a, :b, steps: 20, distance: 8.0)
 

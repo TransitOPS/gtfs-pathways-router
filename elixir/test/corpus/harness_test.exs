@@ -15,7 +15,7 @@ defmodule PathwaysRouter.Corpus.HarnessTest do
     test "exits non-zero and changes nothing when target has hand-computed expectation", %{
       tmp: tmp
     } do
-      case_dir = Path.join(tmp, "case-001")
+      case_dir = Path.join(tmp, "case-'001")
       File.mkdir_p!(case_dir)
 
       query = %{
@@ -82,6 +82,10 @@ defmodule PathwaysRouter.Corpus.HarnessTest do
 
       File.write!(fake_java, """
       #!/bin/bash
+      if [[ "$1" == "-version" ]]; then
+        echo 'openjdk version "21.0.10"'
+        exit 0
+      fi
       if [[ "$1" == "-jar" ]]; then
         echo "OpenTripPlanner 2.9.0-SNAPSHOT (commit deadbeef0000000000000000000000000000dead, ser.ver.id 999)"
         exit 0
@@ -127,7 +131,7 @@ defmodule PathwaysRouter.Corpus.HarnessTest do
         "station_closure" => []
       }
 
-      source_path = Path.join(tmp, "source.json")
+      source_path = Path.join(tmp, "source'file.json")
       File.write!(source_path, Jason.encode!(source, pretty: true))
 
       env = [{"CORPUS_CACHE_DIR", cache_dir}]
