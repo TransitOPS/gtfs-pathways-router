@@ -94,10 +94,30 @@ defmodule PathwaysRouter.CorpusLoader do
 
   @spec case_feed_dir(String.t()) :: Path.t()
   def case_feed_dir(query_path) do
+    if classify_tier(query_path) == :external and external_case_name(query_path) == "olney" do
+      case System.get_env("SEPTA_OLNEY_CASE_DIR") do
+        nil ->
+          raise """
+          SEPTA_OLNEY_CASE_DIR is required for the external Olney tests.
+          Run corpus/harness/prepare-septa-olney.sh with a temporary directory first.
+          """
+
+        case_dir ->
+          Path.join(case_dir, "feed")
+      end
+    else
+      query_path
+      |> Path.dirname()
+      |> Path.dirname()
+      |> Path.join("feed")
+    end
+  end
+
+  defp external_case_name(query_path) do
     query_path
     |> Path.dirname()
     |> Path.dirname()
-    |> Path.join("feed")
+    |> Path.basename()
   end
 
   @spec build_preferences(map()) :: PathwaysRouter.Preferences.t()

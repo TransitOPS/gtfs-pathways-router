@@ -81,7 +81,7 @@ defmodule PathwaysRouter.ItineraryTest do
     end
 
     @tag contract: ["C108"]
-    test "generalized cost is truncated exactly once (C108)" do
+    test "direct-itinerary generalized cost uses OTP Cost rounding (C108)" do
       edge = %PathwayEdge{
         from: :a,
         to: :b,
@@ -95,11 +95,18 @@ defmodule PathwaysRouter.ItineraryTest do
       }
 
       s0 = %State{vertex: :a, elapsed_ms: 0, weight: 0.0, back_edge: nil, back_state: nil}
-      s1 = %State{vertex: :b, elapsed_ms: 10_000, weight: 7.9, back_edge: edge, back_state: s0}
 
-      itinerary = Itinerary.from_states([s0, s1])
+      for {weight, expected} <- [{0.494, 0}, {0.495, 1}, {7.494, 7}, {7.495, 8}] do
+        s1 = %State{
+          vertex: :b,
+          elapsed_ms: 10_000,
+          weight: weight,
+          back_edge: edge,
+          back_state: s0
+        }
 
-      assert itinerary.generalized_cost == 7
+        assert Itinerary.from_states([s0, s1]).generalized_cost == expected
+      end
     end
 
     @tag contract: ["C74", "C75", "C136"]

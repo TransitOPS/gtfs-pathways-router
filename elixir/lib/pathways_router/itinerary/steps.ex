@@ -8,93 +8,93 @@ defmodule PathwaysRouter.Itinerary.Steps do
     PathwayEdge
   }
 
+  @two_pi 2.0 * :math.pi()
+
   @spec from_states([PathwaysRouter.State.t()]) :: [map()]
   def from_states(states) do
     states
     |> Enum.drop(1)
-    |> Enum.map(&raw_step/1)
-    |> Enum.reject(&is_nil/1)
-    |> merge_generics([])
-    |> assign_directions(false)
+    |> Enum.reduce({[], nil, nil}, &process_state/2)
+    |> elem(0)
+    |> Enum.reverse()
   end
 
-  defp raw_step(%{back_edge: %ElevatorAlightEdge{}}) do
-    {:elevator, "elevator", 0.0, false}
+  defp process_state(%{back_edge: %ElevatorHopEdge{}}, acc), do: acc
+
+  defp process_state(%{back_edge: %ElevatorAlightEdge{}}, {steps, _current, last_angle}) do
+    step = step(:elevator, "elevator", 0.0, false)
+    {[step | steps], :elevator, last_angle}
   end
 
-  defp raw_step(%{back_edge: %ElevatorBoardEdge{}}), do: nil
-  defp raw_step(%{back_edge: %ElevatorHopEdge{}}), do: nil
+  defp process_state(%{back_edge: %ElevatorBoardEdge{angle: angle}}, acc) do
+    generic_step(acc, "ElevatorBoardEdge", 0.0, true, angle)
+  end
 
-  defp raw_step(%{back_edge: %PathwayEdge{signposted_as: sign, distance: dist}})
+  defp process_state(
+         %{back_edge: %PathwayEdge{signposted_as: sign, distance: distance, angle: angle}},
+         {steps, _current, _last_angle}
+       )
        when is_binary(sign) do
-    {:signposted, sign, dist, false}
+    step = step(:follow_signs, sign, distance, false)
+    {[step | steps], :signposted, angle}
   end
 
-  defp raw_step(%{back_edge: %PathwayEdge{distance: dist}}) do
-    {:generic, "pathway", dist, true}
+  defp process_state(
+         %{back_edge: %PathwayEdge{distance: distance, angle: angle}},
+         acc
+       ) do
+    generic_step(acc, "pathway", distance, true, angle)
   end
 
-  defp raw_step(_), do: nil
+  defp process_state(_state, acc), do: acc
 
-  defp merge_generics([], acc), do: Enum.reverse(acc)
-
-  defp merge_generics([{:generic, name, dist, derived?} | rest], [
-         {:generic, name, acc_dist, derived?} | acc_rest
-       ]) do
-    merge_generics(rest, [{:generic, name, acc_dist + dist, derived?} | acc_rest])
+  defp generic_step(
+         {[last | rest], {:generic, name}, _last_angle},
+         name,
+         distance,
+         _derived?,
+         angle
+       ) do
+    merged = %{last | distance_meters: last.distance_meters + distance}
+    {[merged | rest], {:generic, name}, angle}
   end
 
-  defp merge_generics([step | rest], acc) do
-    merge_generics(rest, [step | acc])
+  defp generic_step({steps, _current, last_angle}, name, distance, derived?, angle) do
+    direction =
+      if is_nil(last_angle) do
+        :depart
+      else
+        relative_direction(last_angle, angle)
+      end
+
+    new_step = step(direction, name, distance, derived?)
+    {[new_step | steps], {:generic, name}, angle}
   end
 
-  defp assign_directions([], _seen_generic?), do: []
+  defp relative_direction(last_angle, this_angle) do
+    clockwise = normalize_angle(this_angle - last_angle)
+    counterclockwise = @two_pi - clockwise
 
-  defp assign_directions([{:elevator, name, dist, derived?} | rest], seen?) do
-    [
-      %{
-        relative_direction: :elevator,
-        street_name: name,
-        distance_meters: dist,
-        name_derived?: derived?
-      }
-      | assign_directions(rest, seen?)
-    ]
+    cond do
+      clockwise < 0.3 or counterclockwise < 0.3 -> :continue
+      clockwise < 0.7 -> :slightly_right
+      counterclockwise < 0.7 -> :slightly_left
+      clockwise < 2.0 -> :right
+      counterclockwise < 2.0 -> :left
+      clockwise < :math.pi() -> :hard_right
+      true -> :hard_left
+    end
   end
 
-  defp assign_directions([{:signposted, name, dist, derived?} | rest], seen?) do
-    [
-      %{
-        relative_direction: :follow_signs,
-        street_name: name,
-        distance_meters: dist,
-        name_derived?: derived?
-      }
-      | assign_directions(rest, seen?)
-    ]
-  end
+  defp normalize_angle(angle) when angle < 0, do: angle + @two_pi
+  defp normalize_angle(angle), do: angle
 
-  defp assign_directions([{:generic, name, dist, derived?} | rest], false) do
-    [
-      %{
-        relative_direction: :depart,
-        street_name: name,
-        distance_meters: dist,
-        name_derived?: derived?
-      }
-      | assign_directions(rest, true)
-    ]
-  end
-
-  defp assign_directions([{:generic, name, dist, derived?} | rest], true) do
-    [
-      %{
-        relative_direction: :continue,
-        street_name: name,
-        distance_meters: dist,
-        name_derived?: derived?
-      }
-      | assign_directions(rest, true)
-    ]
+  defp step(direction, name, distance, derived?) do
+    %{
+      relative_direction: direction,
+      street_name: name,
+      distance_meters: distance,
+      name_derived?: derived?
+    }
   end
 end

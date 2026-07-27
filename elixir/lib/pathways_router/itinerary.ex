@@ -10,7 +10,17 @@ defmodule PathwaysRouter.Itinerary do
   alias PathwaysRouter.Itinerary.Steps
 
   @type step :: %{
-          relative_direction: :depart | :follow_signs | :elevator | :continue,
+          relative_direction:
+            :depart
+            | :hard_left
+            | :left
+            | :slightly_left
+            | :continue
+            | :slightly_right
+            | :right
+            | :hard_right
+            | :follow_signs
+            | :elevator,
           street_name: String.t(),
           distance_meters: float(),
           name_derived?: boolean()
@@ -29,7 +39,6 @@ defmodule PathwaysRouter.Itinerary do
   @spec from_states([PathwaysRouter.State.t()]) :: t()
   def from_states(states) do
     last = List.last(states)
-    first = hd(states)
 
     distance =
       states
@@ -44,8 +53,16 @@ defmodule PathwaysRouter.Itinerary do
     %__MODULE__{
       duration_seconds: div(last.elapsed_ms + 999, 1000),
       distance_meters: distance,
-      generalized_cost: trunc(last.weight - first.weight),
+      generalized_cost: otp_direct_itinerary_cost(last.weight),
       steps: Steps.from_states(states)
     }
+  end
+
+  # GraphPathToItineraryMapper wraps the final direct-path weight in Cost,
+  # whose double constructor rounds to centiseconds and whose public
+  # `toSeconds` value rounds those centiseconds to the nearest second.
+  defp otp_direct_itinerary_cost(weight) do
+    centiseconds = round(weight * 100)
+    div(centiseconds + 50, 100)
   end
 end

@@ -154,11 +154,12 @@ defmodule PathwaysRouter.Graph.EdgeTest do
   end
 
   describe "ElevatorBoardEdge and ElevatorAlightEdge" do
-    test "carry only from and to" do
+    test "board carries its coincident-geometry angle and alight carries endpoints" do
       board = %ElevatorBoardEdge{from: @from, to: @to}
       alight = %ElevatorAlightEdge{from: @from, to: @to}
 
-      assert Map.keys(board) |> Enum.sort() == [:__struct__, :from, :to]
+      assert Map.keys(board) |> Enum.sort() == [:__struct__, :angle, :from, :to]
+      assert board.angle == :math.pi()
       assert Map.keys(alight) |> Enum.sort() == [:__struct__, :from, :to]
     end
   end

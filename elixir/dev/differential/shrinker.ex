@@ -31,7 +31,7 @@ defmodule PathwaysRouter.Dev.Differential.Shrinker do
   defp do_shrink(feed, query, oracle, comparison, reductions) do
     candidates = generate_candidates(feed)
 
-    case find_smaller_mismatch(candidates, query, oracle) do
+    case find_smaller_mismatch(candidates, query, oracle, comparison.categories) do
       {reduced_feed, new_comparison} ->
         do_shrink(reduced_feed, query, oracle, new_comparison, reductions + 1)
 
@@ -46,11 +46,11 @@ defmodule PathwaysRouter.Dev.Differential.Shrinker do
     end
   end
 
-  defp find_smaller_mismatch(candidates, query, oracle) do
+  defp find_smaller_mismatch(candidates, query, oracle, categories) do
     Enum.find_value(candidates, :none, fn candidate ->
       comparison = Runner.compare(candidate, query, oracle)
 
-      if comparison.mismatch? do
+      if comparison.mismatch? and comparison.categories == categories do
         {candidate, comparison}
       else
         nil

@@ -7,6 +7,11 @@
     "google_bus.zip": "7748b339f02c9f3fa78b732ed50128b70dfe9201176de04a6faadefb44f81dd9"
   },
   "station_closure": ["32095"],
+  "expected_slice": {
+    "stops": 87,
+    "pathways": 112,
+    "levels": 3
+  },
   "publisher": "SEPTA",
   "publisher_url": "https://septa.org/"
 }

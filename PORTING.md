@@ -27,7 +27,7 @@ All truncation is toward zero (Java `(long)` and `(int)` casts).
 | `time_ms` from distance | C57.2, C58 | `(long)((1000.0 * distance) / walk.speed())` |
 | `time_ms` from stairs | C57.3, C58 | `(long)((1000.0 * 0.4 * |steps|) / walk.speed())` |
 | Elevator hop time | C80 | `(int)(elevator.hopTime().toSeconds() * levels)` |
-| Generalized cost | C108 | `(int)(lastWeight - firstWeight)` — once, at leg level |
+| Public direct-itinerary generalized cost | C108 | `centiseconds = Math.round(lastWeight × 100)`; then integer `(centiseconds + 50) / 100` |
 
 Truncation is never applied per-edge to weight; weight accumulates as a `double` and is truncated exactly once at the reporting boundary.
 
@@ -71,7 +71,7 @@ Graph planning must be independent of row insertion order (AC-33).
 
 OTP's heap order under equal cost is not part of its contract; fixing ours makes all implementations agree with each other. Step 18 measures how often it matters.
 
-**Measured tie frequency** (`mix pathways.ties --seed 1 --feeds 100`, 3–10 elements per feed): 2771 reachable queries, 62 with at least one equal-cost alternative (2.24%), of which 55 (1.98%) occur in feeds containing elevator pathways. Ties are rare but non-negligible; canonical ordering is load-bearing.
+**Measured tie frequency** (`mix pathways.ties --seed 1 --feeds 100`, 3–10 elements per feed): 2771 reachable queries, 29 with at least one equal-cost alternative (1.05%), of which 22 (0.79%) occur in feeds containing elevator pathways. Ties are rare but non-negligible; canonical ordering is load-bearing.
 
 ## Step Dispatch Order
 
@@ -91,10 +91,16 @@ The C140 chain, in evaluation order. Arms marked **unreachable** never fire for 
 | — | fallthrough | generic street logic, name `"pathway"` (C142) |
 
 Consequences:
+- `ElevatorBoardEdge` has coincident geometry and falls through to a derived
+  generic step named `"ElevatorBoardEdge"`; `ElevatorHopEdge` alone is silent
+  (C84, C85).
 - An elevator always yields `:elevator`, never `:follow_signs` (C146).
 - A GTFS `STAIRS` pathway never produces a stairs step (C144).
 - A GTFS `ESCALATOR` pathway never produces an escalator step (C144).
 - Consecutive unsignposted pathways merge into one step named `"pathway"` (C142).
+- A new generic pathway step computes the same geometric relative turn as OTP
+  (`:hard_left` through `:hard_right`); `:depart` applies only when there is no
+  previous visible geometry (C142).
 - The `:elevator` step reports zero distance (C145).
 
 ## Verified Constant Identities

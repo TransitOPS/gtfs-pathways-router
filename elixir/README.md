@@ -21,3 +21,34 @@ end
 ```
 
 Documentation is available at <https://hexdocs.pm/pathways_router>.
+
+## Routing
+
+Load the three GTFS Pathways tables once, build the graph, and plan between any
+two connected station elements:
+
+```elixir
+{:ok, feed, load_diagnostics} = PathwaysRouter.load_files("/tmp/station/feed")
+{:ok, graph, build_diagnostics} = PathwaysRouter.build(feed)
+
+{:ok, itinerary} =
+  PathwaysRouter.plan(graph,
+    from: "entrance-or-stop-id",
+    to: "platform-or-node-id",
+    wheelchair: true
+  )
+```
+
+The input can contain one station or many station closures. Each `plan/2` call
+routes one origin/destination pair through the loaded pathway graph; callers can
+plan any number of pairs without rebuilding it. The router needs only
+`stops.txt`, `pathways.txt`, and optionally `levels.txt`. It does not download or
+use OSM data, transit schedules, or a running OTP service.
+
+## Official-data evidence
+
+The repository includes executable external tests using SEPTA's official GTFS
+release and Olney Transit Center. No SEPTA bytes are committed. Follow the
+[temporary download instructions](../corpus/README.md#official-septa-olney-verification)
+to prepare the hash-verified station closure and run both walking and wheelchair
+routes.

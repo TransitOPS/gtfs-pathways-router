@@ -376,7 +376,60 @@ defmodule PathwaysRouter.Dev.Differential.ShrinkerTest do
       refute comparison.mismatch?
     end
 
-    test "skips queries where library returns no_path (D1/D4)" do
+    test "detects a step-distance mismatch" do
+      stops = [
+        %{id: "A", name: "A", lat: 40.0, lon: -75.0, location_type: 0, wheelchair_boarding: 1},
+        %{
+          id: "B",
+          name: "B",
+          lat: 40.0001,
+          lon: -75.0,
+          location_type: 0,
+          wheelchair_boarding: 1
+        }
+      ]
+
+      pathways = [
+        %{
+          pathway_id: "PW1",
+          pathway_mode: 1,
+          from_stop_id: "A",
+          to_stop_id: "B",
+          is_bidirectional: 1,
+          traversal_time: 60,
+          length: 80.0
+        }
+      ]
+
+      feed = %{stops: stops, pathways: pathways, levels: []}
+
+      {:ok, feed_struct, _diags} =
+        PathwaysRouter.load(stops: stops, pathways: pathways, levels: [])
+
+      {:ok, graph, _diags} = PathwaysRouter.build(feed_struct)
+      {:ok, itinerary} = PathwaysRouter.plan(graph, from: "A", to: "B")
+
+      oracle_result = %{
+        duration_seconds: itinerary.duration_seconds,
+        distance_meters: itinerary.distance_meters,
+        generalized_cost: itinerary.generalized_cost,
+        steps: [
+          %{
+            relative_direction: "depart",
+            street_name: "pathway",
+            distance_meters: 81.0
+          }
+        ]
+      }
+
+      comparison =
+        Runner.compare(feed, %{from: "A", to: "B"}, fn _, _, _ -> {:ok, oracle_result} end)
+
+      assert comparison.mismatch?
+      assert :steps in comparison.categories
+    end
+
+    test "treats library no_path as a mismatch when the oracle found a route" do
       stops = [
         %{id: "A", name: "A", lat: 40.0, lon: -75.0, location_type: 0, wheelchair_boarding: 1},
         %{id: "B", name: "B", lat: 40.0001, lon: -75.0, location_type: 0, wheelchair_boarding: 1}
@@ -384,14 +437,98 @@ defmodule PathwaysRouter.Dev.Differential.ShrinkerTest do
 
       feed = %{stops: stops, pathways: [], levels: []}
 
+      parent = self()
+
       stub_oracle = fn _, _, _ ->
+        send(parent, :oracle_called)
         {:ok, %{duration_seconds: 60, distance_meters: 80.0, generalized_cost: 100, steps: []}}
       end
 
       comparison = Runner.compare(feed, %{from: "A", to: "B"}, stub_oracle)
 
+      assert comparison.mismatch?
+      assert comparison.categories == [:availability]
+      refute comparison.skipped?
+      assert_received :oracle_called
+    end
+
+    test "skips when both implementations report no route" do
+      stops = [
+        %{id: "A", name: "A", lat: 40.0, lon: -75.0, location_type: 0, wheelchair_boarding: 1},
+        %{id: "B", name: "B", lat: 40.0001, lon: -75.0, location_type: 0, wheelchair_boarding: 1}
+      ]
+
+      feed = %{stops: stops, pathways: [], levels: []}
+
+      comparison =
+        Runner.compare(feed, %{from: "A", to: "B"}, fn _, _, _ -> {:error, "no_route"} end)
+
       assert comparison.skipped?
-      assert comparison.skip_reason != nil
+      assert comparison.skip_reason =~ "both unavailable"
+      refute comparison.mismatch?
+    end
+
+    test "skips OTP unavailability only for a documented D1 endpoint" do
+      stops = [
+        %{id: "A", name: "A", lat: 40.0, lon: -75.0, location_type: 0, wheelchair_boarding: 1},
+        %{
+          id: "N",
+          name: "Node",
+          lat: 40.0001,
+          lon: -75.0,
+          location_type: 3,
+          wheelchair_boarding: 1
+        }
+      ]
+
+      pathways = [
+        %{
+          pathway_id: "PW1",
+          pathway_mode: 1,
+          from_stop_id: "A",
+          to_stop_id: "N",
+          is_bidirectional: 1,
+          traversal_time: 60,
+          length: 80.0
+        }
+      ]
+
+      feed = %{stops: stops, pathways: pathways, levels: []}
+
+      comparison =
+        Runner.compare(feed, %{from: "A", to: "N"}, fn _, _, _ -> {:error, "no_route"} end)
+
+      assert comparison.skipped?
+      assert comparison.skip_reason =~ "(D1)"
+      refute comparison.mismatch?
+    end
+
+    test "treats oracle unavailability at addressable stops as a mismatch" do
+      stops = [
+        %{id: "A", name: "A", lat: 40.0, lon: -75.0, location_type: 0, wheelchair_boarding: 1},
+        %{id: "B", name: "B", lat: 40.0001, lon: -75.0, location_type: 0, wheelchair_boarding: 1}
+      ]
+
+      pathways = [
+        %{
+          pathway_id: "PW1",
+          pathway_mode: 1,
+          from_stop_id: "A",
+          to_stop_id: "B",
+          is_bidirectional: 1,
+          traversal_time: 60,
+          length: 80.0
+        }
+      ]
+
+      feed = %{stops: stops, pathways: pathways, levels: []}
+
+      comparison =
+        Runner.compare(feed, %{from: "A", to: "B"}, fn _, _, _ -> {:error, "no_route"} end)
+
+      assert comparison.mismatch?
+      assert comparison.categories == [:availability]
+      refute comparison.skipped?
     end
   end
 end

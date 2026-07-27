@@ -13,6 +13,7 @@ defmodule PathwaysRouter.Graph.Edge do
             distance: float(),
             steps: integer(),
             slope: float(),
+            angle: float(),
             wheelchair_accessible: boolean(),
             signposted_as: String.t() | nil,
             pathway_id: String.t()
@@ -25,6 +26,7 @@ defmodule PathwaysRouter.Graph.Edge do
       :distance,
       :steps,
       :slope,
+      :angle,
       :wheelchair_accessible,
       :signposted_as,
       :pathway_id
@@ -36,10 +38,11 @@ defmodule PathwaysRouter.Graph.Edge do
 
     @type t :: %__MODULE__{
             from: Vertex.key(),
-            to: Vertex.key()
+            to: Vertex.key(),
+            angle: float()
           }
 
-    defstruct [:from, :to]
+    defstruct [:from, :to, angle: :math.pi()]
   end
 
   defmodule ElevatorHopEdge do

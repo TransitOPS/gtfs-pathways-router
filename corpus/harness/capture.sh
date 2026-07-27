@@ -79,7 +79,7 @@ SERVER_PID=$!
 
 TIMEOUT=120
 ELAPSED=0
-while ! curl -sf -X POST "$GRAPHQL_URL" \
+while ! curl -sf --connect-timeout 1 --max-time 2 -X POST "$GRAPHQL_URL" \
   -H "Content-Type: application/json" \
   -d '{"query":"{ __typename }"}' >/dev/null 2>&1; do
   sleep 1
@@ -146,7 +146,7 @@ print(json.dumps(r))
     }
   }"
 
-  RESPONSE=$(curl -sf -X POST "$GRAPHQL_URL" \
+  RESPONSE=$(curl -sf --connect-timeout 2 --max-time 30 -X POST "$GRAPHQL_URL" \
     -H "Content-Type: application/json" \
     -d "{\"query\": $(echo "$GRAPHQL_QUERY" | python3 -c 'import json,sys; print(json.dumps(sys.stdin.read()))')}") \
     || die "GraphQL query failed for $QUERY_ID"

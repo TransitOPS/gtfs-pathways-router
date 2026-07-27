@@ -22,9 +22,10 @@ defmodule PathwaysRouter.Dev.Differential.Generator do
 
   defp generate_stops(rng, count) do
     Enum.map_reduce(1..count, rng, fn i, rng ->
-      {loc_type, rng} = pick(rng, @location_types)
-      {lat, rng} = uniform_float(rng, 39.0, 41.0)
-      {lon, rng} = uniform_float(rng, -76.0, -74.0)
+      {random_loc_type, rng} = pick(rng, @location_types)
+      loc_type = if i <= 2, do: 0, else: random_loc_type
+      {lat, rng} = uniform_float(rng, 39.999, 40.001)
+      {lon, rng} = uniform_float(rng, -75.001, -74.999)
       {wb, rng} = pick(rng, @wheelchair_values)
       {has_name, rng} = uniform_int(rng, 2)
       {has_code, rng} = uniform_int(rng, 2)
@@ -56,6 +57,7 @@ defmodule PathwaysRouter.Dev.Differential.Generator do
         {from_idx, rng} = uniform_int(rng, length(ids))
         {to_idx, rng} = uniform_int(rng, length(ids))
         to_idx = if to_idx == from_idx, do: rem(from_idx + 1, length(ids)), else: to_idx
+
         {{Enum.at(ids, from_idx), Enum.at(ids, to_idx)}, rng}
         |> then(fn {pair, r} -> {{pair, i}, r} end)
       end)

@@ -31,6 +31,16 @@ defmodule Mix.Tasks.Pathways.DiffTest do
     assert output =~ "Skipped:"
   end
 
+  test "rejects a non-positive count before generating feeds" do
+    System.delete_env("OTP_JAR_PATH")
+    System.delete_env("OTP_JAVA_HOME")
+    Mix.Task.reenable("pathways.diff")
+
+    assert_raise ArgumentError, "count must be a positive integer", fn ->
+      Diff.run(["--count", "0"])
+    end
+  end
+
   test "rejects a configured oracle whose jar name does not match the pin", %{test: test} do
     tmp = Path.join(System.tmp_dir!(), "#{test}_#{System.unique_integer([:positive])}")
     java_home = Path.join(tmp, "bin")
@@ -75,9 +85,15 @@ defmodule Mix.Tasks.Pathways.DiffTest do
     System.put_env("OTP_JAVA_HOME", java_home)
     Mix.Task.reenable("pathways.diff")
 
-    output = capture_io(fn -> Diff.run(["--count", "1"]) end)
+    output =
+      capture_io(fn ->
+        assert_raise Mix.Error, ~r/differential run found \d+ mismatches/, fn ->
+          Diff.run(["--count", "1"])
+        end
+      end)
 
     assert output =~ "Differential Report"
+    assert output =~ "oracle_failure: 30"
   end
 
   defp restore_env(name, nil), do: System.delete_env(name)

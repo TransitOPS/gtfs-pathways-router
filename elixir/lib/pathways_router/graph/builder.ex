@@ -82,6 +82,7 @@ defmodule PathwaysRouter.Graph.Builder do
         distance: distance,
         steps: pw.stair_count,
         slope: pw.max_slope,
+        angle: compute_angle(feed, from_key, to_key),
         wheelchair_accessible: accessible,
         signposted_as: pw.signposted_as,
         pathway_id: pw.pathway_id
@@ -96,6 +97,7 @@ defmodule PathwaysRouter.Graph.Builder do
             distance: distance,
             steps: -pw.stair_count,
             slope: -pw.max_slope,
+            angle: compute_angle(feed, to_key, from_key),
             wheelchair_accessible: accessible,
             signposted_as: pw.reversed_signposted_as,
             pathway_id: pw.pathway_id
@@ -123,6 +125,13 @@ defmodule PathwaysRouter.Graph.Builder do
     end
   end
 
+  defp compute_angle(feed, from_key, to_key) do
+    from_stop = stop_for_key(feed, from_key)
+    to_stop = stop_for_key(feed, to_key)
+
+    Geometry.direction_angle(from_stop.lat, from_stop.lon, to_stop.lat, to_stop.lon)
+  end
+
   defp build_boarding_area_edges(feed, vertex_keys) do
     feed.stops
     |> Enum.filter(fn {_id, stop} -> stop.location_type == 4 end)
@@ -147,7 +156,7 @@ defmodule PathwaysRouter.Graph.Builder do
 
       pk ->
         if MapSet.member?(vertex_keys, pk) do
-          {edges ++ boarding_area_pair(pk, ba_key, id, ba), diags}
+          {edges ++ boarding_area_pair(pk, ba_key, id, ba, feed), diags}
         else
           diag = Diagnostic.new(:warning, :orphan_boarding_area, "stop", id)
           {edges, diags ++ [diag]}
@@ -155,7 +164,7 @@ defmodule PathwaysRouter.Graph.Builder do
     end
   end
 
-  defp boarding_area_pair(pk, ba_key, id, ba) do
+  defp boarding_area_pair(pk, ba_key, id, ba, feed) do
     accessible = ba.wheelchair_boarding == :possible
 
     to_ba = %PathwayEdge{
@@ -165,6 +174,7 @@ defmodule PathwaysRouter.Graph.Builder do
       distance: 0.0,
       steps: 0,
       slope: 0.0,
+      angle: compute_angle(feed, pk, ba_key),
       wheelchair_accessible: accessible,
       signposted_as: nil,
       pathway_id: "boarding_area:" <> id
@@ -177,6 +187,7 @@ defmodule PathwaysRouter.Graph.Builder do
       distance: 0.0,
       steps: 0,
       slope: 0.0,
+      angle: compute_angle(feed, ba_key, pk),
       wheelchair_accessible: accessible,
       signposted_as: nil,
       pathway_id: "boarding_area:" <> id

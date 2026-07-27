@@ -19,6 +19,7 @@ defmodule PathwaysRouter.Itinerary.StepsTest do
       distance: Keyword.get(opts, :distance, 5.0),
       steps: Keyword.get(opts, :steps, 0),
       slope: 0.0,
+      angle: Keyword.get(opts, :angle, 0.0),
       wheelchair_accessible: true,
       signposted_as: Keyword.get(opts, :signposted_as, nil),
       pathway_id: Keyword.get(opts, :pathway_id, "pw-#{from}-#{to}")
@@ -52,7 +53,7 @@ defmodule PathwaysRouter.Itinerary.StepsTest do
 
   describe "ElevatorBoardEdge and ElevatorHopEdge dispatch" do
     @tag contract: ["C84", "C140"]
-    test "produce no step" do
+    test "board falls through to a derived generic step while hop stays silent" do
       board = %ElevatorBoardEdge{from: :entrance, to: :e1}
       hop = %ElevatorHopEdge{from: :e1, to: :e2, travel_time: 5, levels: 1}
       alight = %ElevatorAlightEdge{from: :e2, to: :platform}
@@ -71,8 +72,13 @@ defmodule PathwaysRouter.Itinerary.StepsTest do
 
       steps = Steps.from_states([s0, s1, s2, s3])
 
-      assert length(steps) == 1
-      assert hd(steps).relative_direction == :elevator
+      assert Enum.map(steps, &{&1.relative_direction, &1.street_name}) == [
+               {:depart, "ElevatorBoardEdge"},
+               {:elevator, "elevator"}
+             ]
+
+      assert hd(steps).distance_meters == 0.0
+      assert hd(steps).name_derived?
     end
   end
 
@@ -191,9 +197,9 @@ defmodule PathwaysRouter.Itinerary.StepsTest do
       assert step.relative_direction == :follow_signs
     end
 
-    test "second generic unsignposted step gets :continue" do
-      e1 = pathway_edge(:a, :b, distance: 10.0, signposted_as: "Exit")
-      e2 = pathway_edge(:b, :c, distance: 15.0)
+    test "generic step after signage uses its geometric relative direction" do
+      e1 = pathway_edge(:a, :b, distance: 10.0, signposted_as: "Exit", angle: 0.0)
+      e2 = pathway_edge(:b, :c, distance: 15.0, angle: 2.5)
 
       s0 = %State{vertex: :a, elapsed_ms: 0, weight: 0.0, back_edge: nil, back_state: nil}
       s1 = %State{vertex: :b, elapsed_ms: 10_000, weight: 20.0, back_edge: e1, back_state: s0}
@@ -203,7 +209,46 @@ defmodule PathwaysRouter.Itinerary.StepsTest do
 
       assert length(steps) == 2
       assert Enum.at(steps, 0).relative_direction == :follow_signs
-      assert Enum.at(steps, 1).relative_direction == :depart
+      assert Enum.at(steps, 1).relative_direction == :hard_right
+    end
+
+    test "uses OTP's complete non-roundabout turn thresholds" do
+      cases = [
+        {0.0, :continue},
+        {0.5, :slightly_right},
+        {1.0, :right},
+        {2.5, :hard_right},
+        {3.5, :hard_left},
+        {5.0, :left},
+        {5.8, :slightly_left},
+        {6.1, :continue}
+      ]
+
+      for {angle, expected_direction} <- cases do
+        signposted = pathway_edge(:a, :b, signposted_as: "Exit", angle: 0.0)
+        generic = pathway_edge(:b, :c, angle: angle)
+
+        s0 = %State{vertex: :a, elapsed_ms: 0, weight: 0.0, back_edge: nil, back_state: nil}
+
+        s1 = %State{
+          vertex: :b,
+          elapsed_ms: 10_000,
+          weight: 20.0,
+          back_edge: signposted,
+          back_state: s0
+        }
+
+        s2 = %State{
+          vertex: :c,
+          elapsed_ms: 20_000,
+          weight: 40.0,
+          back_edge: generic,
+          back_state: s1
+        }
+
+        assert List.last(Steps.from_states([s0, s1, s2])).relative_direction ==
+                 expected_direction
+      end
     end
   end
 end

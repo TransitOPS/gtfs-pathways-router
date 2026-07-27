@@ -13,10 +13,12 @@ defmodule PathwaysRouter.CorpusTest do
     end
 
     for path <- @query_files do
-      feed_dir = CorpusLoader.case_feed_dir(path)
+      if CorpusLoader.classify_tier(path) == :synthetic do
+        feed_dir = CorpusLoader.case_feed_dir(path)
 
-      for file <- Path.wildcard(Path.join(feed_dir, "*")) do
-        @external_resource file
+        for file <- Path.wildcard(Path.join(feed_dir, "*")) do
+          @external_resource file
+        end
       end
     end
 
@@ -27,7 +29,6 @@ defmodule PathwaysRouter.CorpusTest do
       execution = CorpusLoader.classify_execution(query)
       contract_items = query["contract_items"]
 
-      feed_dir = CorpusLoader.case_feed_dir(path)
       request = query["request"]
       expected = query["expected"]
 
@@ -43,7 +44,8 @@ defmodule PathwaysRouter.CorpusTest do
         end
       else
         test id do
-          {:ok, feed, _diags} = PathwaysRouter.load_files(unquote(feed_dir))
+          feed_dir = CorpusLoader.case_feed_dir(unquote(path))
+          {:ok, feed, _diags} = PathwaysRouter.load_files(feed_dir)
           {:ok, graph, _diags} = PathwaysRouter.build(feed)
 
           from = unquote(request["from"])

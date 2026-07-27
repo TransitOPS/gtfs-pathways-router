@@ -5,6 +5,7 @@ defmodule Mix.Tasks.Pathways.Diff do
 
   alias PathwaysRouter.Dev.Differential.Runner
   alias PathwaysRouter.Dev.Differential.Shrinker
+  alias PathwaysRouter.Dev.Differential.OTPOracle
 
   @shortdoc "Runs the differential runner comparing library routes against OTP"
   @pin_file Path.expand("../../../../corpus/otp-pin.json", __DIR__)
@@ -21,14 +22,16 @@ defmodule Mix.Tasks.Pathways.Diff do
     shrink? = Keyword.get(opts, :shrink, false)
     corpus_root = Keyword.get(opts, :corpus, default_corpus_root())
 
-    oracle = build_oracle()
+    batch_oracle = build_oracle()
 
-    report = Runner.run(seed: base_seed, count: count, oracle: oracle)
+    report = Runner.run(seed: base_seed, count: count, batch_oracle: batch_oracle)
     Mix.shell().info(Runner.format_report(report))
 
     if shrink? and report.mismatches > 0 do
       shrink_mismatches(report, corpus_root, base_seed)
     end
+
+    ensure_oracle_evidence!(batch_oracle, report)
   end
 
   defp build_oracle do
@@ -42,8 +45,8 @@ defmodule Mix.Tasks.Pathways.Diff do
       {jar, java_home} when is_binary(jar) and is_binary(java_home) ->
         verify_oracle!(jar, java_home)
 
-        fn feed, from, to ->
-          query_otp(feed, from, to, jar, java_home)
+        fn feed, queries ->
+          query_otp(feed, queries, jar, java_home)
         end
 
       _ ->
@@ -84,8 +87,8 @@ defmodule Mix.Tasks.Pathways.Diff do
     end
   end
 
-  defp query_otp(_feed, _from, _to, _jar, _java_home) do
-    {:error, :otp_oracle_not_implemented_in_mix_task}
+  defp query_otp(feed, queries, jar, java_home) do
+    OTPOracle.query_batch(feed, queries, jar, java_home)
   end
 
   defp shrink_mismatches(report, corpus_root, _base_seed) do
@@ -106,9 +109,22 @@ defmodule Mix.Tasks.Pathways.Diff do
   end
 
   defp shrink_one(feed, query, comparison, seed, corpus_root) do
-    oracle = build_oracle()
+    batch_oracle = build_oracle()
 
-    if oracle do
+    if batch_oracle do
+      oracle = fn candidate_feed, from, to ->
+        single_query =
+          query
+          |> Map.put(:from, from)
+          |> Map.put(:to, to)
+
+        case batch_oracle.(candidate_feed, [single_query]) do
+          {:ok, [result]} -> result
+          {:ok, results} -> {:error, {:unexpected_oracle_result_count, length(results)}}
+          {:error, reason} -> {:error, reason}
+        end
+      end
+
       result = Shrinker.shrink(feed, query, oracle)
 
       if result.mismatch? do
@@ -124,5 +140,18 @@ defmodule Mix.Tasks.Pathways.Diff do
 
   defp default_corpus_root do
     Path.expand("../../../../corpus", __DIR__)
+  end
+
+  defp ensure_oracle_evidence!(nil, _report), do: :ok
+
+  defp ensure_oracle_evidence!(_batch_oracle, %{mismatches: mismatches})
+       when mismatches > 0 do
+    Mix.raise("OTP differential run found #{mismatches} mismatches")
+  end
+
+  defp ensure_oracle_evidence!(_batch_oracle, report) do
+    if report.matches == 0 do
+      Mix.raise("configured OTP oracle produced no comparable routes")
+    end
   end
 end

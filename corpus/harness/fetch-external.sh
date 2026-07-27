@@ -28,7 +28,8 @@ if [[ "$URL" == file://* ]]; then
   LOCAL_PATH="${URL#file://}"
   cp "$LOCAL_PATH" "$TMP_DOWNLOAD" || die "failed to copy from $LOCAL_PATH"
 else
-  curl -sfL -o "$TMP_DOWNLOAD" "$URL" || die "download failed: $URL"
+  curl -sfL --connect-timeout 10 --max-time 180 -o "$TMP_DOWNLOAD" "$URL" ||
+    die "download failed: $URL"
 fi
 
 ACTUAL_SHA=$(shasum -a 256 "$TMP_DOWNLOAD" | awk '{print $1}')

@@ -31,7 +31,7 @@ for f in $FILES; do
   case "$f" in
     corpus/cases/external/*)
       case "$f" in
-        *.txt|*.zip|*.csv)
+        *.txt|*.zip|*.csv|*.pbf|*.osm|*.osm.gz)
           VIOLATIONS="$VIOLATIONS\n  $f"
           ;;
       esac
@@ -42,7 +42,7 @@ done
 if [ -n "$VIOLATIONS" ]; then
   printf "external-guard: rejected feed bytes under corpus/cases/external/:"
   printf "$VIOLATIONS\n"
-  printf "\nCommit source.json and query files only. Feed bytes belong in .cache/ (git-ignored).\n"
+  printf "\nCommit source.json and query files only. Publisher bytes belong in a temporary directory.\n"
   exit 1
 fi
 

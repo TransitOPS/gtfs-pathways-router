@@ -3,11 +3,11 @@
   "id": "elevators-unresolvable-level",
   "execution": "library",
   "request": {"from": "UN-A", "to": "UN-B", "wheelchair": false, "preferences": {}},
-  "contract_items": ["C44"],
+  "contract_items": ["C44", "C85"],
   "expected": {
     "source": "hand-computed",
     "distance_tolerance_meters": 0.0,
-    "itinerary": {"duration_seconds": 110, "distance_meters": 0.0, "generalized_cost": 236, "steps": [{"relative_direction": "elevator", "street_name": "elevator", "distance_meters": 0.0}]},
+    "itinerary": {"duration_seconds": 110, "distance_meters": 0.0, "generalized_cost": 236, "steps": [{"relative_direction": "depart", "street_name": "ElevatorBoardEdge", "distance_meters": 0.0}, {"relative_direction": "elevator", "street_name": "elevator", "distance_meters": 0.0}]},
     "error": null
   }
 }

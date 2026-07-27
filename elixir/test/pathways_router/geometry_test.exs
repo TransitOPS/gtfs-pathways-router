@@ -21,4 +21,16 @@ defmodule PathwaysRouter.GeometryTest do
       assert 6371.01 * 1000 === 6_371_010.0
     end
   end
+
+  describe "direction_angle/4" do
+    test "matches OTP's north-clockwise azimuth convention" do
+      assert Geometry.direction_angle(40.0, -75.0, 40.001, -75.0) === 0.0
+
+      assert_in_delta Geometry.direction_angle(40.0, -75.0, 40.0, -74.999),
+                      :math.pi() / 2,
+                      1.0e-15
+
+      assert Geometry.direction_angle(40.0, -75.0, 40.0, -75.0) === :math.pi()
+    end
+  end
 end

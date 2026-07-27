@@ -41,12 +41,12 @@
       "contract_items": ["C64"],
       "straddled_quantity": "abs(slope) - max_slope > 0 penalty activation",
       "input_type": "float",
-      "expected_jump": "penalty path activates (boolean); at 1 ulp the reluctance change is sub-integer and cost stays 120; at slope=0.09 cost jumps to 239",
+      "expected_jump": "penalty path activates (boolean); at 1 ulp the reluctance change is sub-integer and cost stays 120; at slope=0.09 public itinerary cost rounds to 240",
       "values": {
         "below": "7.9999999999999988e-2 (nextafter(0.08, 0))",
         "exact": "0.08 (diff=0.0, not > 0)",
         "above": "8.0000000000000016e-2 (nextafter(0.08, +inf), diff=1.3878e-17)",
-        "clearly_above": "0.09 (observable cost jump 120 -> 239)"
+        "clearly_above": "0.09 (observable public itinerary cost jump 120 -> 240)"
       }
     },
     {
@@ -54,7 +54,7 @@
       "contract_items": ["C57", "C80"],
       "straddled_quantity": "trunc(1000.0 * distance / speed) at integer 1000",
       "input_type": "float",
-      "expected_jump": "time_ms flips from 999 to 1000; cost flips from 1 (weight=1.998) to 2 (weight=2.0)",
+      "expected_jump": "time_ms flips from 999 to 1000; public itinerary cost is 2 on both sides after OTP Cost rounding",
       "values": {
         "below": "1.3299999999999998 (nextafter(1.33, 0), time_ms=999)",
         "exact": "1.33 (1000*d/1.33 = 1000.0 exactly)",
@@ -62,15 +62,15 @@
       }
     },
     {
-      "id": "trunc-generalized-cost",
+      "id": "round-generalized-cost",
       "contract_items": ["C108"],
-      "straddled_quantity": "trunc(weight) at integer 1 (weight = time_ms/1000 * reluctance)",
+      "straddled_quantity": "Cost.costOfSeconds(weight).toSeconds() at the 0.50-second rounding boundary",
       "input_type": "float",
-      "expected_jump": "cost flips from 0 (weight=0.998, time_ms=499) to 1 (weight=1.0, time_ms=500)",
+      "expected_jump": "cost flips from 0 (weight=0.494, time_ms=247) to 1 (weight=0.496, time_ms=248)",
       "values": {
-        "below": "0.66499999999999992 (nextafter(0.665, 0), time_ms=499)",
-        "exact": "0.665 (1000*d/1.33 = 500.0 exactly, weight=1.0)",
-        "above": "0.66500000000000015 (nextafter(0.665, +inf), time_ms=500)"
+        "below": "0.32983999999999997 (nextafter(0.32984, 0), time_ms=247, weight=0.494)",
+        "exact": "0.32984 (1000*d/1.33 = 248.0 exactly, weight=0.496)",
+        "above": "0.3298400000000001 (nextafter(0.32984, +inf), time_ms=248, weight=0.496)"
       }
     },
     {

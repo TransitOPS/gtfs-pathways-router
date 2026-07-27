@@ -41,6 +41,19 @@ defmodule PathwaysRouter.Corpus.ExternalGuardTest do
       assert output =~ "data.csv"
     end
 
+    test "rejects staged OSM bytes under corpus/cases/external/" do
+      {output, exit_code} =
+        System.cmd(
+          "bash",
+          [@guard_script, "--files", "corpus/cases/external/olney/map.osm.pbf"],
+          stderr_to_stdout: true
+        )
+
+      assert exit_code != 0
+      assert output =~ "rejected"
+      assert output =~ "map.osm.pbf"
+    end
+
     test "accepts source.json under corpus/cases/external/" do
       {_output, exit_code} =
         System.cmd("bash", [@guard_script, "--files", "corpus/cases/external/olney/source.json"],

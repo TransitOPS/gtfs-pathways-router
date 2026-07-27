@@ -33,6 +33,21 @@ defmodule PathwaysRouter.Geometry do
     6371.01 * 1000 * :math.atan2(y, x)
   end
 
+  @doc false
+  @spec direction_angle(float(), float(), float(), float()) :: float()
+  def direction_angle(lat1, lon1, lat2, lon2) do
+    cos_lat = :math.cos(to_radians((lat1 + lat2) / 2.0))
+    delta_y = lat2 - lat1
+    delta_x = (lon2 - lon1) * cos_lat
+
+    if abs(delta_x) < 1.0e-10 and abs(delta_y) < 1.0e-10 do
+      :math.pi()
+    else
+      azimuth_degrees = :math.atan2(delta_x, delta_y) * 180.0 / :math.pi()
+      azimuth_degrees * :math.pi() / 180.0
+    end
+  end
+
   defp to_radians(d), do: d * :math.pi() / 180.0
 
   defp p2(a), do: a * a

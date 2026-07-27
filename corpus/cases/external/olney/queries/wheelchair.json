@@ -1,14 +1,138 @@
 {
   "version": 1,
   "id": "olney-wheelchair-32627-to-32156",
-  "execution": "reference-only",
-  "request": {"from": "32627", "to": "32156", "wheelchair": true, "preferences": {}},
-  "contract_items": ["C57"],
+  "execution": "library",
+  "request": {
+    "from": "32627",
+    "to": "32156",
+    "wheelchair": true,
+    "preferences": {}
+  },
+  "contract_items": ["C57", "C141", "C142", "C145", "C146", "C147"],
   "expected": {
-    "source": "otp-capture",
-    "distance_tolerance_meters": 1.0,
-    "itinerary": {"duration_seconds": 324, "distance_meters": null, "generalized_cost": null, "steps": []},
+    "source": "official-septa-gtfs+pinned-otp",
+    "distance_tolerance_meters": 0.01,
+    "itinerary": {
+      "duration_seconds": 324,
+      "distance_meters": 115.92000000000002,
+      "generalized_cost": 679,
+      "steps": [
+        {
+          "relative_direction": "depart",
+          "street_name": "pathway",
+          "distance_meters": 54.169999999999995
+        },
+        {
+          "relative_direction": "follow_signs",
+          "street_name": "Olney Transit Center | Elevator",
+          "distance_meters": 6.93
+        },
+        {
+          "relative_direction": "right",
+          "street_name": "ElevatorBoardEdge",
+          "distance_meters": 0.0
+        },
+        {
+          "relative_direction": "elevator",
+          "street_name": "elevator",
+          "distance_meters": 0.0
+        },
+        {
+          "relative_direction": "right",
+          "street_name": "pathway",
+          "distance_meters": 12.93
+        },
+        {
+          "relative_direction": "follow_signs",
+          "street_name": "B1, B2, B3 Northbound & Southbound",
+          "distance_meters": 15.9
+        },
+        {
+          "relative_direction": "follow_signs",
+          "street_name": "B1, B2, B3 Northbound & Southbound",
+          "distance_meters": 8.37
+        },
+        {
+          "relative_direction": "follow_signs",
+          "street_name": "Northbound B1, B2, B3 | Elevator",
+          "distance_meters": 12.53
+        },
+        {
+          "relative_direction": "slightly_right",
+          "street_name": "ElevatorBoardEdge",
+          "distance_meters": 0.0
+        },
+        {
+          "relative_direction": "elevator",
+          "street_name": "elevator",
+          "distance_meters": 0.0
+        },
+        {
+          "relative_direction": "follow_signs",
+          "street_name": "B2, B3 Northbound Fern Rock Transit Center",
+          "distance_meters": 5.09
+        },
+        {
+          "relative_direction": "hard_right",
+          "street_name": "pathway",
+          "distance_meters": 0.0
+        }
+      ]
+    },
     "error": null
   },
-  "note": "Reference observation only: the pinned publisher archive and member are verified by source.json, but no reproducible station-closure slicer or complete captured distance/cost expectation is committed yet."
+  "step_parity": "exact",
+  "otp_observation": {
+    "provenance": {
+      "commit": "e72f02dcf071292eb5c82e03eb3613a30cf3a9ed",
+      "serialization_version_id": 244,
+      "required_jdk": 21
+    },
+    "duration_seconds": 324,
+    "distance_meters": 115.92,
+    "generalized_cost": 679,
+    "steps": [
+      {"relative_direction": "depart", "street_name": "pathway", "distance_meters": 54.17},
+      {
+        "relative_direction": "follow_signs",
+        "street_name": "Olney Transit Center | Elevator",
+        "distance_meters": 6.93
+      },
+      {
+        "relative_direction": "right",
+        "street_name": "ElevatorBoardEdge",
+        "distance_meters": 0.0
+      },
+      {"relative_direction": "elevator", "street_name": "elevator", "distance_meters": 0.0},
+      {"relative_direction": "right", "street_name": "pathway", "distance_meters": 12.93},
+      {
+        "relative_direction": "follow_signs",
+        "street_name": "B1, B2, B3 Northbound & Southbound",
+        "distance_meters": 15.9
+      },
+      {
+        "relative_direction": "follow_signs",
+        "street_name": "B1, B2, B3 Northbound & Southbound",
+        "distance_meters": 8.37
+      },
+      {
+        "relative_direction": "follow_signs",
+        "street_name": "Northbound B1, B2, B3 | Elevator",
+        "distance_meters": 12.53
+      },
+      {
+        "relative_direction": "slightly_right",
+        "street_name": "ElevatorBoardEdge",
+        "distance_meters": 0.0
+      },
+      {"relative_direction": "elevator", "street_name": "elevator", "distance_meters": 0.0},
+      {
+        "relative_direction": "follow_signs",
+        "street_name": "B2, B3 Northbound Fern Rock Transit Center",
+        "distance_meters": 5.09
+      },
+      {"relative_direction": "hard_right", "street_name": "pathway", "distance_meters": 0.0}
+    ]
+  },
+  "note": "Pinned OTP and the library agree on duration, distance, generalized cost, and the complete wheelchair step sequence, including both derived ElevatorBoardEdge turns."
 }
