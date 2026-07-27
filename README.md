@@ -1,4 +1,4 @@
-# OpenStationTripPlanner
+# GTFS Pathways Router
 
 When a transit agency produces GTFS Pathways data, the team that made it wants to see it work: plan trips through the station, check the signage steps and elevator routing, edit the data, look again. OpenTripPlanner contains the right routing logic for those trips. It is also built to serve one finished feed per process, which makes it hard to check in-progress work or to compare multiple GTFS versions.
 
