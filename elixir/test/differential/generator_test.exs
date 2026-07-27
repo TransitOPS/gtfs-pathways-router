@@ -46,6 +46,74 @@ defmodule PathwaysRouter.Dev.Differential.GeneratorTest do
         assert length(stops) <= 10
       end
     end
+
+    test "sampled feeds exercise the valid identifier alphabet without duplicate entity ids" do
+      sampled_ids =
+        Enum.reduce(1..100, %{stops: [], pathways: [], levels: []}, fn seed, ids ->
+          {stops, pathways, levels} = Generator.random_feed(seed)
+
+          %{
+            stops: ids.stops ++ Enum.map(stops, & &1.id),
+            pathways: ids.pathways ++ Enum.map(pathways, & &1.pathway_id),
+            levels: ids.levels ++ Enum.map(levels, & &1.level_id)
+          }
+        end)
+
+      all_ids = sampled_ids.stops ++ sampled_ids.pathways ++ sampled_ids.levels
+
+      assert Enum.any?(all_ids, &String.contains?(&1, ":"))
+      assert proper_prefix_pair?(all_ids)
+      assert Enum.any?(all_ids, &String.contains?(&1, <<0>>))
+      assert Enum.any?(all_ids, &String.contains?(&1, "é"))
+      assert Enum.any?(all_ids, &String.contains?(&1, "🚇"))
+      assert "" in sampled_ids.stops
+
+      for seed <- 1..100 do
+        {stops, pathways, levels} = Generator.random_feed(seed)
+        stop_ids = Enum.map(stops, & &1.id)
+        pathway_ids = Enum.map(pathways, & &1.pathway_id)
+        level_ids = Enum.map(levels, & &1.level_id)
+
+        assert length(stop_ids) == length(Enum.uniq(stop_ids)), "seed #{seed} duplicated stop ids"
+
+        assert length(pathway_ids) == length(Enum.uniq(pathway_ids)),
+               "seed #{seed} duplicated pathway ids"
+
+        assert Enum.all?(pathway_ids, &(&1 != "")), "seed #{seed} generated a blank pathway id"
+
+        assert Enum.all?(pathways, fn pathway ->
+                 pathway.from_stop_id in stop_ids and pathway.to_stop_id in stop_ids
+               end),
+               "seed #{seed} changed a generated endpoint reference"
+
+        assert Enum.all?(stops, fn stop -> is_nil(stop.level_id) or stop.level_id in level_ids end),
+               "seed #{seed} changed a generated level reference"
+      end
+    end
+
+    test "sampled feeds load, build, and have complete injective sort byte caches" do
+      for seed <- 1..100 do
+        {stops, pathways, levels} = Generator.random_feed(seed)
+        {feed, load_diags} = Loader.load(stops: stops, pathways: pathways, levels: levels)
+        {graph, build_diags} = Builder.build(feed)
+
+        assert Enum.reject(load_diags ++ build_diags, &(&1.severity != :error)) == [],
+               "seed #{seed} produced error diagnostics: #{inspect(load_diags ++ build_diags)}"
+
+        assert Map.keys(graph.sort_bytes) |> MapSet.new() ==
+                 Map.keys(graph.vertices) |> MapSet.new()
+
+        assert map_size(graph.sort_bytes) ==
+                 graph.sort_bytes |> Map.values() |> Enum.uniq() |> length()
+      end
+    end
+  end
+
+  defp proper_prefix_pair?(ids) do
+    Enum.any?(ids, fn short ->
+      short != "" and
+        Enum.any?(ids, fn long -> long != short and String.starts_with?(long, short) end)
+    end)
   end
 
   describe "known symmetric diamond" do

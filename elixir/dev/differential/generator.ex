@@ -4,6 +4,7 @@ defmodule PathwaysRouter.Dev.Differential.Generator do
   @location_types [0, 0, 0, 2, 2, 3, 4]
   @modes [1, 1, 1, 2, 3, 4, 5, 6, 7]
   @wheelchair_values [0, 1, 1, 2]
+  @id_categories [:plain, :colon, :nul, :non_ascii, :astral]
 
   @spec random_feed(integer(), keyword()) :: {[map()], [map()], [map()]}
   def random_feed(seed, opts \\ []) do
@@ -22,6 +23,7 @@ defmodule PathwaysRouter.Dev.Differential.Generator do
 
   defp generate_stops(rng, count) do
     Enum.map_reduce(1..count, rng, fn i, rng ->
+      {id, rng} = identifier(rng, :stop, i)
       {random_loc_type, rng} = pick(rng, @location_types)
       loc_type = if i <= 2, do: 0, else: random_loc_type
       {lat, rng} = uniform_float(rng, 39.999, 40.001)
@@ -31,15 +33,22 @@ defmodule PathwaysRouter.Dev.Differential.Generator do
       {has_code, rng} = uniform_int(rng, 2)
       {has_level, rng} = uniform_int(rng, 3)
 
+      {level_id, rng} =
+        if has_level == 1 do
+          identifier(rng, :level, i)
+        else
+          {nil, rng}
+        end
+
       stop = %{
-        id: "S#{i}",
+        id: id,
         name: if(has_name == 1, do: "Stop #{i}", else: nil),
         code: if(has_code == 1, do: "C#{i}", else: nil),
         lat: Float.round(lat, 6),
         lon: Float.round(lon, 6),
         location_type: loc_type,
         wheelchair_boarding: wb,
-        level_id: if(has_level == 1, do: "L#{rem(i, 3)}", else: nil),
+        level_id: level_id,
         parent_station: nil
       }
 
@@ -63,6 +72,7 @@ defmodule PathwaysRouter.Dev.Differential.Generator do
       end)
 
     Enum.map_reduce(pairs, rng, fn {{from_id, to_id}, i}, rng ->
+      {pathway_id, rng} = identifier(rng, :pathway, i)
       {mode, rng} = pick(rng, @modes)
       {bidir, rng} = uniform_int(rng, 2)
       {time, rng} = uniform_range(rng, 10, 120)
@@ -74,7 +84,7 @@ defmodule PathwaysRouter.Dev.Differential.Generator do
       {max_slope, rng} = uniform_float(rng, 0.0, 0.15)
 
       pathway = %{
-        pathway_id: "PW#{i}",
+        pathway_id: pathway_id,
         pathway_mode: mode,
         from_stop_id: from_id,
         to_stop_id: to_id,
@@ -110,6 +120,39 @@ defmodule PathwaysRouter.Dev.Differential.Generator do
       {level, rng}
     end)
   end
+
+  # The explicit RNG state keeps the differential reproducible without touching global :rand.
+  # Stops reserve the first three source positions for a proper-prefix pair and one empty ID;
+  # all other IDs are a seeded draw from the adversarial alphabet.
+  defp identifier(rng, :stop, 1) do
+    {_category, rng} = pick(rng, @id_categories)
+    {"P1", rng}
+  end
+
+  defp identifier(rng, :stop, 2) do
+    {_category, rng} = pick(rng, @id_categories)
+    {"P1-2", rng}
+  end
+
+  defp identifier(rng, :stop, 3) do
+    {_category, rng} = pick(rng, @id_categories)
+    {"", rng}
+  end
+
+  defp identifier(rng, kind, index) do
+    {category, rng} = pick(rng, @id_categories)
+    {decorate_identifier(kind, category, index), rng}
+  end
+
+  defp decorate_identifier(kind, :plain, index), do: "#{id_prefix(kind)}-#{index}"
+  defp decorate_identifier(kind, :colon, index), do: "#{id_prefix(kind)}:#{index}"
+  defp decorate_identifier(kind, :nul, index), do: "#{id_prefix(kind)}#{<<0>>}#{index}"
+  defp decorate_identifier(kind, :non_ascii, index), do: "#{id_prefix(kind)}-é-#{index}"
+  defp decorate_identifier(kind, :astral, index), do: "#{id_prefix(kind)}-🚇-#{index}"
+
+  defp id_prefix(:stop), do: "S"
+  defp id_prefix(:pathway), do: "PW"
+  defp id_prefix(:level), do: "L"
 
   defp pick(rng, list) do
     {idx, rng} = uniform_int(rng, length(list))
