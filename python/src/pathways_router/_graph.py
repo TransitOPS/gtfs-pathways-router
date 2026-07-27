@@ -52,8 +52,8 @@ from typing import Any, TypeAlias
 
 from ._diagnostics import Diagnostic
 from ._feed import Feed as _Feed
+from ._feed import _Accessibility as _Accessibility  # noqa: F401 - step 8 wiring
 from ._feed import (
-    _Accessibility,
     _LevelRecord,
     _PathwayMode,
     _PathwayRecord,
