@@ -326,7 +326,7 @@ defmodule PathwaysRouter.Graph.Builder do
 
   defp sort_adjacency(adj) do
     Map.new(adj, fn {key, edges} ->
-      {key, Enum.sort_by(edges, &Edge.sort_key/1)}
+      {key, Enum.sort_by(edges, &Edge.sort_bytes/1)}
     end)
   end
 

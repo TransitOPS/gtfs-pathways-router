@@ -2,6 +2,7 @@ defmodule PathwaysRouter.Graph.Edge do
   @moduledoc false
 
   alias PathwaysRouter.Graph.Vertex
+  alias PathwaysRouter.Ordering
 
   defmodule PathwayEdge do
     @moduledoc false
@@ -74,24 +75,20 @@ defmodule PathwaysRouter.Graph.Edge do
           PathwayEdge.t() | ElevatorBoardEdge.t() | ElevatorHopEdge.t() | ElevatorAlightEdge.t()
 
   @doc """
-  Produces a canonical string ordering for deterministic edge traversal.
+  Produces canonical ordering-v1 bytes for deterministic edge traversal.
 
   Edges from the same vertex are visited in this order during search.
   """
-  @spec sort_key(t()) :: String.t()
-  def sort_key(%PathwayEdge{to: to, pathway_id: pid}) do
-    "pathway:" <> Vertex.sort_key(to) <> ":" <> pid
-  end
+  @spec sort_bytes(t()) :: binary()
+  def sort_bytes(%PathwayEdge{from: from, to: to, pathway_id: pathway_id}),
+    do: Ordering.encode_edge({:pathway, from, to, pathway_id})
 
-  def sort_key(%ElevatorBoardEdge{to: to}) do
-    "elevator_board:" <> Vertex.sort_key(to)
-  end
+  def sort_bytes(%ElevatorBoardEdge{from: from, to: to}),
+    do: Ordering.encode_edge({:elevator_board, from, to})
 
-  def sort_key(%ElevatorHopEdge{to: to}) do
-    "elevator_hop:" <> Vertex.sort_key(to)
-  end
+  def sort_bytes(%ElevatorHopEdge{from: from, to: to}),
+    do: Ordering.encode_edge({:elevator_hop, from, to})
 
-  def sort_key(%ElevatorAlightEdge{to: to}) do
-    "elevator_alight:" <> Vertex.sort_key(to)
-  end
+  def sort_bytes(%ElevatorAlightEdge{from: from, to: to}),
+    do: Ordering.encode_edge({:elevator_alight, from, to})
 end

@@ -1,6 +1,8 @@
 defmodule PathwaysRouter.Graph.Vertex do
   @moduledoc false
 
+  alias PathwaysRouter.Ordering
+
   @type key ::
           {:stop, String.t()}
           | {:entrance, String.t()}
@@ -31,18 +33,11 @@ defmodule PathwaysRouter.Graph.Vertex do
   end
 
   @doc """
-  Serializes a vertex key to a canonical string for deterministic ordering.
+  Serializes a vertex key to canonical ordering-v1 bytes for deterministic ordering.
 
-  The priority queue orders by `{weight, sort_key(vertex)}` and outgoing edges
+  The priority queue orders by `{weight, sort_bytes(vertex)}` and outgoing edges
   use this for tie-breaking.
   """
-  @spec sort_key(key()) :: String.t()
-  def sort_key({:stop, id}), do: "stop:" <> id
-  def sort_key({:entrance, id}), do: "entrance:" <> id
-  def sort_key({:pathway_node, id}), do: "pathway_node:" <> id
-  def sort_key({:boarding_area, id}), do: "boarding_area:" <> id
-
-  def sort_key({:elevator_hop, element_key, pathway_id}) do
-    "elevator_hop:" <> sort_key(element_key) <> ":" <> pathway_id
-  end
+  @spec sort_bytes(key()) :: binary()
+  def sort_bytes(key), do: Ordering.encode_vertex(key)
 end

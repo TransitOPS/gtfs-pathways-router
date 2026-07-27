@@ -24,7 +24,7 @@ defmodule PathwaysRouter.Graph.VertexTest do
     end
   end
 
-  describe "sort_key/1" do
+  describe "sort_bytes/1" do
     test "vertex keys sort deterministically" do
       keys = [
         Vertex.element_key(:stop, "s2"),
@@ -34,7 +34,7 @@ defmodule PathwaysRouter.Graph.VertexTest do
         Vertex.element_key(:pathway_node, "n1")
       ]
 
-      sorted = Enum.sort_by(keys, &Vertex.sort_key/1)
+      sorted = Enum.sort_by(keys, &Vertex.sort_bytes/1)
 
       assert sorted == [
                {:boarding_area, "b1"},
@@ -45,17 +45,19 @@ defmodule PathwaysRouter.Graph.VertexTest do
              ]
     end
 
-    test "elevator hop keys produce a distinct canonical string" do
+    test "elevator hop keys produce distinct ordering-v1 bytes" do
       element = Vertex.element_key(:stop, "s1")
       hop = Vertex.elevator_hop_key(element, "pw-1")
 
-      assert Vertex.sort_key(hop) == "elevator_hop:stop:s1:pw-1"
-      assert Vertex.sort_key(hop) != Vertex.sort_key(element)
+      assert Vertex.sort_bytes(hop) ==
+               <<"v", 0, "elevator_hop", 0, "stop", 0, "s1", 0, "pw-1", 0>>
+
+      assert Vertex.sort_bytes(hop) != Vertex.sort_bytes(element)
     end
 
-    test "sort_key is stable across calls" do
+    test "sort_bytes is stable across calls" do
       key = Vertex.element_key(:stop, "s1")
-      assert Vertex.sort_key(key) == Vertex.sort_key(key)
+      assert Vertex.sort_bytes(key) == Vertex.sort_bytes(key)
     end
 
     test "elevator hop keys with different pathways sort distinctly" do
@@ -63,7 +65,14 @@ defmodule PathwaysRouter.Graph.VertexTest do
       hop_a = Vertex.elevator_hop_key(element, "pw-a")
       hop_b = Vertex.elevator_hop_key(element, "pw-b")
 
-      assert Vertex.sort_key(hop_a) < Vertex.sort_key(hop_b)
+      assert Vertex.sort_bytes(hop_a) < Vertex.sort_bytes(hop_b)
+    end
+
+    test "framing separates the Defect-1 legacy colon collision" do
+      first = Vertex.elevator_hop_key(Vertex.element_key(:stop, "A"), "B:C")
+      second = Vertex.elevator_hop_key(Vertex.element_key(:stop, "A:B"), "C")
+
+      assert Vertex.sort_bytes(first) != Vertex.sort_bytes(second)
     end
   end
 

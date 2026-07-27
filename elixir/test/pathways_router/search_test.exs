@@ -36,12 +36,12 @@ defmodule PathwaysRouter.SearchTest do
     out_edges =
       edges
       |> Enum.group_by(& &1.from)
-      |> Map.new(fn {k, es} -> {k, Enum.sort_by(es, &Edge.sort_key/1)} end)
+      |> Map.new(fn {k, es} -> {k, Enum.sort_by(es, &Edge.sort_bytes/1)} end)
 
     in_edges =
       edges
       |> Enum.group_by(& &1.to)
-      |> Map.new(fn {k, es} -> {k, Enum.sort_by(es, &Edge.sort_key/1)} end)
+      |> Map.new(fn {k, es} -> {k, Enum.sort_by(es, &Edge.sort_bytes/1)} end)
 
     %Graph{vertices: vertices, out_edges: out_edges, in_edges: in_edges}
   end

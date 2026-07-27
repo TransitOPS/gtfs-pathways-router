@@ -720,7 +720,7 @@ defmodule PathwaysRouter.Graph.BuilderTest do
   end
 
   describe "adjacency and determinism (INV-004)" do
-    test "out_edges are sorted by Edge.sort_key" do
+    test "out_edges are sorted by Edge.sort_bytes" do
       feed =
         build_feed(
           stops: %{
@@ -737,7 +737,7 @@ defmodule PathwaysRouter.Graph.BuilderTest do
       {graph, _diags} = Builder.build(feed)
 
       edges = graph.out_edges[{:stop, "s1"}]
-      keys = Enum.map(edges, &Edge.sort_key/1)
+      keys = Enum.map(edges, &Edge.sort_bytes/1)
       assert keys == Enum.sort(keys)
     end
 

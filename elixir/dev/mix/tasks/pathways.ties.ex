@@ -35,7 +35,7 @@ defmodule Mix.Tasks.Pathways.Ties do
         {feed, _diags} = Loader.load(stops: stops, pathways: pathways, levels: levels)
         {graph, _build_diags} = Builder.build(feed)
 
-        vertex_keys = Map.keys(graph.vertices) |> Enum.sort_by(&Vertex.sort_key/1)
+        vertex_keys = Map.keys(graph.vertices) |> Enum.sort_by(&Vertex.sort_bytes/1)
 
         for from <- vertex_keys, to <- vertex_keys, from != to do
           query_ties(graph, from, to, prefs)

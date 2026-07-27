@@ -38,7 +38,7 @@ defmodule PathwaysRouter.Search do
         back_state: nil
       }
 
-      queue = :gb_sets.singleton({0.0, Vertex.sort_key(from_key), from_key})
+      queue = :gb_sets.singleton({0.0, Vertex.sort_bytes(from_key), from_key})
       known = %{from_key => initial}
 
       run(graph, to_key, preferences, wheelchair?, queue, known, %{}, %{})
@@ -49,7 +49,7 @@ defmodule PathwaysRouter.Search do
     if :gb_sets.is_empty(queue) do
       {:error, :no_path}
     else
-      {{weight, _sort_key, vertex}, rest} = :gb_sets.take_smallest(queue)
+      {{weight, _sort_bytes, vertex}, rest} = :gb_sets.take_smallest(queue)
       known_state = Map.fetch!(known, vertex)
 
       cond do
@@ -95,7 +95,7 @@ defmodule PathwaysRouter.Search do
     case Map.fetch(known, vertex) do
       :error ->
         known = Map.put(known, vertex, new_state)
-        entry = {new_state.weight, Vertex.sort_key(vertex), vertex}
+        entry = {new_state.weight, Vertex.sort_bytes(vertex), vertex}
         {:gb_sets.add(entry, queue), known, tied}
 
       {:ok, existing} ->
@@ -103,7 +103,7 @@ defmodule PathwaysRouter.Search do
           new_state.weight < existing.weight ->
             known = Map.put(known, vertex, new_state)
             tied = Map.delete(tied, vertex)
-            entry = {new_state.weight, Vertex.sort_key(vertex), vertex}
+            entry = {new_state.weight, Vertex.sort_bytes(vertex), vertex}
             {:gb_sets.add(entry, queue), known, tied}
 
           new_state.weight == existing.weight ->
