@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "id": "olney-coordinate-origin-failure",
+  "execution": "reference-only",
+  "request": {"from": "32627", "to": "32156", "wheelchair": false, "preferences": {}},
+  "contract_items": ["C57"],
+  "expected": {
+    "source": "reference-only",
+    "distance_tolerance_meters": 0.0,
+    "itinerary": null,
+    "error": "COORDINATE_ORIGIN_NOT_SUPPORTED"
+  },
+  "note": "OTP coordinate linking snaps only to street edges, never pathways. D2 provides no coordinate API in this library, so this OTP limitation is recorded as a reference observation, not a library expectation."
+}

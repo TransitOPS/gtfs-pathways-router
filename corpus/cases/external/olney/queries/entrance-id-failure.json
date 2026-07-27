@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "id": "olney-entrance-id-failure",
+  "execution": "reference-only",
+  "request": {"from": "32627", "to": "32156", "wheelchair": false, "preferences": {}},
+  "contract_items": ["C57"],
+  "expected": {
+    "source": "reference-only",
+    "distance_tolerance_meters": 0.0,
+    "itinerary": null,
+    "error": "LOCATION_NOT_FOUND"
+  },
+  "note": "OTP returns LOCATION_NOT_FOUND for entrance IDs (StreetIndex indexes only location_type=0). D1 makes entrances routable in this library, so this OTP failure is recorded as a reference observation, not a library expectation."
+}
