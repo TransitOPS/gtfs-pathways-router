@@ -1,5 +1,10 @@
 defmodule PathwaysRouter.Itinerary do
-  @moduledoc false
+  @moduledoc """
+  The result of a successful `PathwaysRouter.plan/2` call.
+
+  Contains duration, distance, generalized cost, and turn-by-turn signage
+  steps through the station.
+  """
 
   alias PathwaysRouter.Graph.Edge.PathwayEdge
   alias PathwaysRouter.Itinerary.Steps

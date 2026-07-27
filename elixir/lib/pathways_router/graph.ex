@@ -1,5 +1,10 @@
 defmodule PathwaysRouter.Graph do
-  @moduledoc false
+  @moduledoc """
+  The routable station graph produced by `PathwaysRouter.build/1`.
+
+  Passed to `PathwaysRouter.plan/2` for trip planning. Build once per feed
+  version and plan many times against the result.
+  """
 
   alias PathwaysRouter.Graph.{Edge, Vertex}
 
