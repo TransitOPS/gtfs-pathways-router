@@ -299,4 +299,54 @@ describe("loader diagnostics", () => {
     assert.equal(errors.length, 1);
     assert.equal(errors[0].code, "missing_endpoint");
   });
+
+  it("emits ill_formed_id warning and drops stop with unpaired surrogate in stop_id", () => {
+    const bad = stopRow({ stop_id: "\uD800" });
+    const good = stopRow({ stop_id: "S2" });
+    const result = load({ stops: [bad, good], pathways: [] });
+    const diags = result.diagnostics.filter((d) => d.code === "ill_formed_id");
+    assert.equal(diags.length, 1);
+    assert.equal(diags[0].severity, "warning");
+    assert.equal(diags[0].entityType, "stops");
+    assert.equal(diags[0].message, "Entity id is not valid UTF-8");
+  });
+
+  it("emits ill_formed_id warning and drops pathway with unpaired surrogate in pathway_id", () => {
+    const s1 = stopRow({ stop_id: "S1" });
+    const s2 = stopRow({ stop_id: "S2" });
+    const bad = pathwayRow({ pathway_id: "A\uDC00", from_stop_id: "S1", to_stop_id: "S2" });
+    const result = load({ stops: [s1, s2], pathways: [bad] });
+    const diags = result.diagnostics.filter((d) => d.code === "ill_formed_id");
+    assert.equal(diags.length, 1);
+    assert.equal(diags[0].severity, "warning");
+    assert.equal(diags[0].entityType, "pathways");
+  });
+
+  it("emits ill_formed_id warning and drops level with unpaired surrogate in level_id", () => {
+    const bad = levelRow({ level_id: "\uD800" });
+    const good = levelRow({ level_id: "L1" });
+    const result = load({ stops: [], pathways: [], levels: [bad, good] });
+    const diags = result.diagnostics.filter((d) => d.code === "ill_formed_id");
+    assert.equal(diags.length, 1);
+    assert.equal(diags[0].severity, "warning");
+    assert.equal(diags[0].entityType, "levels");
+  });
+
+  it("does not throw for ill-formed IDs and preserves well-formed entities", () => {
+    const bad = stopRow({ stop_id: "\uD800" });
+    const s1 = stopRow({ stop_id: "S1" });
+    const s2 = stopRow({ stop_id: "S2" });
+    const p = pathwayRow({ from_stop_id: "S1", to_stop_id: "S2" });
+    const result = load({ stops: [bad, s1, s2], pathways: [p] });
+    assert.equal(result.diagnostics.filter((d) => d.code === "ill_formed_id").length, 1);
+    assert.equal(result.diagnostics.filter((d) => d.severity === "error").length, 0);
+  });
+
+  it("accepts well-formed astral IDs without diagnostic", () => {
+    const s1 = stopRow({ stop_id: "\u{1F687}A" });
+    const s2 = stopRow({ stop_id: "S2" });
+    const p = pathwayRow({ from_stop_id: "\u{1F687}A", to_stop_id: "S2" });
+    const result = load({ stops: [s1, s2], pathways: [p] });
+    assert.equal(result.diagnostics.filter((d) => d.code === "ill_formed_id").length, 0);
+  });
 });

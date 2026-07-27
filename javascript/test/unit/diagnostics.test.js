@@ -134,4 +134,19 @@ describe("createDiagnostic", () => {
     });
     assert.equal(d.code, "orphan_boarding_area");
   });
+
+  it("produces exact values for ill_formed_id", () => {
+    const d = createDiagnostic({
+      severity: "warning",
+      code: "ill_formed_id",
+      entityType: "stops",
+      entityId: null,
+      message: "Entity id is not valid UTF-8",
+      detail: null,
+    });
+    assert.equal(d.code, "ill_formed_id");
+    assert.equal(d.severity, "warning");
+    assert.equal(d.message, "Entity id is not valid UTF-8");
+    assert.equal(d.entityId, null);
+  });
 });

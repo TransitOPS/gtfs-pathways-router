@@ -349,6 +349,14 @@ function normalizeLevel(row, entityType, index) {
 }
 
 /**
+ * @param {string} id
+ * @returns {boolean}
+ */
+function isWellFormedId(id) {
+  return id.isWellFormed();
+}
+
+/**
  * @param {Map<string, object>} existing
  * @param {string} id
  * @param {object} record
@@ -414,7 +422,18 @@ export function loadFeed(input) {
     validateRowShape(row, "stops", stopIndex, STOP_FIELDS);
     const result = normalizeStop(/** @type {Record<string, unknown>} */ (row), "stops", stopIndex);
     if (result !== null) {
-      insertOrDeduplicate(stops, result.id, result.record, "stops");
+      if (!isWellFormedId(result.id)) {
+        diagnostics.push(createDiagnostic({
+          severity: "warning",
+          code: "ill_formed_id",
+          entityType: "stops",
+          entityId: null,
+          message: "Entity id is not valid UTF-8",
+          detail: null,
+        }));
+      } else {
+        insertOrDeduplicate(stops, result.id, result.record, "stops");
+      }
     }
     stopIndex++;
   }
@@ -425,7 +444,18 @@ export function loadFeed(input) {
     validateRowShape(row, "levels", levelIndex, LEVEL_FIELDS);
     const result = normalizeLevel(/** @type {Record<string, unknown>} */ (row), "levels", levelIndex);
     if (result !== null) {
-      insertOrDeduplicate(levels, result.id, result.record, "levels");
+      if (!isWellFormedId(result.id)) {
+        diagnostics.push(createDiagnostic({
+          severity: "warning",
+          code: "ill_formed_id",
+          entityType: "levels",
+          entityId: null,
+          message: "Entity id is not valid UTF-8",
+          detail: null,
+        }));
+      } else {
+        insertOrDeduplicate(levels, result.id, result.record, "levels");
+      }
     }
     levelIndex++;
   }
@@ -450,6 +480,18 @@ export function loadFeed(input) {
         entityType: "pathways",
         entityId: null,
         message: "pathway has blank pathway_id",
+        detail: null,
+      }));
+      continue;
+    }
+
+    if (!isWellFormedId(id)) {
+      diagnostics.push(createDiagnostic({
+        severity: "warning",
+        code: "ill_formed_id",
+        entityType: "pathways",
+        entityId: null,
+        message: "Entity id is not valid UTF-8",
         detail: null,
       }));
       continue;
