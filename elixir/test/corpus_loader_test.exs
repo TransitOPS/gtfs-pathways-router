@@ -1,7 +1,27 @@
 defmodule PathwaysRouter.CorpusLoaderTest do
   use ExUnit.Case, async: true
 
-  alias PathwaysRouter.CorpusLoader
+  alias PathwaysRouter.{CorpusLoader, Ordering}
+
+  describe "load_otp_pin/1" do
+    test "accepts a pin declaring the current ordering version" do
+      path = temporary_pin!(%{"ordering_version" => Ordering.version()})
+
+      assert {:ok, %{"ordering_version" => version}} = CorpusLoader.load_otp_pin(path)
+      assert version == Ordering.version()
+    end
+
+    test "fails closed for pins with missing or unsupported ordering versions" do
+      missing = temporary_pin!(%{})
+      unsupported = temporary_pin!(%{"ordering_version" => "ordering-v2"})
+
+      assert {:error, missing_reason} = CorpusLoader.load_otp_pin(missing)
+      assert missing_reason =~ "ordering_version"
+
+      assert {:error, unsupported_reason} = CorpusLoader.load_otp_pin(unsupported)
+      assert unsupported_reason =~ "unsupported ordering version"
+    end
+  end
 
   describe "validate_query/1" do
     test "accepts a well-formed version-1 query" do
@@ -168,5 +188,12 @@ defmodule PathwaysRouter.CorpusLoaderTest do
         CorpusLoader.build_preferences(%{"walk" => %{"invented" => 1}})
       end
     end
+  end
+
+  defp temporary_pin!(pin) do
+    path = Path.join(System.tmp_dir!(), "corpus-pin-#{System.unique_integer([:positive])}.json")
+    File.write!(path, Jason.encode!(pin))
+    on_exit(fn -> File.rm(path) end)
+    path
   end
 end

@@ -6,9 +6,10 @@ Two-tier test corpus for the GTFS Pathways Router parity suite.
 
 ```
 corpus/
-  synthetic/       # Tier 1: authored feeds + library queries (parity gate)
-  external/        # Tier 2: publisher metadata + executable/reference queries
+  cases/synthetic/ # Tier 1: authored feeds + library queries (parity gate)
+  cases/external/  # Tier 2: publisher metadata + executable/reference queries
   harness/         # Capture and fetch scripts
+  vectors/         # Versioned ordering conformance vectors
   otp-pin.json     # Immutable oracle identity
 ```
 

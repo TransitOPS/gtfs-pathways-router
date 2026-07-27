@@ -4,8 +4,11 @@ defmodule PathwaysRouter.CorpusTest do
   alias PathwaysRouter.CorpusLoader
 
   @corpus_root Path.expand("../../corpus", __DIR__)
+  @otp_pin Path.join(@corpus_root, "otp-pin.json")
 
   if File.dir?(@corpus_root) do
+    @external_resource @otp_pin
+    {:ok, _pin} = CorpusLoader.load_otp_pin(@otp_pin)
     @query_files CorpusLoader.discover_queries(@corpus_root)
 
     for path <- @query_files do
@@ -47,6 +50,11 @@ defmodule PathwaysRouter.CorpusTest do
           feed_dir = CorpusLoader.case_feed_dir(unquote(path))
           {:ok, feed, _diags} = PathwaysRouter.load_files(feed_dir)
           {:ok, graph, _diags} = PathwaysRouter.build(feed)
+
+          assert MapSet.new(Map.keys(graph.sort_bytes)) == MapSet.new(Map.keys(graph.vertices))
+
+          assert map_size(graph.sort_bytes) ==
+                   MapSet.size(MapSet.new(Map.values(graph.sort_bytes)))
 
           from = unquote(request["from"])
           to = unquote(request["to"])

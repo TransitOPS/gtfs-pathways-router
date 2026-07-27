@@ -1,6 +1,8 @@
 defmodule PathwaysRouter.CorpusLoader do
   @moduledoc false
 
+  alias PathwaysRouter.Ordering
+
   @required_fields ["version", "id", "contract_items", "expected"]
   @preference_categories %{
     "walk" => :walk,
@@ -30,6 +32,34 @@ defmodule PathwaysRouter.CorpusLoader do
     "max_direct_duration" => :max_direct_duration,
     "routing_timeout" => :routing_timeout
   }
+
+  @spec load_otp_pin(Path.t()) :: {:ok, map()} | {:error, String.t()}
+  def load_otp_pin(path) do
+    with {:ok, content} <- File.read(path),
+         {:ok, pin} <- Jason.decode(content),
+         :ok <- validate_otp_pin(pin) do
+      {:ok, pin}
+    else
+      {:error, %Jason.DecodeError{} = error} ->
+        {:error, "JSON parse error: #{Exception.message(error)}"}
+
+      {:error, reason} when is_atom(reason) ->
+        {:error, "file error: #{reason}"}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  defp validate_otp_pin(%{"ordering_version" => version}) when is_binary(version) do
+    if version == Ordering.version() do
+      :ok
+    else
+      {:error, "unsupported ordering version: #{inspect(version)}"}
+    end
+  end
+
+  defp validate_otp_pin(_), do: {:error, "missing ordering_version"}
 
   @spec validate_query(map()) :: {:ok, map()} | {:error, String.t()}
   def validate_query(query) when is_map(query) do
