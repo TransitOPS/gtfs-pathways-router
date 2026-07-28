@@ -1,5 +1,6 @@
 import { PipelineError } from "./contracts.js";
 import { LIMITS } from "./limits.js";
+import { createCrc32 } from "./crc32.js";
 
 /**
  * @typedef {Readonly<{
@@ -169,4 +170,148 @@ export async function readDirectory(blob, budget) {
   }
 
   return entries;
+}
+
+function spansOverlap(a, b) {
+  return a[0] < b[1] && b[0] < a[1];
+}
+
+/**
+ * @param {Blob} blob
+ * @param {Entry} entry
+ * @param {{ chargeSlice(bytes: number): void, chargeOutput(bytes: number, memberTotal: number, compressedSize: number): void }} budget
+ * @param {{ claimedSpans: Array<[number, number]>, directorySpan: [number, number], eocdSpan: [number, number] }} context
+ * @returns {Promise<Uint8Array>}
+ */
+export async function readMember(blob, entry, budget, context) {
+  const headerBytes = await readRange(blob, entry.localOffset, entry.localOffset + 30, budget);
+  const hv = new DataView(headerBytes.buffer, headerBytes.byteOffset, headerBytes.byteLength);
+
+  if (hv.getUint32(0, true) !== 0x04034b50) {
+    throw new PipelineError("zip_local_header_invalid", "Invalid local header signature", {
+      offset: entry.localOffset,
+    });
+  }
+
+  const localMethod = hv.getUint16(8, true);
+  const localNameLen = hv.getUint16(26, true);
+  const localExtraLen = hv.getUint16(28, true);
+
+  const localNameBytes = await readRange(
+    blob,
+    entry.localOffset + 30,
+    entry.localOffset + 30 + localNameLen,
+    budget,
+  );
+
+  if (
+    localNameBytes.length !== entry.nameBytes.length ||
+    !localNameBytes.every((b, i) => b === entry.nameBytes[i])
+  ) {
+    throw new PipelineError("zip_local_central_mismatch", "Local filename differs from central directory", {
+      name: entry.name,
+    });
+  }
+
+  if (localMethod !== entry.method) {
+    throw new PipelineError("zip_local_central_mismatch", "Local method differs from central directory", {
+      name: entry.name,
+      localMethod,
+      centralMethod: entry.method,
+    });
+  }
+
+  const payloadStart = entry.localOffset + 30 + localNameLen + localExtraLen;
+  const payloadEnd = payloadStart + entry.compressedSize;
+
+  if (payloadEnd > blob.size) {
+    throw new PipelineError("zip_payload_out_of_bounds", "Payload extends past archive end", {
+      payloadStart,
+      payloadEnd,
+      size: blob.size,
+    });
+  }
+
+  const payloadSpan = [payloadStart, payloadEnd];
+
+  for (const span of context.claimedSpans) {
+    if (spansOverlap(payloadSpan, span)) {
+      throw new PipelineError("zip_overlapping_spans", "Payload overlaps a claimed span", {
+        payload: payloadSpan,
+        claimed: span,
+      });
+    }
+  }
+
+  if (context.directorySpan[1] > context.directorySpan[0] && spansOverlap(payloadSpan, context.directorySpan)) {
+    throw new PipelineError("zip_overlapping_spans", "Payload overlaps the central directory", {
+      payload: payloadSpan,
+      directory: context.directorySpan,
+    });
+  }
+
+  if (context.eocdSpan[1] > context.eocdSpan[0] && spansOverlap(payloadSpan, context.eocdSpan)) {
+    throw new PipelineError("zip_overlapping_spans", "Payload overlaps the EOCD record", {
+      payload: payloadSpan,
+      eocd: context.eocdSpan,
+    });
+  }
+
+  let output;
+
+  if (entry.method === 0) {
+    output = await readRange(blob, payloadStart, payloadEnd, budget);
+  } else if (entry.method === 8) {
+    const ds = new DecompressionStream("deflate-raw");
+    const source = blob.slice(payloadStart, payloadEnd).stream();
+    const reader = source.pipeThrough(ds).getReader();
+    const chunks = [];
+    let runningTotal = 0;
+
+    try {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        runningTotal += value.length;
+        budget.chargeOutput(value.length, runningTotal, entry.compressedSize);
+        chunks.push(value);
+      }
+    } catch (err) {
+      await reader.cancel();
+      throw err;
+    }
+
+    const total = chunks.reduce((n, c) => n + c.length, 0);
+    output = new Uint8Array(total);
+    let off = 0;
+    for (const c of chunks) {
+      output.set(c, off);
+      off += c.length;
+    }
+  } else {
+    throw new PipelineError("zip_unsupported_method", "Unsupported compression method", {
+      method: entry.method,
+    });
+  }
+
+  const crc = createCrc32();
+  crc.update(output);
+  if (crc.digest() !== entry.crc32) {
+    throw new PipelineError("zip_crc_mismatch", "CRC-32 verification failed", {
+      name: entry.name,
+      expected: entry.crc32,
+      actual: crc.digest(),
+    });
+  }
+
+  if (output.length !== entry.uncompressedSize) {
+    throw new PipelineError("zip_length_mismatch", "Output length differs from declared size", {
+      name: entry.name,
+      expected: entry.uncompressedSize,
+      actual: output.length,
+    });
+  }
+
+  context.claimedSpans.push(payloadSpan);
+  return output;
 }
