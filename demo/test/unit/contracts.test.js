@@ -4,15 +4,25 @@ import assert from "node:assert";
 import { PipelineError } from "../../web/src/contracts.js";
 
 test("toPayload() output has exactly the keys code, message, detail", () => {
-  const err = new PipelineError("zip_bad_eocd", "Invalid EOCD record", { offset: 42 });
+  const err = new PipelineError("zip_bad_eocd", "Invalid EOCD record", {
+    offset: 42,
+  });
   const payload = err.toPayload();
-  assert.deepStrictEqual(Object.keys(payload).sort(), ["code", "detail", "message"]);
+  assert.deepStrictEqual(Object.keys(payload).sort(), [
+    "code",
+    "detail",
+    "message",
+  ]);
 });
 
 test("toPayload() output survives structuredClone deep-equal", () => {
-  const err = new PipelineError("budget_total_output", "Total output exceeded", {
-    bytes: 300_000_000,
-  });
+  const err = new PipelineError(
+    "budget_total_output",
+    "Total output exceeded",
+    {
+      bytes: 300_000_000,
+    },
+  );
   const payload = err.toPayload();
   const cloned = structuredClone(payload);
   assert.deepStrictEqual(cloned, payload);

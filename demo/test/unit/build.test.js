@@ -1,6 +1,13 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, writeFileSync, rmSync, readdirSync, readFileSync, existsSync } from "node:fs";
+import {
+  mkdtempSync,
+  writeFileSync,
+  rmSync,
+  readdirSync,
+  readFileSync,
+  existsSync,
+} from "node:fs";
 import { join, dirname } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
@@ -60,12 +67,18 @@ test("build throws for entry importing node:fs and leaves no partial bundle", as
   await assert.rejects(
     () => build({ outdir: forbiddenOut, entries: [entryFile] }),
     (err) => {
-      assert.ok(err.message.includes("node:"), `error must name the offending input: ${err.message}`);
+      assert.ok(
+        err.message.includes("node:"),
+        `error must name the offending input: ${err.message}`,
+      );
       return true;
     },
   );
 
-  assert.ok(!existsSync(forbiddenOut), "output directory must not exist after failed build");
+  assert.ok(
+    !existsSync(forbiddenOut),
+    "output directory must not exist after failed build",
+  );
   rmSync(tmpEntry, { recursive: true, force: true });
 });
 
@@ -73,7 +86,10 @@ test("build throws for emitted asset containing https:// URL", async () => {
   const tmpEntry = mkdtempSync(join(tmpdir(), "build-remote-"));
   const entryFile = join(tmpEntry, "remote-entry.js");
   const remoteOut = join(tmpEntry, "out");
-  writeFileSync(entryFile, 'const url = "https://example.com/x.js";\nconsole.log(url);\n');
+  writeFileSync(
+    entryFile,
+    'const url = "https://example.com/x.js";\nconsole.log(url);\n',
+  );
 
   await assert.rejects(
     () => build({ outdir: remoteOut, entries: [entryFile] }),
@@ -86,7 +102,10 @@ test("build throws for emitted asset containing https:// URL", async () => {
     },
   );
 
-  assert.ok(!existsSync(remoteOut), "output directory must not exist after failed build");
+  assert.ok(
+    !existsSync(remoteOut),
+    "output directory must not exist after failed build",
+  );
   rmSync(tmpEntry, { recursive: true, force: true });
 });
 

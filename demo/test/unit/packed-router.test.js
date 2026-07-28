@@ -9,7 +9,9 @@ import { packAndInstallRouter } from "../helpers/packed-router.js";
 test("packageDir contains package.json named gtfs-pathways-router", () => {
   const result = packAndInstallRouter();
   try {
-    const pkg = JSON.parse(readFileSync(join(result.packageDir, "package.json"), "utf8"));
+    const pkg = JSON.parse(
+      readFileSync(join(result.packageDir, "package.json"), "utf8"),
+    );
     assert.strictEqual(pkg.name, "gtfs-pathways-router");
   } finally {
     result.cleanup();
@@ -24,11 +26,10 @@ test("importing gtfs-pathways-router from installDir exposes load and build", ()
       "if (typeof mod.load !== 'function') process.exit(1);",
       "if (typeof mod.build !== 'function') process.exit(1);",
     ].join("\n");
-    execFileSync(
-      process.execPath,
-      ["--input-type=module", "-e", script],
-      { cwd: result.installDir, stdio: "pipe" },
-    );
+    execFileSync(process.execPath, ["--input-type=module", "-e", script], {
+      cwd: result.installDir,
+      stdio: "pipe",
+    });
   } finally {
     result.cleanup();
   }
@@ -40,7 +41,11 @@ test("importing gtfs-pathways-router/src/feed.js from installDir rejects", () =>
     assert.throws(() => {
       execFileSync(
         process.execPath,
-        ["--input-type=module", "-e", "await import('gtfs-pathways-router/src/feed.js')"],
+        [
+          "--input-type=module",
+          "-e",
+          "await import('gtfs-pathways-router/src/feed.js')",
+        ],
         { cwd: result.installDir, stdio: "pipe" },
       );
     });

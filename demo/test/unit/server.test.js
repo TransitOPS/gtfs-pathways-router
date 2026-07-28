@@ -1,6 +1,12 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, writeFileSync, mkdirSync, symlinkSync, rmSync } from "node:fs";
+import {
+  mkdtempSync,
+  writeFileSync,
+  mkdirSync,
+  symlinkSync,
+  rmSync,
+} from "node:fs";
 import { join } from "node:path";
 import { tmpdir, networkInterfaces } from "node:os";
 import { startServer } from "../../src/server.js";
@@ -54,7 +60,9 @@ test("binds to 127.0.0.1 only", async () => {
   }
 
   if (nonLoopback) {
-    const res = await fetch(`http://${nonLoopback}:${url.port}/index.html`).catch(() => null);
+    const res = await fetch(
+      `http://${nonLoopback}:${url.port}/index.html`,
+    ).catch(() => null);
     assert.equal(res, null);
   }
 });
@@ -102,7 +110,10 @@ test("200 response carries security headers", async () => {
   assert.equal(res.status, 200);
   const csp = res.headers.get("content-security-policy");
   assert.ok(csp !== null, "CSP header must be present");
-  assert.ok(csp.includes("connect-src 'none'"), "CSP must contain connect-src 'none'");
+  assert.ok(
+    csp.includes("connect-src 'none'"),
+    "CSP must contain connect-src 'none'",
+  );
   assert.equal(res.headers.get("x-content-type-options"), "nosniff");
   assert.equal(res.headers.get("referrer-policy"), "no-referrer");
 });
@@ -117,7 +128,11 @@ test("MIME types map correctly", async () => {
   for (const [path, expected] of cases) {
     const res = await fetch(`${baseUrl}${path}`);
     assert.equal(res.status, 200, `expected 200 for ${path}`);
-    assert.equal(res.headers.get("content-type"), expected, `content-type for ${path}`);
+    assert.equal(
+      res.headers.get("content-type"),
+      expected,
+      `content-type for ${path}`,
+    );
   }
 });
 

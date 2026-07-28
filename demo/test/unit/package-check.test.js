@@ -173,18 +173,32 @@ describe("package-check", () => {
     }
     const noDistPackDir = mkdtempSync(join(tmpdir(), "demo-pkgcheck-nodist-"));
     try {
-      execFileSync("npm", ["pack", "--ignore-scripts", "--pack-destination", noDistPackDir], {
-        cwd: demoRoot,
-        stdio: "pipe",
-      });
-      const tarballs = readdirSync(noDistPackDir).filter((f) => f.endsWith(".tgz"));
+      execFileSync(
+        "npm",
+        ["pack", "--ignore-scripts", "--pack-destination", noDistPackDir],
+        {
+          cwd: demoRoot,
+          stdio: "pipe",
+        },
+      );
+      const tarballs = readdirSync(noDistPackDir).filter((f) =>
+        f.endsWith(".tgz"),
+      );
       assert.equal(tarballs.length, 1);
-      const out = execFileSync("tar", ["-tzf", join(noDistPackDir, tarballs[0])], {
-        encoding: "utf8",
-        stdio: "pipe",
-      });
+      const out = execFileSync(
+        "tar",
+        ["-tzf", join(noDistPackDir, tarballs[0])],
+        {
+          encoding: "utf8",
+          stdio: "pipe",
+        },
+      );
       const noDistMembers = out.split("\n").filter((l) => l.includes("dist/"));
-      assert.equal(noDistMembers.length, 0, "tarball must not contain dist/ when packed without prepack");
+      assert.equal(
+        noDistMembers.length,
+        0,
+        "tarball must not contain dist/ when packed without prepack",
+      );
     } finally {
       rmSync(noDistPackDir, { recursive: true, force: true });
       if (hadDist && distBackup) {

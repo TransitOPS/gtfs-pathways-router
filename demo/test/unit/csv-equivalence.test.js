@@ -7,7 +7,10 @@ import { parse } from "csv-parse/sync";
 
 import { parseCsv } from "../../web/src/csv.js";
 
-const CORPUS_ROOT = resolve(import.meta.dirname, "../../../corpus/cases/synthetic");
+const CORPUS_ROOT = resolve(
+  import.meta.dirname,
+  "../../../corpus/cases/synthetic",
+);
 
 function collectFeedFiles() {
   const cases = readdirSync(CORPUS_ROOT).filter((name) => {
@@ -30,7 +33,13 @@ function collectFeedFiles() {
 
 const REQUIRED_HEADERS = {
   "stops.txt": ["stop_id"],
-  "pathways.txt": ["pathway_id", "from_stop_id", "to_stop_id", "pathway_mode", "is_bidirectional"],
+  "pathways.txt": [
+    "pathway_id",
+    "from_stop_id",
+    "to_stop_id",
+    "pathway_mode",
+    "is_bidirectional",
+  ],
   "levels.txt": ["level_id", "level_index"],
 };
 
@@ -88,7 +97,10 @@ function oracleParse(text, filename) {
 
 test("corpus feed files: parseCsv rows deep-equal csv-parse oracle rows", () => {
   const feedFiles = collectFeedFiles();
-  assert.ok(feedFiles.length >= 9, `expected at least 9 feed files, got ${feedFiles.length}`);
+  assert.ok(
+    feedFiles.length >= 9,
+    `expected at least 9 feed files, got ${feedFiles.length}`,
+  );
 
   for (const { caseName, filename, path } of feedFiles) {
     const bytes = readFileSync(path);
@@ -145,7 +157,9 @@ test("adversarial inputs: both produce deep-equal rows or both fail", () => {
       assert.fail(`${name}: oracle threw but parseCsv returned rows`);
     }
     if (!oracleError && actualError) {
-      assert.fail(`${name}: parseCsv threw but oracle returned rows: ${/** @type {Error} */ (actualError).message}`);
+      assert.fail(
+        `${name}: parseCsv threw but oracle returned rows: ${/** @type {Error} */ (actualError).message}`,
+      );
     }
     assert.deepStrictEqual(actualResult, oracleResult, `${name}: rows differ`);
   }

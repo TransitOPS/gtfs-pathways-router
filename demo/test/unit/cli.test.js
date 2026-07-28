@@ -49,10 +49,15 @@ test("CLI prints URL and exits 0 on SIGTERM", async () => {
   );
 
   let stdout = "";
-  child.stdout.on("data", (d) => { stdout += d; });
+  child.stdout.on("data", (d) => {
+    stdout += d;
+  });
 
   await new Promise((resolveWait, rejectWait) => {
-    const timer = setTimeout(() => rejectWait(new Error("timeout waiting for URL")), 10000);
+    const timer = setTimeout(
+      () => rejectWait(new Error("timeout waiting for URL")),
+      10000,
+    );
     timer.unref();
     child.stdout.on("data", (d) => {
       if (d.toString().includes("http://127.0.0.1:")) {
@@ -89,14 +94,19 @@ test("CLI exits non-zero when port is already bound", async () => {
   );
 
   let stderr = "";
-  child.stderr.on("data", (d) => { stderr += d; });
+  child.stderr.on("data", (d) => {
+    stderr += d;
+  });
 
   const code = await new Promise((res) => {
     child.on("exit", (c) => res(c));
   });
 
   assert.notEqual(code, 0);
-  assert.ok(stderr.includes(String(blockedPort)), `stderr should mention port ${blockedPort}`);
+  assert.ok(
+    stderr.includes(String(blockedPort)),
+    `stderr should mention port ${blockedPort}`,
+  );
 
   await blocker.close();
   rmSync(dist, { recursive: true, force: true });
@@ -104,19 +114,26 @@ test("CLI exits non-zero when port is already bound", async () => {
 
 test("CLI exits 1 when dist/ is absent", async () => {
   const cwd = resolve(CLI_PATH, "../..");
-  const child = spawn(
-    process.execPath,
-    [CLI_PATH, "--no-open"],
-    { cwd, env: { ...process.env, GTFS_DEMO_DIST: join(tmpdir(), "nonexistent-dist-dir") } },
-  );
+  const child = spawn(process.execPath, [CLI_PATH, "--no-open"], {
+    cwd,
+    env: {
+      ...process.env,
+      GTFS_DEMO_DIST: join(tmpdir(), "nonexistent-dist-dir"),
+    },
+  });
 
   let stderr = "";
-  child.stderr.on("data", (d) => { stderr += d; });
+  child.stderr.on("data", (d) => {
+    stderr += d;
+  });
 
   const code = await new Promise((res) => {
     child.on("exit", (c) => res(c));
   });
 
   assert.equal(code, 1);
-  assert.ok(stderr.includes("dist"), "stderr should name the missing bundle directory");
+  assert.ok(
+    stderr.includes("dist"),
+    "stderr should name the missing bundle directory",
+  );
 });

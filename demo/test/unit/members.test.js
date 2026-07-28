@@ -67,7 +67,9 @@ test("two members resolving to stops.txt throw zip_ambiguous_member", async () =
 });
 
 test("a name containing byte 0xE9 throws zip_nonascii_name", async () => {
-  const badName = new Uint8Array([0x73, 0x74, 0x6f, 0x70, 0x73, 0xe9, 0x2e, 0x74, 0x78, 0x74]);
+  const badName = new Uint8Array([
+    0x73, 0x74, 0x6f, 0x70, 0x73, 0xe9, 0x2e, 0x74, 0x78, 0x74,
+  ]);
   const blob = await makeZip([
     { name: badName, data: STOPS, method: 8 },
     { name: "pathways.txt", data: PATHWAYS, method: 8 },
@@ -121,10 +123,12 @@ test("archive with no levels.txt returns bytes.levels === null", async () => {
 });
 
 test("member payload overlapping its central directory throws zip_overlapping_spans", async () => {
-  const blob = await makeMemberOverlapDirectory(await makeZip([
-    { name: "stops.txt", data: STOPS, method: 0 },
-    { name: "pathways.txt", data: PATHWAYS, method: 0 },
-  ]));
+  const blob = await makeMemberOverlapDirectory(
+    await makeZip([
+      { name: "stops.txt", data: STOPS, method: 0 },
+      { name: "pathways.txt", data: PATHWAYS, method: 0 },
+    ]),
+  );
   const budget = createBudget();
   const dir = await readDirectory(blob, budget);
 
@@ -149,10 +153,12 @@ test("stored nested archive resolves with budget.nestedInflated === 0", async ()
 });
 
 test("nested member payload overlapping its central directory throws zip_overlapping_spans", async () => {
-  const inner = await makeMemberOverlapDirectory(await makeZip([
-    { name: "stops.txt", data: STOPS, method: 0 },
-    { name: "pathways.txt", data: PATHWAYS, method: 0 },
-  ]));
+  const inner = await makeMemberOverlapDirectory(
+    await makeZip([
+      { name: "stops.txt", data: STOPS, method: 0 },
+      { name: "pathways.txt", data: PATHWAYS, method: 0 },
+    ]),
+  );
   const outer = await makeZip([
     { name: "feed.zip", data: new Uint8Array(await inner.bytes()), method: 0 },
   ]);
@@ -182,11 +188,17 @@ test("deflated nested archive resolves with budget.nestedInflated > 0", async ()
 test("three levels of nesting throw zip_nesting_too_deep", async () => {
   const innermost = await makeZip(feedMembers());
   const innermostBytes = new Uint8Array(await innermost.bytes());
-  const level2 = await makeZip([{ name: "c.zip", data: innermostBytes, method: 0 }]);
+  const level2 = await makeZip([
+    { name: "c.zip", data: innermostBytes, method: 0 },
+  ]);
   const level2Bytes = new Uint8Array(await level2.bytes());
-  const level1 = await makeZip([{ name: "b.zip", data: level2Bytes, method: 0 }]);
+  const level1 = await makeZip([
+    { name: "b.zip", data: level2Bytes, method: 0 },
+  ]);
   const level1Bytes = new Uint8Array(await level1.bytes());
-  const outer = await makeZip([{ name: "a.zip", data: level1Bytes, method: 0 }]);
+  const outer = await makeZip([
+    { name: "a.zip", data: level1Bytes, method: 0 },
+  ]);
 
   const budget = createBudget();
   const dir = await readDirectory(outer, budget);
@@ -221,8 +233,16 @@ test("two nested archives each containing stops.txt throw zip_ambiguous_nested_a
     { name: "pathways.txt", data: PATHWAYS, method: 8 },
   ]);
   const outer = await makeZip([
-    { name: "feed1.zip", data: new Uint8Array(await inner1.bytes()), method: 0 },
-    { name: "feed2.zip", data: new Uint8Array(await inner2.bytes()), method: 0 },
+    {
+      name: "feed1.zip",
+      data: new Uint8Array(await inner1.bytes()),
+      method: 0,
+    },
+    {
+      name: "feed2.zip",
+      data: new Uint8Array(await inner2.bytes()),
+      method: 0,
+    },
   ]);
   const budget = createBudget();
   const dir = await readDirectory(outer, budget);

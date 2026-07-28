@@ -29,7 +29,10 @@ function makeDoc() {
           this.attributes[name] = String(value);
         },
         get textContent() {
-          return this._text + this.children.map((/** @type {any} */ c) => c.textContent).join("");
+          return (
+            this._text +
+            this.children.map((/** @type {any} */ c) => c.textContent).join("")
+          );
         },
         set textContent(value) {
           this._text = String(value);
@@ -100,9 +103,30 @@ function summary(overrides = {}) {
     sessionId: "s1",
     archiveBytes: 2048,
     members: [
-      { name: "stops.txt", role: "stops", compressedBytes: 512, uncompressedBytes: 1536, method: 8, depth: 0 },
-      { name: "pathways.txt", role: "pathways", compressedBytes: 256, uncompressedBytes: 768, method: 8, depth: 0 },
-      { name: "levels.txt", role: "levels", compressedBytes: 128, uncompressedBytes: 256, method: 8, depth: 0 },
+      {
+        name: "stops.txt",
+        role: "stops",
+        compressedBytes: 512,
+        uncompressedBytes: 1536,
+        method: 8,
+        depth: 0,
+      },
+      {
+        name: "pathways.txt",
+        role: "pathways",
+        compressedBytes: 256,
+        uncompressedBytes: 768,
+        method: 8,
+        depth: 0,
+      },
+      {
+        name: "levels.txt",
+        role: "levels",
+        compressedBytes: 128,
+        uncompressedBytes: 256,
+        method: 8,
+        depth: 0,
+      },
     ],
     rowCounts: { stops: 2, pathways: 1, levels: 0 },
     diagnostics: [],
@@ -131,7 +155,10 @@ test("a diagnostic message containing <script> stays literal text and creates no
   const el = renderDiagnostics(makeDoc(), [diagnostic({ message: payload })]);
 
   assert.equal(findAll(el, "SCRIPT").length, 0);
-  const cell = findFirst(el, (n) => n.tagName === "TD" && n.textContent.includes(payload));
+  const cell = findFirst(
+    el,
+    (n) => n.tagName === "TD" && n.textContent.includes(payload),
+  );
   assert.ok(cell, "a cell carries the literal markup as text");
   assert.equal(cell.textContent, payload);
 });
@@ -155,7 +182,11 @@ test("severity is rendered as text as well as a class", () => {
 });
 
 test("feed_no_pathways maps to the partial state, not the error state", () => {
-  const err = { code: "feed_no_pathways", message: "No pathways member", detail: null };
+  const err = {
+    code: "feed_no_pathways",
+    message: "No pathways member",
+    detail: null,
+  };
   assert.equal(classifyOutcome(err), "partial");
 
   const el = renderProblem(makeDoc(), err);
@@ -163,9 +194,16 @@ test("feed_no_pathways maps to the partial state, not the error state", () => {
   assert.equal(hasClass(el, "state-error"), false);
   assert.match(el.textContent, /no pathways/i);
 
-  const failed = renderProblem(makeDoc(), { code: "zip_truncated", message: "Bad", detail: null });
+  const failed = renderProblem(makeDoc(), {
+    code: "zip_truncated",
+    message: "Bad",
+    detail: null,
+  });
   assert.ok(hasClass(failed, "state-error"));
-  assert.equal(classifyOutcome({ code: "zip_truncated", message: "Bad", detail: null }), "error");
+  assert.equal(
+    classifyOutcome({ code: "zip_truncated", message: "Bad", detail: null }),
+    "error",
+  );
 });
 
 test("byte counts render with tabular formatting and the unit label", () => {
@@ -184,7 +222,11 @@ test("problem messages with markup stay literal text", () => {
     detail: null,
   });
   assert.equal(findAll(el, "IMG").length, 0);
-  assert.ok(findFirst(el, (n) => n.textContent.includes('<img src=x onerror="alert(1)">')));
+  assert.ok(
+    findFirst(el, (n) =>
+      n.textContent.includes('<img src=x onerror="alert(1)">'),
+    ),
+  );
 });
 
 test("the stepper marks prior stages done, the current stage active, in order", () => {
@@ -194,8 +236,10 @@ test("the stepper marks prior stages done, the current stage active, in order", 
 
   const parsingIndex = STAGES.indexOf("parsing");
   items.forEach((item, i) => {
-    if (i < parsingIndex) assert.ok(hasClass(item, "is-done"), `stage ${i} done`);
-    else if (i === parsingIndex) assert.ok(hasClass(item, "is-active"), "current active");
+    if (i < parsingIndex)
+      assert.ok(hasClass(item, "is-done"), `stage ${i} done`);
+    else if (i === parsingIndex)
+      assert.ok(hasClass(item, "is-active"), "current active");
     else {
       assert.equal(hasClass(item, "is-done"), false);
       assert.equal(hasClass(item, "is-active"), false);
@@ -209,7 +253,14 @@ test("the stepper marks prior stages done, the current stage active, in order", 
 test("the summary panel renders members, rows, bytes, timings, and diagnostics text-safely", () => {
   const s = summary({
     members: [
-      { name: "<b>stops.txt</b>", role: "stops", compressedBytes: 512, uncompressedBytes: 1536, method: 8, depth: 0 },
+      {
+        name: "<b>stops.txt</b>",
+        role: "stops",
+        compressedBytes: 512,
+        uncompressedBytes: 1536,
+        method: 8,
+        depth: 0,
+      },
     ],
     diagnostics: [diagnostic()],
   });
@@ -217,8 +268,14 @@ test("the summary panel renders members, rows, bytes, timings, and diagnostics t
 
   assert.equal(findAll(el, "SCRIPT").length, 0);
   assert.equal(findAll(el, "B").length, 0);
-  assert.ok(findFirst(el, (n) => n.textContent === "<script>.zip"), "file name stays literal");
-  assert.ok(findFirst(el, (n) => n.textContent === "<b>stops.txt</b>"), "member name stays literal");
+  assert.ok(
+    findFirst(el, (n) => n.textContent === "<script>.zip"),
+    "file name stays literal",
+  );
+  assert.ok(
+    findFirst(el, (n) => n.textContent === "<b>stops.txt</b>"),
+    "member name stays literal",
+  );
 
   assert.match(el.textContent, /2,048/);
   assert.match(el.textContent, /896/);

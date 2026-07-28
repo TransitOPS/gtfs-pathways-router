@@ -12,8 +12,8 @@
         <p class="masthead-kicker">Local diagnostic</p>
         <h1 class="masthead-title">GTFS Pathways Router</h1>
         <p class="masthead-sub">
-          Inspect the stations, pathways, and levels inside a GTFS feed. Every byte is
-          processed in this browser.
+          Inspect the stations, pathways, and levels inside a GTFS feed. Every
+          byte is processed in this browser.
         </p>
       </div>
     </header>
@@ -31,20 +31,40 @@
         >
           <p id="drop-title" class="drop-title">Drop a GTFS .zip here</p>
           <p id="drop-hint" class="drop-hint">or</p>
-          <button id="choose-feed" class="btn btn-primary" type="button">Choose feed</button>
+          <button id="choose-feed" class="btn btn-primary" type="button">
+            Choose feed
+          </button>
         </div>
-        <input id="feed-file" type="file" accept=".zip,application/zip" hidden />
+        <input
+          id="feed-file"
+          type="file"
+          accept=".zip,application/zip"
+          hidden
+        />
       </section>
 
-      <p id="status" class="visually-hidden" role="status" aria-live="polite"></p>
+      <p
+        id="status"
+        class="visually-hidden"
+        role="status"
+        aria-live="polite"
+      ></p>
 
-      <section id="panel" class="panel-region" aria-label="Confirmation"></section>
+      <section
+        id="panel"
+        class="panel-region"
+        aria-label="Confirmation"
+      ></section>
     </main>
 
     <footer class="footer">
       <div class="wrap footer-inner">
-        <p>Runs entirely on this machine — feed bytes never leave the browser.</p>
-        <p class="footer-note">Requires Chromium 80+, Firefox 113+, or Safari 16.4+.</p>
+        <p>
+          Runs entirely on this machine — feed bytes never leave the browser.
+        </p>
+        <p class="footer-note">
+          Requires Chromium 80+, Firefox 113+, or Safari 16.4+.
+        </p>
       </div>
     </footer>
 

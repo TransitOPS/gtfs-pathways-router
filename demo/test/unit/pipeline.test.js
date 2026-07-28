@@ -77,7 +77,11 @@ test("timings has a numeric entry for every stage plus total", async () => {
   ];
 
   for (const key of stages) {
-    assert.equal(typeof summary.timings[key], "number", `timings.${key} is numeric`);
+    assert.equal(
+      typeof summary.timings[key],
+      "number",
+      `timings.${key} is numeric`,
+    );
   }
 
   const stageSum = stages
@@ -122,7 +126,8 @@ test("onProgress is called once per stage in order before the promise settles", 
 });
 
 test("degraded feed produces diagnostics", async () => {
-  const stops = "stop_id,stop_name,stop_lat,stop_lon,location_type\nA,Stop A,40.0,-75.0,0\n";
+  const stops =
+    "stop_id,stop_name,stop_lat,stop_lon,location_type\nA,Stop A,40.0,-75.0,0\n";
   const pathways =
     "pathway_id,from_stop_id,to_stop_id,pathway_mode,is_bidirectional\nPW1,A,GHOST,1,0\n";
 
@@ -143,11 +148,26 @@ test("64 MiB padding yields summary.bytes.sliced < 1 MiB", async () => {
     padding[i] = i & 0xff;
   }
 
-  const gtfs = await makeGtfsZip("bidirectional");
   const gtfsMembers = [
-    { name: "stops.txt", data: new TextEncoder().encode("stop_id,stop_name,stop_lat,stop_lon,location_type\nA,Entrance A,40.0,-75.0,2\nB,Platform B,40.0,-75.0,0\n"), method: 8 },
-    { name: "pathways.txt", data: new TextEncoder().encode("pathway_id,pathway_mode,from_stop_id,to_stop_id,is_bidirectional,traversal_time,length,stair_count,signposted_as,reversed_signposted_as\nPW-STAIRS,2,A,B,1,45,30.0,12,Stairs Up,Stairs Down\n"), method: 8 },
-    { name: "levels.txt", data: new TextEncoder().encode("level_id,level_index,level_name\n"), method: 8 },
+    {
+      name: "stops.txt",
+      data: new TextEncoder().encode(
+        "stop_id,stop_name,stop_lat,stop_lon,location_type\nA,Entrance A,40.0,-75.0,2\nB,Platform B,40.0,-75.0,0\n",
+      ),
+      method: 8,
+    },
+    {
+      name: "pathways.txt",
+      data: new TextEncoder().encode(
+        "pathway_id,pathway_mode,from_stop_id,to_stop_id,is_bidirectional,traversal_time,length,stair_count,signposted_as,reversed_signposted_as\nPW-STAIRS,2,A,B,1,45,30.0,12,Stairs Up,Stairs Down\n",
+      ),
+      method: 8,
+    },
+    {
+      name: "levels.txt",
+      data: new TextEncoder().encode("level_id,level_index,level_name\n"),
+      method: 8,
+    },
     { name: "stop_times.txt", data: padding, method: 0 },
   ];
 

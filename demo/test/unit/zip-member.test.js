@@ -4,7 +4,12 @@ import { readDirectory, readMember } from "../../web/src/zip.js";
 import { createBudget, LIMITS } from "../../web/src/limits.js";
 import { makeZip } from "../helpers/make-zip.js";
 
-function makeContext(claimedSpans = [], directorySpan = [0, 0], eocdSpan = [0, 0], signal) {
+function makeContext(
+  claimedSpans = [],
+  directorySpan = [0, 0],
+  eocdSpan = [0, 0],
+  signal,
+) {
   return { claimedSpans, directorySpan, eocdSpan, signal };
 }
 
@@ -31,7 +36,9 @@ test("deflated member inflates correctly", async () => {
 });
 
 test("aborted deflated member throws pipeline_cancelled", async () => {
-  const blob = await makeZip([{ name: "cancel.txt", data: "cancel me", method: 8 }]);
+  const blob = await makeZip([
+    { name: "cancel.txt", data: "cancel me", method: 8 },
+  ]);
   const budget = createBudget();
   const entries = await readDirectory(blob, budget);
   const entry = entries.get("cancel.txt");
@@ -39,7 +46,13 @@ test("aborted deflated member throws pipeline_cancelled", async () => {
   controller.abort();
 
   await assert.rejects(
-    () => readMember(blob, entry, budget, makeContext([], [0, 0], [0, 0], controller.signal)),
+    () =>
+      readMember(
+        blob,
+        entry,
+        budget,
+        makeContext([], [0, 0], [0, 0], controller.signal),
+      ),
     (err) => err.code === "pipeline_cancelled",
   );
 });
@@ -48,13 +61,15 @@ test("member with differing local and central extra length extracts correctly", 
   const data = new TextEncoder().encode("extra field test");
   const localExtra = new Uint8Array(12);
   const centralExtra = new Uint8Array(4);
-  const blob = await makeZip([{
-    name: "c.txt",
-    data,
-    method: 0,
-    localExtra,
-    centralExtra,
-  }]);
+  const blob = await makeZip([
+    {
+      name: "c.txt",
+      data,
+      method: 0,
+      localExtra,
+      centralExtra,
+    },
+  ]);
   const budget = createBudget();
   const entries = await readDirectory(blob, budget);
   const entry = entries.get("c.txt");
@@ -65,12 +80,14 @@ test("member with differing local and central extra length extracts correctly", 
 
 test("local filename mismatch throws zip_local_central_mismatch", async () => {
   const data = new TextEncoder().encode("mismatch");
-  const blob = await makeZip([{
-    name: "real.txt",
-    data,
-    method: 0,
-    localNameOverride: "fake.txt",
-  }]);
+  const blob = await makeZip([
+    {
+      name: "real.txt",
+      data,
+      method: 0,
+      localNameOverride: "fake.txt",
+    },
+  ]);
   const budget = createBudget();
   const entries = await readDirectory(blob, budget);
   const entry = entries.get("real.txt");
@@ -83,12 +100,14 @@ test("local filename mismatch throws zip_local_central_mismatch", async () => {
 
 test("local method mismatch throws zip_local_central_mismatch", async () => {
   const data = new TextEncoder().encode("method mismatch");
-  const blob = await makeZip([{
-    name: "d.txt",
-    data,
-    method: 0,
-    localMethodOverride: 8,
-  }]);
+  const blob = await makeZip([
+    {
+      name: "d.txt",
+      data,
+      method: 0,
+      localMethodOverride: 8,
+    },
+  ]);
   const budget = createBudget();
   const entries = await readDirectory(blob, budget);
   const entry = entries.get("d.txt");
@@ -140,13 +159,15 @@ test("payload overlapping EOCD span throws zip_overlapping_spans", async () => {
 
 test("method 9 throws zip_unsupported_method with detail.method === 9", async () => {
   const data = new TextEncoder().encode("unsupported");
-  const blob = await makeZip([{
-    name: "h.txt",
-    data,
-    method: 0,
-    localMethodOverride: 9,
-    methodOverride: 9,
-  }]);
+  const blob = await makeZip([
+    {
+      name: "h.txt",
+      data,
+      method: 0,
+      localMethodOverride: 9,
+      methodOverride: 9,
+    },
+  ]);
   const budget = createBudget();
   const entries = await readDirectory(blob, budget);
   const entry = entries.get("h.txt");
@@ -159,12 +180,14 @@ test("method 9 throws zip_unsupported_method with detail.method === 9", async ()
 
 test("corrupted CRC throws zip_crc_mismatch", async () => {
   const data = new TextEncoder().encode("crc test data");
-  const blob = await makeZip([{
-    name: "i.txt",
-    data,
-    method: 0,
-    crcOverride: 0xdeadbeef,
-  }]);
+  const blob = await makeZip([
+    {
+      name: "i.txt",
+      data,
+      method: 0,
+      crcOverride: 0xdeadbeef,
+    },
+  ]);
   const budget = createBudget();
   const entries = await readDirectory(blob, budget);
   const entry = entries.get("i.txt");
@@ -177,12 +200,14 @@ test("corrupted CRC throws zip_crc_mismatch", async () => {
 
 test("uncompressed size mismatch throws zip_length_mismatch", async () => {
   const data = new TextEncoder().encode("length test data");
-  const blob = await makeZip([{
-    name: "j.txt",
-    data,
-    method: 0,
-    uncompressedSizeOverride: data.length + 100,
-  }]);
+  const blob = await makeZip([
+    {
+      name: "j.txt",
+      data,
+      method: 0,
+      uncompressedSizeOverride: data.length + 100,
+    },
+  ]);
   const budget = createBudget();
   const entries = await readDirectory(blob, budget);
   const entry = entries.get("j.txt");
@@ -201,12 +226,14 @@ test("member exceeding MAX_MEMBER_OUTPUT_BYTES throws budget_member_output", asy
     seed = (seed * 1103515245 + 12345) & 0x7fffffff;
     data[i] = (seed >>> 16) & 0xff;
   }
-  const blob = await makeZip([{
-    name: "big.txt",
-    data,
-    method: 8,
-    uncompressedSizeOverride: 1024,
-  }]);
+  const blob = await makeZip([
+    {
+      name: "big.txt",
+      data,
+      method: 8,
+      uncompressedSizeOverride: 1024,
+    },
+  ]);
   const budget = createBudget();
   const entries = await readDirectory(blob, budget);
   const entry = entries.get("big.txt");

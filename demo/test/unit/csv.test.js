@@ -100,13 +100,20 @@ test("empty input throws csv_missing_header", () => {
 
 test("pathways.txt missing is_bidirectional throws csv_missing_required_header", () => {
   assert.throws(
-    () => parseCsv("pathway_id,from_stop_id,to_stop_id,pathway_mode\nP,A,B,1", "pathways.txt"),
+    () =>
+      parseCsv(
+        "pathway_id,from_stop_id,to_stop_id,pathway_mode\nP,A,B,1",
+        "pathways.txt",
+      ),
     (err) => /** @type {any} */ (err).code === "csv_missing_required_header",
   );
 });
 
 test("returned rows have null prototype and string values including 0 and 40.0", () => {
-  const rows = parseCsv("stop_id,stop_lat,location_type\nS1,40.0,0", "stops.txt");
+  const rows = parseCsv(
+    "stop_id,stop_lat,location_type\nS1,40.0,0",
+    "stops.txt",
+  );
   const row = rows[0];
   assert.strictEqual(Object.getPrototypeOf(row), null);
   assert.strictEqual(typeof row.stop_id, "string");

@@ -17,14 +17,15 @@ export const STAGES = /** @type {ReadonlyArray<PipelineStage>} */ ([
   "building",
 ]);
 
-export const STAGE_LABELS = /** @type {Readonly<Record<PipelineStage, string>>} */ ({
-  "reading-directory": "Reading directory",
-  validating: "Validating",
-  decompressing: "Decompressing",
-  parsing: "Parsing",
-  loading: "Loading",
-  building: "Building",
-});
+export const STAGE_LABELS =
+  /** @type {Readonly<Record<PipelineStage, string>>} */ ({
+    "reading-directory": "Reading directory",
+    validating: "Validating",
+    decompressing: "Decompressing",
+    parsing: "Parsing",
+    loading: "Loading",
+    building: "Building",
+  });
 
 const COUNT_FORMAT = new Intl.NumberFormat("en-US");
 const MS_FORMAT = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
@@ -80,7 +81,12 @@ function renderMeasure(doc, value, unit) {
  */
 export function renderDiagnostics(doc, diagnostics) {
   if (diagnostics.length === 0) {
-    return el(doc, "p", "empty-note", "No diagnostics. The feed parsed cleanly.");
+    return el(
+      doc,
+      "p",
+      "empty-note",
+      "No diagnostics. The feed parsed cleanly.",
+    );
   }
 
   const labels = ["Severity", "Code", "Entity", "Message"];
@@ -95,9 +101,21 @@ export function renderDiagnostics(doc, diagnostics) {
   for (const item of diagnostics) {
     const row = el(doc, "tr", `sev-${item.severity}`);
     const cells = [
-      el(doc, "td", `sev sev-${item.severity}`, item.severity === "error" ? "Error" : "Warning"),
+      el(
+        doc,
+        "td",
+        `sev sev-${item.severity}`,
+        item.severity === "error" ? "Error" : "Warning",
+      ),
       el(doc, "td", "cell-code", item.code),
-      el(doc, "td", null, item.entityId == null ? item.entityType : `${item.entityType} ${item.entityId}`),
+      el(
+        doc,
+        "td",
+        null,
+        item.entityId == null
+          ? item.entityType
+          : `${item.entityType} ${item.entityId}`,
+      ),
       el(doc, "td", null, item.message),
     ];
     cells.forEach((cell, i) => {
@@ -182,7 +200,8 @@ export function renderUnsupported(doc, reason) {
  */
 export function renderStepper(doc, currentStage, done, total) {
   const list = el(doc, "ol", "stepper");
-  const activeIndex = currentStage == null ? STAGES.length : STAGES.indexOf(currentStage);
+  const activeIndex =
+    currentStage == null ? STAGES.length : STAGES.indexOf(currentStage);
 
   STAGES.forEach((stage, i) => {
     const item = el(doc, "li", "stepper-step");
@@ -198,7 +217,12 @@ export function renderStepper(doc, currentStage, done, total) {
     item.appendChild(el(doc, "span", "stepper-label", STAGE_LABELS[stage]));
     if (i === activeIndex && total != null) {
       item.appendChild(
-        el(doc, "span", "stepper-count num", `${COUNT_FORMAT.format(done ?? 0)} of ${COUNT_FORMAT.format(total)}`),
+        el(
+          doc,
+          "span",
+          "stepper-count num",
+          `${COUNT_FORMAT.format(done ?? 0)} of ${COUNT_FORMAT.format(total)}`,
+        ),
       );
     }
     list.appendChild(item);
@@ -279,9 +303,32 @@ export function renderSummaryPanel(doc, summaryData, fileName) {
   rowsBlock.appendChild(el(doc, "h3", "panel-col-title", "Rows"));
   const rowsTable = el(doc, "table", "table");
   const rowsBody = el(doc, "tbody");
-  rowsBody.appendChild(measureRow(doc, "stops", el(doc, "span", "num", COUNT_FORMAT.format(summaryData.rowCounts.stops))));
-  rowsBody.appendChild(measureRow(doc, "pathways", el(doc, "span", "num", COUNT_FORMAT.format(summaryData.rowCounts.pathways))));
-  rowsBody.appendChild(measureRow(doc, "levels", el(doc, "span", "num", COUNT_FORMAT.format(summaryData.rowCounts.levels))));
+  rowsBody.appendChild(
+    measureRow(
+      doc,
+      "stops",
+      el(doc, "span", "num", COUNT_FORMAT.format(summaryData.rowCounts.stops)),
+    ),
+  );
+  rowsBody.appendChild(
+    measureRow(
+      doc,
+      "pathways",
+      el(
+        doc,
+        "span",
+        "num",
+        COUNT_FORMAT.format(summaryData.rowCounts.pathways),
+      ),
+    ),
+  );
+  rowsBody.appendChild(
+    measureRow(
+      doc,
+      "levels",
+      el(doc, "span", "num", COUNT_FORMAT.format(summaryData.rowCounts.levels)),
+    ),
+  );
   rowsTable.appendChild(rowsBody);
   rowsBlock.appendChild(rowsTable);
   numbersCol.appendChild(rowsBlock);
@@ -290,10 +337,26 @@ export function renderSummaryPanel(doc, summaryData, fileName) {
   bytesBlock.appendChild(el(doc, "h3", "panel-col-title", "Bytes"));
   const bytesTable = el(doc, "table", "table");
   const bytesBody = el(doc, "tbody");
-  bytesBody.appendChild(measureRow(doc, "Archive", renderBytes(doc, summaryData.archiveBytes)));
-  bytesBody.appendChild(measureRow(doc, "Sliced", renderBytes(doc, summaryData.bytes.sliced)));
-  bytesBody.appendChild(measureRow(doc, "Decompressed", renderBytes(doc, summaryData.bytes.decompressed)));
-  bytesBody.appendChild(measureRow(doc, "Nested inflated", renderBytes(doc, summaryData.bytes.nestedInflated)));
+  bytesBody.appendChild(
+    measureRow(doc, "Archive", renderBytes(doc, summaryData.archiveBytes)),
+  );
+  bytesBody.appendChild(
+    measureRow(doc, "Sliced", renderBytes(doc, summaryData.bytes.sliced)),
+  );
+  bytesBody.appendChild(
+    measureRow(
+      doc,
+      "Decompressed",
+      renderBytes(doc, summaryData.bytes.decompressed),
+    ),
+  );
+  bytesBody.appendChild(
+    measureRow(
+      doc,
+      "Nested inflated",
+      renderBytes(doc, summaryData.bytes.nestedInflated),
+    ),
+  );
   bytesTable.appendChild(bytesBody);
   bytesBlock.appendChild(bytesTable);
   numbersCol.appendChild(bytesBlock);
@@ -303,9 +366,21 @@ export function renderSummaryPanel(doc, summaryData, fileName) {
   const timingsTable = el(doc, "table", "table");
   const timingsBody = el(doc, "tbody");
   for (const stage of STAGES) {
-    timingsBody.appendChild(measureRow(doc, STAGE_LABELS[stage], renderMeasure(doc, summaryData.timings[stage], "ms")));
+    timingsBody.appendChild(
+      measureRow(
+        doc,
+        STAGE_LABELS[stage],
+        renderMeasure(doc, summaryData.timings[stage], "ms"),
+      ),
+    );
   }
-  timingsBody.appendChild(measureRow(doc, "Total", renderMeasure(doc, summaryData.timings.total, "ms")));
+  timingsBody.appendChild(
+    measureRow(
+      doc,
+      "Total",
+      renderMeasure(doc, summaryData.timings.total, "ms"),
+    ),
+  );
   timingsTable.appendChild(timingsBody);
   timingsBlock.appendChild(timingsTable);
   numbersCol.appendChild(timingsBlock);
@@ -328,14 +403,24 @@ function reset(container) {
 
 /** @param {Document} doc */
 function initPage(doc) {
-  const client = createPipelineClient(new URL("./worker.js", import.meta.url).href);
+  const client = createPipelineClient(
+    new URL("./worker.js", import.meta.url).href,
+  );
 
   const stateRegion = /** @type {HTMLElement} */ (doc.getElementById("state"));
-  const statusRegion = /** @type {HTMLElement} */ (doc.getElementById("status"));
+  const statusRegion = /** @type {HTMLElement} */ (
+    doc.getElementById("status")
+  );
   const panelRegion = /** @type {HTMLElement} */ (doc.getElementById("panel"));
-  const dropTarget = /** @type {HTMLElement} */ (doc.getElementById("drop-target"));
-  const fileInput = /** @type {HTMLInputElement} */ (doc.getElementById("feed-file"));
-  const chooseButton = /** @type {HTMLButtonElement} */ (doc.getElementById("choose-feed"));
+  const dropTarget = /** @type {HTMLElement} */ (
+    doc.getElementById("drop-target")
+  );
+  const fileInput = /** @type {HTMLInputElement} */ (
+    doc.getElementById("feed-file")
+  );
+  const chooseButton = /** @type {HTMLButtonElement} */ (
+    doc.getElementById("choose-feed")
+  );
 
   let generation = 0;
   let sessionId = /** @type {string | null} */ (null);
@@ -389,7 +474,9 @@ function initPage(doc) {
     const title = el(doc, "h2", "loading-title", `Loading ${file.name}`);
     const stepperHost = /** @type {any} */ (el(doc, "div", "stepper-host"));
     stepperHost.appendChild(renderStepper(doc, STAGES[0], null, null));
-    const cancelButton = /** @type {any} */ (el(doc, "button", "btn btn-secondary", "Cancel load"));
+    const cancelButton = /** @type {any} */ (
+      el(doc, "button", "btn btn-secondary", "Cancel load")
+    );
     cancelButton.setAttribute("type", "button");
     cancelButton.addEventListener("click", () => {
       announce("Cancelling load.");
@@ -406,7 +493,9 @@ function initPage(doc) {
       .load(file, (stage, done, total) => {
         if (gen !== generation) return;
         reset(stepperHost);
-        stepperHost.appendChild(renderStepper(doc, /** @type {PipelineStage} */ (stage), done, total));
+        stepperHost.appendChild(
+          renderStepper(doc, /** @type {PipelineStage} */ (stage), done, total),
+        );
       })
       .then((summaryData) => {
         if (gen !== generation) return;
@@ -490,7 +579,10 @@ function initPage(doc) {
     event.preventDefault();
     dropTarget.classList.remove("is-dragover");
     const dragEvent = /** @type {DragEvent} */ (event);
-    const file = dragEvent.dataTransfer && dragEvent.dataTransfer.files && dragEvent.dataTransfer.files[0];
+    const file =
+      dragEvent.dataTransfer &&
+      dragEvent.dataTransfer.files &&
+      dragEvent.dataTransfer.files[0];
     if (file) startLoad(file);
   });
 

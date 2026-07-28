@@ -25,7 +25,13 @@ test.beforeAll(async () => {
 
   execFileSync(
     "npm",
-    ["install", "--no-save", "--ignore-scripts", "--no-package-lock", packed.tarballPath],
+    [
+      "install",
+      "--no-save",
+      "--ignore-scripts",
+      "--no-package-lock",
+      packed.tarballPath,
+    ],
     { cwd: testRoot, stdio: "pipe" },
   );
 
@@ -46,11 +52,24 @@ test.beforeAll(async () => {
   writeFileSync(largeFixturePath, Buffer.from(await largeBlob.arrayBuffer()));
 
   const corruptBlob = await makeZip([
-    { name: "stops.txt", data: "stop_id,stop_name\nS1,Stop One\n", method: 8, crcOverride: 0xdeadbeef },
-    { name: "pathways.txt", data: "pathway_id,from_stop_id,to_stop_id,pathway_mode\nP1,S1,S2,1\n", method: 8, crcOverride: 0xdeadbeef },
+    {
+      name: "stops.txt",
+      data: "stop_id,stop_name\nS1,Stop One\n",
+      method: 8,
+      crcOverride: 0xdeadbeef,
+    },
+    {
+      name: "pathways.txt",
+      data: "pathway_id,from_stop_id,to_stop_id,pathway_mode\nP1,S1,S2,1\n",
+      method: 8,
+      crcOverride: 0xdeadbeef,
+    },
   ]);
   corruptFixturePath = join(fixtureDir, "corrupt.zip");
-  writeFileSync(corruptFixturePath, Buffer.from(await corruptBlob.arrayBuffer()));
+  writeFileSync(
+    corruptFixturePath,
+    Buffer.from(await corruptBlob.arrayBuffer()),
+  );
 });
 
 test.afterAll(async () => {
@@ -72,7 +91,9 @@ test("file-input load renders confirmation panel", async ({ page }) => {
 test("drag-and-drop load renders confirmation panel", async ({ page }) => {
   await page.goto(`${baseUrl}/index.html`);
 
-  const fileBuffer = await import("node:fs").then((fs) => fs.readFileSync(fixturePath));
+  const fileBuffer = await import("node:fs").then((fs) =>
+    fs.readFileSync(fixturePath),
+  );
   const base64 = fileBuffer.toString("base64");
 
   await page.evaluate(
@@ -84,7 +105,11 @@ test("drag-and-drop load renders confirmation panel", async ({ page }) => {
       const dt = new DataTransfer();
       dt.items.add(file);
       const target = document.getElementById("drop-target");
-      const event = new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer: dt });
+      const event = new DragEvent("drop", {
+        bubbles: true,
+        cancelable: true,
+        dataTransfer: dt,
+      });
       target.dispatchEvent(event);
     },
     [base64, "elevators.zip"],
@@ -103,7 +128,14 @@ test("request allowlist", async ({ page }) => {
   await page.setInputFiles("#feed-file", fixturePath);
   await expect(page.locator("#panel .panel")).toBeVisible({ timeout: 15000 });
 
-  const allowedPaths = new Set(["/", "/index.html", "/styles.css", "/main.js", "/worker.js", "/favicon.ico"]);
+  const allowedPaths = new Set([
+    "/",
+    "/index.html",
+    "/styles.css",
+    "/main.js",
+    "/worker.js",
+    "/favicon.ico",
+  ]);
   const origin = new URL(baseUrl).origin;
 
   const appRequests = requests.filter((req) => !req.url().startsWith("blob:"));
@@ -171,10 +203,15 @@ test("cancel during ingestion returns to empty state", async ({ page }) => {
       if (btn) btn.click();
     });
 
-    await expect(page.locator("#state .loading")).toBeHidden({ timeout: 10000 });
+    await expect(page.locator("#state .loading")).toBeHidden({
+      timeout: 10000,
+    });
     await expect(page.locator("#panel .panel")).not.toBeVisible();
     await expect(page.locator("#choose-feed")).toBeEnabled();
-    await expect(page.locator("#drop-target")).toHaveAttribute("aria-disabled", "false");
+    await expect(page.locator("#drop-target")).toHaveAttribute(
+      "aria-disabled",
+      "false",
+    );
   } finally {
     rmSync(tmpDir2, { recursive: true, force: true });
   }
@@ -187,7 +224,10 @@ test("error state and retry", async ({ page }) => {
   await expect(page.locator("#state .problem")).toBeVisible({ timeout: 15000 });
   await expect(page.locator(".problem-title")).toHaveText("Load failed");
   await expect(page.locator("#choose-feed")).toBeEnabled();
-  await expect(page.locator("#drop-target")).toHaveAttribute("aria-disabled", "false");
+  await expect(page.locator("#drop-target")).toHaveAttribute(
+    "aria-disabled",
+    "false",
+  );
 
   const stateText = await page.locator("#state").textContent();
   expect(stateText).not.toContain("    at ");

@@ -110,7 +110,9 @@ export function startServer(options) {
   return new Promise((resolvePromise, rejectPromise) => {
     server.on("error", rejectPromise);
     server.listen(port, host, () => {
-      const addr = /** @type {import("node:net").AddressInfo} */ (server.address());
+      const addr = /** @type {import("node:net").AddressInfo} */ (
+        server.address()
+      );
       const url = `http://${addr.address}:${addr.port}`;
       resolvePromise({
         port: addr.port,

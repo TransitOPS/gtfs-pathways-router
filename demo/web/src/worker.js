@@ -29,7 +29,13 @@ async function handleLoad(request) {
   try {
     const summary = await runPipeline(request.file, {
       onProgress(stage, done, total) {
-        self.postMessage({ id: request.id, event: "progress", stage, done, total });
+        self.postMessage({
+          id: request.id,
+          event: "progress",
+          stage,
+          done,
+          total,
+        });
       },
       signal: controller.signal,
     });
@@ -55,7 +61,11 @@ function handleCancel(request) {
     self.postMessage({
       id: request.id,
       ok: false,
-      error: { code: "session_unknown", message: "Unknown session", detail: null },
+      error: {
+        code: "session_unknown",
+        message: "Unknown session",
+        detail: null,
+      },
     });
   }
 }
@@ -70,7 +80,11 @@ function handleRelease(request) {
     self.postMessage({
       id: request.id,
       ok: false,
-      error: { code: "session_unknown", message: "Unknown session", detail: null },
+      error: {
+        code: "session_unknown",
+        message: "Unknown session",
+        detail: null,
+      },
     });
   }
 }

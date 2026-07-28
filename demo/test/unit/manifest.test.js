@@ -8,8 +8,12 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const demoRoot = join(__dirname, "..", "..");
 const jsRoot = join(demoRoot, "..", "javascript");
 
-const manifest = JSON.parse(readFileSync(join(demoRoot, "package.json"), "utf8"));
-const jsManifest = JSON.parse(readFileSync(join(jsRoot, "package.json"), "utf8"));
+const manifest = JSON.parse(
+  readFileSync(join(demoRoot, "package.json"), "utf8"),
+);
+const jsManifest = JSON.parse(
+  readFileSync(join(jsRoot, "package.json"), "utf8"),
+);
 
 describe("package.json manifest", () => {
   it("files equals the required allowlist", () => {

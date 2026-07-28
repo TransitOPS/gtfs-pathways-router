@@ -39,7 +39,8 @@ try {
     stdio: "pipe",
   });
   const tarballs = readdirSync(packDir).filter((f) => f.endsWith(".tgz"));
-  if (tarballs.length !== 1) throw new Error(`expected 1 tarball, found ${tarballs.length}`);
+  if (tarballs.length !== 1)
+    throw new Error(`expected 1 tarball, found ${tarballs.length}`);
   const tarballPath = join(packDir, tarballs[0]);
 
   console.log(`tarball: ${tarballs[0]}`);
@@ -94,7 +95,10 @@ try {
       const content = readFileSync(extracted, "utf8");
       assertOk(content.startsWith("#!/usr/bin/env node"), "missing shebang");
       const mode = statSync(extracted).mode & 0o777;
-      assertOk((mode & 0o111) === 0o111, `not executable: 0o${mode.toString(8)}`);
+      assertOk(
+        (mode & 0o111) === 0o111,
+        `not executable: 0o${mode.toString(8)}`,
+      );
     } finally {
       rmSync(extractDir, { recursive: true, force: true });
     }
@@ -107,18 +111,28 @@ try {
     cwd: join(repoRoot, "javascript"),
     stdio: "pipe",
   });
-  const routerTarballs = readdirSync(routerPackDir).filter((f) => f.endsWith(".tgz"));
+  const routerTarballs = readdirSync(routerPackDir).filter((f) =>
+    f.endsWith(".tgz"),
+  );
   assertOk(routerTarballs.length === 1, "expected 1 router tarball");
   const routerTarball = join(routerPackDir, routerTarballs[0]);
 
-  execFileSync("npm", ["install", routerTarball, "--ignore-scripts", "--no-package-lock"], {
-    cwd: installDir,
-    stdio: "pipe",
-  });
-  execFileSync("npm", ["install", tarballPath, "--ignore-scripts", "--no-package-lock"], {
-    cwd: installDir,
-    stdio: "pipe",
-  });
+  execFileSync(
+    "npm",
+    ["install", routerTarball, "--ignore-scripts", "--no-package-lock"],
+    {
+      cwd: installDir,
+      stdio: "pipe",
+    },
+  );
+  execFileSync(
+    "npm",
+    ["install", tarballPath, "--ignore-scripts", "--no-package-lock"],
+    {
+      cwd: installDir,
+      stdio: "pipe",
+    },
+  );
 
   await new Promise((resolve, reject) => {
     const child = spawn(
@@ -141,7 +155,10 @@ try {
         urlObserved = true;
         clearTimeout(timeout);
         check("npx prints loopback URL", () => {
-          assertOk(match[0].startsWith("http://127.0.0.1:"), `bad URL: ${match[0]}`);
+          assertOk(
+            match[0].startsWith("http://127.0.0.1:"),
+            `bad URL: ${match[0]}`,
+          );
         });
         child.kill("SIGTERM");
       }
@@ -150,7 +167,9 @@ try {
     child.on("exit", (code) => {
       clearTimeout(timeout);
       if (!urlObserved) {
-        reject(new Error(`exited ${code} without loopback URL, stdout: ${buf}`));
+        reject(
+          new Error(`exited ${code} without loopback URL, stdout: ${buf}`),
+        );
         return;
       }
       check("SIGTERM exits 0", () => {
@@ -179,16 +198,23 @@ try {
       rmSync(distPath, { recursive: true, force: true });
     }
     try {
-      execFileSync("npm", ["pack", "--ignore-scripts", "--pack-destination", noDistDir], {
-        cwd: root,
-        stdio: "pipe",
-      });
+      execFileSync(
+        "npm",
+        ["pack", "--ignore-scripts", "--pack-destination", noDistDir],
+        {
+          cwd: root,
+          stdio: "pipe",
+        },
+      );
       const t = readdirSync(noDistDir).filter((f) => f.endsWith(".tgz"));
       const out = execFileSync("tar", ["-tzf", join(noDistDir, t[0])], {
         encoding: "utf8",
         stdio: "pipe",
       });
-      assertOk(!out.includes("dist/"), "tarball must not contain dist/ without prepack");
+      assertOk(
+        !out.includes("dist/"),
+        "tarball must not contain dist/ without prepack",
+      );
     } finally {
       rmSync(noDistDir, { recursive: true, force: true });
       if (hadDist && backup) {

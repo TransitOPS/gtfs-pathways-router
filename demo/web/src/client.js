@@ -1,18 +1,34 @@
 import { PipelineError } from "./contracts.js";
 
 /**
+ * @typedef {{
+ *   postMessage(message: Record<string, unknown>): void,
+ *   terminate(): void,
+ *   onmessage: ((event: MessageEvent) => void) | null,
+ *   onerror: ((event: ErrorEvent) => void) | null,
+ * }} WorkerLike
+ *
+ * @typedef {Readonly<{
+ *   resolve(value: unknown): void,
+ *   reject(reason: unknown): void,
+ *   onProgress?: (stage: string, done: number, total: number | null) => void,
+ * }>} PendingRequest
+ */
+
+/**
  * @param {string} workerUrl
- * @param {(url: string) => Worker} [createWorker]
+ * @param {(url: string) => WorkerLike} [createWorker]
  */
 export function createPipelineClient(workerUrl, createWorker) {
   let nextId = 1;
   let terminated = false;
 
-  /** @type {Map<number, { resolve: Function, reject: Function, onProgress?: Function }>} */
+  /** @type {Map<number, PendingRequest>} */
   const pending = new Map();
 
-  /** @type {Worker | null} */
+  /** @type {WorkerLike | null} */
   let worker = null;
+  /** @type {PipelineError | null} */
   let workerError = null;
 
   try {
@@ -44,16 +60,26 @@ export function createPipelineClient(workerUrl, createWorker) {
         entry.resolve(msg.result);
       } else {
         entry.reject(
-          new PipelineError(msg.error.code, msg.error.message, msg.error.detail ?? undefined),
+          new PipelineError(
+            msg.error.code,
+            msg.error.message,
+            msg.error.detail ?? undefined,
+          ),
         );
       }
     };
 
     worker.onerror = () => {
-      rejectAll(new PipelineError("worker_terminated", "Worker terminated unexpectedly"));
+      rejectAll(
+        new PipelineError(
+          "worker_terminated",
+          "Worker terminated unexpectedly",
+        ),
+      );
     };
   }
 
+  /** @param {unknown} err */
   function rejectAll(err) {
     for (const entry of pending.values()) {
       entry.reject(err);
@@ -73,6 +99,11 @@ export function createPipelineClient(workerUrl, createWorker) {
     return null;
   }
 
+  /**
+   * @param {Record<string, unknown>} message
+   * @param {(stage: string, done: number, total: number | null) => void} [onProgress]
+   * @returns {Promise<unknown>}
+   */
   function post(message, onProgress) {
     const rejected = guardOrReject();
     if (rejected) return rejected;
@@ -80,7 +111,7 @@ export function createPipelineClient(workerUrl, createWorker) {
     const id = nextId++;
     return new Promise((resolve, reject) => {
       pending.set(id, { resolve, reject, onProgress });
-      worker.postMessage({ ...message, id });
+      if (worker) worker.postMessage({ ...message, id });
     });
   }
 
@@ -91,22 +122,28 @@ export function createPipelineClient(workerUrl, createWorker) {
      * @returns {Promise<import("./contracts.js").PipelineSummary>}
      */
     load(file, onProgress) {
-      return post({ type: "load", file }, onProgress);
+      return /** @type {Promise<import("./contracts.js").PipelineSummary>} */ (
+        post({ type: "load", file }, onProgress)
+      );
     },
 
     /** @param {string} sessionId @returns {Promise<void>} */
     cancel(sessionId) {
-      return post({ type: "cancel", sessionId });
+      return /** @type {Promise<void>} */ (post({ type: "cancel", sessionId }));
     },
 
     /** @param {string} sessionId @returns {Promise<void>} */
     release(sessionId) {
-      return post({ type: "release", sessionId });
+      return /** @type {Promise<void>} */ (
+        post({ type: "release", sessionId })
+      );
     },
 
     /** @returns {Promise<{ deflateRaw: boolean }>} */
     capabilities() {
-      return post({ type: "capabilities" });
+      return /** @type {Promise<{ deflateRaw: boolean }>} */ (
+        post({ type: "capabilities" })
+      );
     },
 
     terminate() {

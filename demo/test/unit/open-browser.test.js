@@ -63,7 +63,9 @@ test("spawn options include detached and stdio ignore, unref is called", async (
   const spawnFn = (cmd, args, opts) => {
     captured = opts;
     const child = fakeChild();
-    child.unref = () => { unrefCalled = true; };
+    child.unref = () => {
+      unrefCalled = true;
+    };
     return child;
   };
   await openBrowser("http://127.0.0.1:9000", "linux", spawnFn);
@@ -73,7 +75,9 @@ test("spawn options include detached and stdio ignore, unref is called", async (
 });
 
 test("spawnFn that throws resolves false without rejecting", async () => {
-  const spawnFn = () => { throw new Error("spawn ENOENT"); };
+  const spawnFn = () => {
+    throw new Error("spawn ENOENT");
+  };
   const result = await openBrowser("http://127.0.0.1:9000", "linux", spawnFn);
   assert.equal(result, false);
 });

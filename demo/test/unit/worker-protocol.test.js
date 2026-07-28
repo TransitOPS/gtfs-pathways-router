@@ -7,7 +7,10 @@ import { packAndInstallRouter } from "../helpers/packed-router.js";
 import { makeGtfsZip, makeZip } from "../helpers/make-zip.js";
 
 const demoDir = resolve(import.meta.dirname, "../..");
-const adapterPath = resolve(import.meta.dirname, "../helpers/worker-adapter.js");
+const adapterPath = resolve(
+  import.meta.dirname,
+  "../helpers/worker-adapter.js",
+);
 
 let router;
 
@@ -95,10 +98,18 @@ test("load produces ordered progress then one ok response with PipelineSummary",
 test("cancel for an in-flight load produces pipeline_cancelled on the load response", async () => {
   const worker = spawnWorker();
 
-  const stops = "stop_id,stop_name,stop_lat,stop_lon,location_type\n" +
-    Array.from({ length: 5000 }, (_, i) => `S${i},Stop ${i},40.0,-75.0,0`).join("\n") + "\n";
-  const pathways = "pathway_id,from_stop_id,to_stop_id,pathway_mode,is_bidirectional\n" +
-    Array.from({ length: 2000 }, (_, i) => `PW${i},S${i},S${i + 1},1,0`).join("\n") + "\n";
+  const stops =
+    "stop_id,stop_name,stop_lat,stop_lon,location_type\n" +
+    Array.from({ length: 5000 }, (_, i) => `S${i},Stop ${i},40.0,-75.0,0`).join(
+      "\n",
+    ) +
+    "\n";
+  const pathways =
+    "pathway_id,from_stop_id,to_stop_id,pathway_mode,is_bidirectional\n" +
+    Array.from({ length: 2000 }, (_, i) => `PW${i},S${i},S${i + 1},1,0`).join(
+      "\n",
+    ) +
+    "\n";
 
   const file = await makeZip([
     { name: "stops.txt", data: stops, method: 8 },
@@ -109,8 +120,12 @@ test("cancel for an in-flight load produces pipeline_cancelled on the load respo
   const cancelMessages = [];
   let loadDone = null;
   let cancelDone = null;
-  const loadPromise = new Promise((r) => { loadDone = r; });
-  const cancelPromise = new Promise((r) => { cancelDone = r; });
+  const loadPromise = new Promise((r) => {
+    loadDone = r;
+  });
+  const cancelPromise = new Promise((r) => {
+    cancelDone = r;
+  });
 
   worker.on("message", (msg) => {
     if (msg.id === 1) {

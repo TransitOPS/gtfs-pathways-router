@@ -47,7 +47,9 @@ test("stored member round-trips byte-identically", async () => {
 });
 
 test("deflated member inflates back to its input", async () => {
-  const input = new TextEncoder().encode("The quick brown fox jumps over the lazy dog. ".repeat(20));
+  const input = new TextEncoder().encode(
+    "The quick brown fox jumps over the lazy dog. ".repeat(20),
+  );
   const blob = await makeZip([{ name: "fox.txt", data: input, method: 8 }]);
   const bytes = await blobToUint8(blob);
 
@@ -65,10 +67,9 @@ test("deflated member inflates back to its input", async () => {
 test("comment of length 65535 appears at archive end and total size matches", async () => {
   const comment = new Uint8Array(65535).fill(0x41);
   const payload = new Uint8Array([1, 2, 3]);
-  const blob = await makeZip(
-    [{ name: "a.bin", data: payload, method: 0 }],
-    { comment },
-  );
+  const blob = await makeZip([{ name: "a.bin", data: payload, method: 0 }], {
+    comment,
+  });
   const bytes = await blobToUint8(blob);
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 
@@ -85,7 +86,8 @@ test("comment of length 65535 appears at archive end and total size matches", as
   const extraLen = view.getUint16(28, true);
   const localHeaderSize = 30 + nameLen + extraLen;
   const centralEntrySize = 46 + nameLen;
-  const expectedTotal = localHeaderSize + payload.length + centralEntrySize + 22 + 65535;
+  const expectedTotal =
+    localHeaderSize + payload.length + centralEntrySize + 22 + 65535;
   assert.strictEqual(bytes.length, expectedTotal);
 });
 
@@ -113,7 +115,10 @@ test("localExtra and centralExtra of different lengths produce different header 
 
   const centralNameLen = view.getUint16(centralOffset + 28, true);
   const centralExtraStart = centralOffset + 46 + centralNameLen;
-  const centralExtraBytes = bytes.slice(centralExtraStart, centralExtraStart + 8);
+  const centralExtraBytes = bytes.slice(
+    centralExtraStart,
+    centralExtraStart + 8,
+  );
   assert.deepStrictEqual(centralExtraBytes, centralExtra);
 });
 

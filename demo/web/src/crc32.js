@@ -11,6 +11,7 @@ export function createCrc32() {
   let crc = 0xffffffff;
 
   return {
+    /** @param {Uint8Array} chunk */
     update(chunk) {
       for (let i = 0; i < chunk.length; i++) {
         crc = TABLE[(crc ^ chunk[i]) & 0xff] ^ (crc >>> 8);

@@ -65,9 +65,27 @@ test("progress message reaches only the callback of its own request", async () =
   const id1 = worker.posted[0].id;
   const id2 = worker.posted[1].id;
 
-  worker.respond({ id: id1, event: "progress", stage: "parsing", done: 1, total: 6 });
-  worker.respond({ id: id2, event: "progress", stage: "building", done: 3, total: 6 });
-  worker.respond({ id: id1, event: "progress", stage: "loading", done: 2, total: 6 });
+  worker.respond({
+    id: id1,
+    event: "progress",
+    stage: "parsing",
+    done: 1,
+    total: 6,
+  });
+  worker.respond({
+    id: id2,
+    event: "progress",
+    stage: "building",
+    done: 3,
+    total: 6,
+  });
+  worker.respond({
+    id: id1,
+    event: "progress",
+    stage: "loading",
+    done: 2,
+    total: 6,
+  });
 
   worker.respond({ id: id1, ok: true, result: { sessionId: "s1" } });
   worker.respond({ id: id2, ok: true, result: { sessionId: "s2" } });
@@ -168,13 +186,21 @@ test("cancel and release post correct message shapes", async () => {
 
   const pCancel = client.cancel("sess-1");
   const cancelId = worker.posted[0].id;
-  assert.deepEqual(worker.posted[0], { id: cancelId, type: "cancel", sessionId: "sess-1" });
+  assert.deepEqual(worker.posted[0], {
+    id: cancelId,
+    type: "cancel",
+    sessionId: "sess-1",
+  });
   worker.respond({ id: cancelId, ok: true, result: null });
   await pCancel;
 
   const pRelease = client.release("sess-2");
   const releaseId = worker.posted[1].id;
-  assert.deepEqual(worker.posted[1], { id: releaseId, type: "release", sessionId: "sess-2" });
+  assert.deepEqual(worker.posted[1], {
+    id: releaseId,
+    type: "release",
+    sessionId: "sess-2",
+  });
   worker.respond({ id: releaseId, ok: true, result: null });
   await pRelease;
 });

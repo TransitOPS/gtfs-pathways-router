@@ -18,21 +18,21 @@ reports the members found, row counts, library diagnostics, and stage timings.
 
 ### Options
 
-| Flag | Effect |
-| --- | --- |
+| Flag         | Effect                                    |
+| ------------ | ----------------------------------------- |
 | `--port <n>` | Bind a specific port (default: ephemeral) |
-| `--no-open` | Print the URL without launching a browser |
+| `--no-open`  | Print the URL without launching a browser |
 
 ## Tested browser matrix
 
-| Engine | Status |
-| --- | --- |
+| Engine   | Status |
+| -------- | ------ |
 | Chromium | Tested |
-| Firefox | Tested |
-| WebKit | Tested |
+| Firefox  | Tested |
+| WebKit   | Tested |
 
 ## Consumer, not a port
 
-This package is a *consumer* of `gtfs-pathways-router`. It is not an implementation of
+This package is a _consumer_ of `gtfs-pathways-router`. It is not an implementation of
 `CONTRACT.md`, publishes no contract rows, vectors, or corpus expectations, and is not
 release-gated on `corpus/` parity.

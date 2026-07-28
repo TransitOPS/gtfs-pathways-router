@@ -14,7 +14,9 @@ test("CRC-32 of '123456789' is 0xCBF43926", () => {
 });
 
 test("chunked updates produce the same digest as one call", () => {
-  const data = new TextEncoder().encode("The quick brown fox jumps over the lazy dog");
+  const data = new TextEncoder().encode(
+    "The quick brown fox jumps over the lazy dog",
+  );
 
   const single = createCrc32();
   single.update(data);

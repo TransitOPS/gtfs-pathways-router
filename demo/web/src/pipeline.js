@@ -44,7 +44,13 @@ export async function runPipeline(file, options = {}) {
   checkAbort();
   if (onProgress) onProgress(STAGES[1], 2, STAGES.length);
   t0 = performance.now();
-  const { members, bytes } = await selectMembers(file, directory, budget, 0, signal);
+  const { members, bytes } = await selectMembers(
+    file,
+    directory,
+    budget,
+    0,
+    signal,
+  );
   timings[STAGES[1]] = performance.now() - t0;
 
   checkAbort();
@@ -55,9 +61,15 @@ export async function runPipeline(file, options = {}) {
   checkAbort();
   if (onProgress) onProgress(STAGES[3], 4, STAGES.length);
   t0 = performance.now();
-  const stops = bytes.stops ? parseCsv(decodeUtf8Strict(bytes.stops), "stops.txt") : [];
-  const pathways = bytes.pathways ? parseCsv(decodeUtf8Strict(bytes.pathways), "pathways.txt") : [];
-  const levels = bytes.levels ? parseCsv(decodeUtf8Strict(bytes.levels), "levels.txt") : [];
+  const stops = bytes.stops
+    ? parseCsv(decodeUtf8Strict(bytes.stops), "stops.txt")
+    : [];
+  const pathways = bytes.pathways
+    ? parseCsv(decodeUtf8Strict(bytes.pathways), "pathways.txt")
+    : [];
+  const levels = bytes.levels
+    ? parseCsv(decodeUtf8Strict(bytes.levels), "levels.txt")
+    : [];
   timings[STAGES[3]] = performance.now() - t0;
 
   checkAbort();

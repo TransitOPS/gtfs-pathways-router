@@ -36,7 +36,8 @@ test("crossing MAX_MEMBER_OUTPUT_BYTES throws with code budget_member_output", (
   const half = 64 * 1024 * 1024;
   budget.chargeOutput(half, half, compressed);
   assert.throws(
-    () => budget.chargeOutput(1, LIMITS.MAX_MEMBER_OUTPUT_BYTES + 1, compressed),
+    () =>
+      budget.chargeOutput(1, LIMITS.MAX_MEMBER_OUTPUT_BYTES + 1, compressed),
     (err) => {
       assert.ok(err instanceof PipelineError);
       assert.strictEqual(err.code, "budget_member_output");

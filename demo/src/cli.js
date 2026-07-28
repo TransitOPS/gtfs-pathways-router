@@ -45,8 +45,9 @@ export async function main(argv) {
     return 1;
   }
 
-  const distPath = process.env.GTFS_DEMO_DIST
-    ?? fileURLToPath(new URL("../dist", import.meta.url));
+  const distPath =
+    process.env.GTFS_DEMO_DIST ??
+    fileURLToPath(new URL("../dist", import.meta.url));
 
   if (!existsSync(distPath)) {
     process.stderr.write(`error: missing bundle at ${distPath}\n`);
@@ -57,7 +58,10 @@ export async function main(argv) {
   try {
     handle = await startServer({ root: distPath, port: args.port });
   } catch (err) {
-    if (/** @type {NodeJS.ErrnoException} */ (err).code === "EADDRINUSE" && args.port !== 0) {
+    if (
+      /** @type {NodeJS.ErrnoException} */ (err).code === "EADDRINUSE" &&
+      args.port !== 0
+    ) {
       process.stderr.write(`error: port ${args.port} is already in use\n`);
       return 1;
     }

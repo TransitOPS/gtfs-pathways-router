@@ -8,7 +8,9 @@ import { makeZip } from "../helpers/make-zip.js";
 
 test("archive with a 65,535-byte comment parses", async () => {
   const comment = new Uint8Array(65535).fill(0x41);
-  const blob = await makeZip([{ name: "a.txt", data: "hello", method: 0 }], { comment });
+  const blob = await makeZip([{ name: "a.txt", data: "hello", method: 0 }], {
+    comment,
+  });
   const budget = createBudget();
   const dir = await readDirectory(blob, budget);
   assert.strictEqual(dir.size, 1);
@@ -21,7 +23,9 @@ test("comment containing 0x06054b50 parses to the true EOCD", async () => {
   comment[51] = 0x4b;
   comment[52] = 0x05;
   comment[53] = 0x06;
-  const blob = await makeZip([{ name: "b.txt", data: "world", method: 0 }], { comment });
+  const blob = await makeZip([{ name: "b.txt", data: "world", method: 0 }], {
+    comment,
+  });
   const budget = createBudget();
   const dir = await readDirectory(blob, budget);
   assert.strictEqual(dir.size, 1);
@@ -46,7 +50,9 @@ test("EOCD whose comment length does not reach the archive end throws zip_bad_eo
 });
 
 test("non-zero disk number throws zip_multi_disk", async () => {
-  const blob = await makeZip([{ name: "d.txt", data: "x", method: 0 }], { diskNumber: 1 });
+  const blob = await makeZip([{ name: "d.txt", data: "x", method: 0 }], {
+    diskNumber: 1,
+  });
   const budget = createBudget();
   await assert.rejects(
     () => readDirectory(blob, budget),
@@ -77,7 +83,9 @@ test("directory offset past the archive end throws zip_directory_out_of_bounds",
 });
 
 test("directory extending into the EOCD throws zip_directory_out_of_bounds", async () => {
-  const blob = await makeZip([{ name: "eocd-overlap.txt", data: "x", method: 0 }]);
+  const blob = await makeZip([
+    { name: "eocd-overlap.txt", data: "x", method: 0 },
+  ]);
   const bytes = new Uint8Array(await blob.bytes());
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const eocdOffset = bytes.length - 22;
@@ -98,7 +106,9 @@ test("directory extending into the EOCD throws zip_directory_out_of_bounds", asy
 });
 
 test("entryCountOverride disagreeing with records throws zip_directory_inconsistent", async () => {
-  const blob = await makeZip([{ name: "f.txt", data: "x", method: 0 }], { entryCountOverride: 5 });
+  const blob = await makeZip([{ name: "f.txt", data: "x", method: 0 }], {
+    entryCountOverride: 5,
+  });
   const budget = createBudget();
   await assert.rejects(
     () => readDirectory(blob, budget),
@@ -111,7 +121,9 @@ test("entryCountOverride disagreeing with records throws zip_directory_inconsist
 });
 
 test("Zip64 sentinel entry count throws zip_zip64_unsupported", async () => {
-  const blob = await makeZip([{ name: "g.txt", data: "x", method: 0 }], { entryCountOverride: 0xffff });
+  const blob = await makeZip([{ name: "g.txt", data: "x", method: 0 }], {
+    entryCountOverride: 0xffff,
+  });
   const budget = createBudget();
   await assert.rejects(
     () => readDirectory(blob, budget),
@@ -160,7 +172,9 @@ test("Zip64 sentinel directory offset throws zip_zip64_unsupported", async () =>
 });
 
 test("general purpose bit 0 set throws zip_encrypted", async () => {
-  const blob = await makeZip([{ name: "j.txt", data: "x", method: 0, flagOverride: 1 }]);
+  const blob = await makeZip([
+    { name: "j.txt", data: "x", method: 0, flagOverride: 1 },
+  ]);
   const budget = createBudget();
   await assert.rejects(
     () => readDirectory(blob, budget),
@@ -187,10 +201,9 @@ test("archive larger than MAX_ARCHIVE_BYTES throws budget_archive with budget.sl
 });
 
 test("declared entry count above MAX_ENTRIES throws budget_entries", async () => {
-  const blob = await makeZip(
-    [{ name: "k.txt", data: "x", method: 0 }],
-    { entryCountOverride: LIMITS.MAX_ENTRIES + 1 },
-  );
+  const blob = await makeZip([{ name: "k.txt", data: "x", method: 0 }], {
+    entryCountOverride: LIMITS.MAX_ENTRIES + 1,
+  });
   const budget = createBudget();
   await assert.rejects(
     () => readDirectory(blob, budget),
@@ -205,12 +218,16 @@ test("declared entry count above MAX_ENTRIES throws budget_entries", async () =>
 test("flat 3-member archive budget.sliced is below EOCD_SEARCH_BYTES + directory size + 64", async () => {
   const blob = await makeZip([
     { name: "stops.txt", data: "stop_id,stop_name\n1,A\n", method: 0 },
-    { name: "pathways.txt", data: "pathway_id,from_stop_id,to_stop_id\n1,1,2\n", method: 0 },
+    {
+      name: "pathways.txt",
+      data: "pathway_id,from_stop_id,to_stop_id\n1,1,2\n",
+      method: 0,
+    },
     { name: "levels.txt", data: "level_id,level_index\n1,0\n", method: 0 },
   ]);
   const budget = createBudget();
   const dir = await readDirectory(blob, budget);
   assert.strictEqual(dir.size, 3);
-  const directorySize = (46 + 9) + (46 + 12) + (46 + 10);
+  const directorySize = 46 + 9 + (46 + 12) + (46 + 10);
   assert.ok(budget.sliced < LIMITS.EOCD_SEARCH_BYTES + directorySize + 64);
 });

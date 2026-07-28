@@ -49,7 +49,10 @@ export function parseCsv(text, filename) {
     records = parseRecords(text);
   } catch (err) {
     if (err instanceof PipelineError) throw err;
-    throw new PipelineError("csv_malformed", /** @type {Error} */ (err).message);
+    throw new PipelineError(
+      "csv_malformed",
+      /** @type {Error} */ (err).message,
+    );
   }
 
   if (records.length === 0) {
@@ -248,7 +251,10 @@ function validateHeader(header, filename) {
   const seen = new Set();
   for (const cell of header) {
     if (seen.has(cell)) {
-      throw new PipelineError("csv_duplicate_header", `Duplicate header: ${cell}`);
+      throw new PipelineError(
+        "csv_duplicate_header",
+        `Duplicate header: ${cell}`,
+      );
     }
     seen.add(cell);
   }
