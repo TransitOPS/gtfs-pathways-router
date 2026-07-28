@@ -5,13 +5,14 @@ import { search } from "../../src/search.js";
 import { load, build } from "../../src/index.js";
 import { DEFAULT_PREFERENCES } from "../../src/preferences.js";
 import { unwrapGraph } from "../../src/graph.js";
-import { compareBytes, encodeVertexKey } from "../../src/ordering.js";
+import { compareBytes } from "../../src/ordering.js";
 import { contract } from "../helpers/contract.js";
 
 contract(["C92", "C93", "C94", "C132", "C134"], "search.test.js");
 import { stopRow, pathwayRow } from "../helpers/feed-builder.js";
 import { bytesToHex } from "../helpers/projections.js";
 
+/** @param {any[]} stops @param {any[]} pathways @param {any[]} [levels] */
 function buildGraph(stops, pathways, levels = []) {
   const { feed } = load({ stops, pathways, levels });
   const { graph } = build(feed);
@@ -37,10 +38,18 @@ function simpleGraph() {
   );
 }
 
+/**
+ * @param {any} graphRecord
+ * @param {string} fromId
+ * @param {string} toId
+ * @param {any} preferences
+ * @param {boolean} wheelchair
+ */
 function exhaustiveReference(graphRecord, fromId, toId, preferences, wheelchair) {
   const vertices = graphRecord.vertices;
   const adjacency = graphRecord.adjacency;
 
+  /** @type {Map<string, any>} */
   const vertexByKey = new Map();
   for (const [, v] of vertices) {
     vertexByKey.set(bytesToHex(v.sortBytes), v);
@@ -53,6 +62,7 @@ function exhaustiveReference(graphRecord, fromId, toId, preferences, wheelchair)
   const fromHex = bytesToHex(fromVertex.sortBytes);
   const toHex = bytesToHex(toVertex.sortBytes);
 
+  /** @type {Map<string, any>} */
   const best = new Map();
   best.set(fromHex, { weight: 0, elapsedMs: 0n, prev: null, edge: null, vertex: fromVertex });
 
@@ -61,6 +71,7 @@ function exhaustiveReference(graphRecord, fromId, toId, preferences, wheelchair)
   while (queue.length > 0) {
     queue.sort((a, b) => a.weight - b.weight || a.hex.localeCompare(b.hex));
     const current = queue.shift();
+    if (!current) continue;
 
     if (current.weight > best.get(current.hex).weight) continue;
 
@@ -109,6 +120,7 @@ function exhaustiveReference(graphRecord, fromId, toId, preferences, wheelchair)
   return { states, weight: destState.weight };
 }
 
+/** @param {any} edge @param {any} state @param {any} preferences @param {any} options */
 function traverseEdgeRef(edge, state, preferences, options) {
   const kind = edge.kind;
 
@@ -127,6 +139,7 @@ function traverseEdgeRef(edge, state, preferences, options) {
   return null;
 }
 
+/** @param {any} edge @param {any} state @param {any} preferences @param {any} options */
 function traversePathwayRef(edge, state, preferences, options) {
   const prefs = preferences;
   let timeMs;
@@ -169,6 +182,7 @@ function traversePathwayRef(edge, state, preferences, options) {
   return { weight: state.weight + 1.0, elapsedMs: state.elapsedMs };
 }
 
+/** @param {any} state @param {any} preferences */
 function traverseElevatorBoardRef(state, preferences) {
   const prefs = preferences;
   const time = prefs.elevator.boardSlackSeconds;
@@ -178,6 +192,7 @@ function traverseElevatorBoardRef(state, preferences) {
   return { weight: state.weight + weightDelta, elapsedMs: state.elapsedMs + timeMs };
 }
 
+/** @param {any} edge @param {any} state @param {any} preferences @param {any} options */
 function traverseElevatorHopRef(edge, state, preferences, options) {
   const prefs = preferences;
   let accessibilityCost = 0;

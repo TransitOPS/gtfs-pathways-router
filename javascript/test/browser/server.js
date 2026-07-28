@@ -2,6 +2,7 @@ import { createServer } from "node:http";
 import { readFileSync, existsSync, realpathSync } from "node:fs";
 import { join, extname, resolve, sep } from "node:path";
 
+/** @type {Record<string, string>} */
 const MIME = {
   ".js": "text/javascript",
   ".mjs": "text/javascript",
@@ -9,13 +10,31 @@ const MIME = {
   ".json": "application/json",
 };
 
+/**
+ * @typedef {{
+ *   port: number,
+ *   base: string,
+ *   requests: string[],
+ *   close: () => Promise<void>,
+ * }} TestServer
+ */
+
+/**
+ * @param {{
+ *   packageDir: string,
+ *   installDir: string,
+ *   extraRoutes?: Record<string, string>,
+ * }} options
+ * @returns {Promise<TestServer>}
+ */
 export function startServer({ packageDir, installDir, extraRoutes = {} }) {
+  /** @type {string[]} */
   const requests = [];
 
   const decimalDir = join(installDir, "node_modules", "decimal.js");
 
   const server = createServer((req, res) => {
-    const url = new URL(req.url, "http://localhost");
+    const url = new URL(req.url ?? "/", "http://localhost");
     const pathname = url.pathname;
     requests.push(pathname);
 
@@ -70,15 +89,24 @@ export function startServer({ packageDir, installDir, extraRoutes = {} }) {
     }
   });
 
-  return new Promise((resolve) => {
+  return new Promise((resolvePromise) => {
     server.listen(0, "127.0.0.1", () => {
-      const { port } = server.address();
-      resolve({
+      const address = server.address();
+      if (address === null || typeof address === "string") {
+        throw new Error("Browser test server did not bind to a TCP address");
+      }
+      const { port } = address;
+      resolvePromise({
         port,
         base: `http://127.0.0.1:${port}`,
         requests,
         close() {
-          return new Promise((r) => server.close(r));
+          return new Promise((resolveClose, rejectClose) => {
+            server.close((error) => {
+              if (error) rejectClose(error);
+              else resolveClose();
+            });
+          });
         },
       });
     });

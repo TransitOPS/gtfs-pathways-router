@@ -58,6 +58,7 @@ function loadVectors() {
 
 export const orderingVectors = loadVectors();
 
+/** @param {string} hex */
 export function hexToBytes(hex) {
   const bytes = new Uint8Array(hex.length / 2);
   for (let i = 0; i < hex.length; i += 2) {
@@ -66,6 +67,7 @@ export function hexToBytes(hex) {
   return bytes;
 }
 
+/** @param {Uint8Array} bytes */
 export function bytesToHex(bytes) {
   let hex = "";
   for (let i = 0; i < bytes.length; i++) {
@@ -96,7 +98,6 @@ export function assertCanonicalPathsExist() {
 const EXPECTED_OTP_COMMIT = "e72f02dcf071292eb5c82e03eb3613a30cf3a9ed";
 const EXPECTED_SERIALIZATION_VERSION = 244;
 const EXPECTED_ORDERING_VERSION = "ordering-v1";
-const EXPECTED_CORPUS_FORMAT = 1;
 const EXPECTED_CONTRACT_COUNT = 152;
 const EXPECTED_DIVERGENCE_COUNT = 9;
 
@@ -115,6 +116,7 @@ export function loadOtpPin() {
   return Object.freeze(pin);
 }
 
+/** @param {string} markdown */
 export function parseContractRegistry(markdown) {
   const lines = markdown.split("\n");
   const rows = [];
@@ -161,6 +163,7 @@ export function parseContractRegistry(markdown) {
   return Object.freeze(rows);
 }
 
+/** @param {string} line */
 function splitTableRow(line) {
   const stripped = line.replace(/^\|/, "").replace(/\|$/, "");
   const cells = [];
@@ -196,6 +199,7 @@ export function loadContractRegistry() {
   return Object.freeze({ rows, contractRows, divergenceRows });
 }
 
+/** @param {string} ref */
 export function normalizeContractRef(ref) {
   const match = /^(C\d+)/.exec(ref);
   if (!match) return null;
@@ -209,6 +213,10 @@ const VALID_SOURCES = new Set([
   "reference-only",
 ]);
 
+/**
+ * @param {any} data
+ * @param {string} filePath
+ */
 export function decodeQueryV1(data, filePath) {
   if (data.version !== 1) {
     throw new Error(`${filePath}: unsupported query version: ${data.version}`);
@@ -254,21 +262,26 @@ export function decodeQueryV1(data, filePath) {
   return data;
 }
 
+/** @param {string} str */
 export function snakeToCamel(str) {
   return str.replace(/_([a-z])/g, (_, ch) => ch.toUpperCase());
 }
 
+/** @param {unknown} snakePrefs */
 export function mapPreferences(snakePrefs) {
   if (!snakePrefs || typeof snakePrefs !== "object") return undefined;
+  /** @type {Record<string, any>} */
   const result = {};
   for (const [sectionKey, sectionVal] of Object.entries(snakePrefs)) {
     if (sectionVal === null || typeof sectionVal !== "object") {
       result[snakeToCamel(sectionKey)] = sectionVal;
       continue;
     }
+    /** @type {Record<string, any>} */
     const mapped = {};
     for (const [k, v] of Object.entries(sectionVal)) {
       if (v !== null && typeof v === "object" && !Array.isArray(v)) {
+        /** @type {Record<string, any>} */
         const nested = {};
         for (const [nk, nv] of Object.entries(v)) {
           nested[snakeToCamel(nk)] = nv;
@@ -283,6 +296,7 @@ export function mapPreferences(snakePrefs) {
   return result;
 }
 
+/** @param {string} dir */
 function collectQueryFiles(dir) {
   const queriesDir = join(dir, "queries");
   if (!existsSync(queriesDir)) return [];
@@ -298,6 +312,7 @@ export function loadCorpusCases() {
 
   const syntheticDir = join(casesDir, "synthetic");
   const externalDir = join(casesDir, "external");
+  /** @type {any[]} */
   const cases = [];
 
   if (existsSync(syntheticDir)) {
@@ -346,6 +361,7 @@ export function loadCorpusCases() {
 export function assertNoExternalBytes() {
   const externalDir = join(CANONICAL_PATHS.casesDir, "external");
   if (!existsSync(externalDir)) return;
+  /** @type {string[]} */
   const violations = [];
   walkForBinary(externalDir, violations);
   if (violations.length > 0) {
@@ -353,6 +369,10 @@ export function assertNoExternalBytes() {
   }
 }
 
+/**
+ * @param {string} dir
+ * @param {string[]} violations
+ */
 function walkForBinary(dir, violations) {
   for (const entry of readdirSync(dir)) {
     const full = join(dir, entry);
@@ -360,7 +380,7 @@ function walkForBinary(dir, violations) {
     if (st.isDirectory()) {
       walkForBinary(full, violations);
     } else {
-      const ext = entry.split(".").pop().toLowerCase();
+      const ext = entry.split(".").pop()?.toLowerCase() ?? "";
       if (["zip", "gz", "tar", "osm", "pbf", "txt", "csv"].includes(ext) && ext !== "json") {
         violations.push(full);
       }

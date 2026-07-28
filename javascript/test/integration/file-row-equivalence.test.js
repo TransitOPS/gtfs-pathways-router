@@ -13,6 +13,7 @@ const PATHWAYS_CSV =
   "pathway_id,from_stop_id,to_stop_id,pathway_mode,is_bidirectional\nP1,S1,S2,1,0\n";
 const LEVELS_CSV = "level_id,level_index,level_name\nL1,0.0,Ground\n";
 
+/** @type {string} */
 let dir;
 
 beforeEach(async () => {
@@ -48,7 +49,11 @@ describe("root isolation", () => {
     const root = await import("../../src/index.js");
     const node = await import("../../src/node.js");
     for (const key of Object.keys(root)) {
-      assert.equal(node[key], root[key], `mismatch on export '${key}'`);
+      assert.equal(
+        /** @type {Record<string, unknown>} */ (node)[key],
+        /** @type {Record<string, unknown>} */ (root)[key],
+        `mismatch on export '${key}'`,
+      );
     }
   });
 });

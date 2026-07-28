@@ -13,6 +13,7 @@ export function packAndInstall() {
   const installDir = mkdtempSync(join(tmpdir(), "gtfs-install-"));
 
   try {
+    /** @type {string} */
     let tarballPath;
     if (suppliedTarball) {
       if (!existsSync(suppliedTarball)) {
@@ -20,15 +21,18 @@ export function packAndInstall() {
       }
       tarballPath = suppliedTarball;
     } else {
-      execFileSync("npm", ["pack", "--pack-destination", packDir], {
+      execFileSync("npm", ["pack", "--pack-destination", /** @type {string} */ (packDir)], {
         cwd: root,
         stdio: "pipe",
       });
-      const tarballs = readdirSync(packDir).filter((f) => f.endsWith(".tgz"));
+      const tarballs = readdirSync(/** @type {string} */ (packDir))
+        .filter((f) => f.endsWith(".tgz"));
       if (tarballs.length !== 1) {
         throw new Error(`expected 1 tarball, found ${tarballs.length}`);
       }
-      tarballPath = join(packDir, tarballs[0]);
+      const tarball = tarballs[0];
+      if (tarball === undefined) throw new Error("packed tarball disappeared");
+      tarballPath = join(/** @type {string} */ (packDir), tarball);
     }
 
     const sha256 = createHash("sha256")

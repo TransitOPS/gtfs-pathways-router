@@ -32,10 +32,11 @@ describe("createDiagnostic", () => {
       message: "missing endpoint",
       detail,
     });
+    const frozenDetail = /** @type {any} */ (d.detail);
     assert.ok(Object.isFrozen(d.detail));
-    assert.ok(Object.isFrozen(d.detail.nested));
+    assert.ok(Object.isFrozen(frozenDetail.nested));
     detail.nested.x = 999;
-    assert.equal(d.detail.nested.x, 1);
+    assert.equal(frozenDetail.nested.x, 1);
   });
 
   it("produces exact values for blank_pathway_id", () => {

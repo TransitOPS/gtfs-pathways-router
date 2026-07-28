@@ -9,7 +9,13 @@ import { packAndInstall } from "../helpers/packed-package.js";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, "..", "..");
 
+/**
+ * @param {string} source
+ * @param {string} typesDirPath
+ * @returns {string[]}
+ */
 function parseDeclarationExports(source, typesDirPath) {
+  /** @type {Set<string>} */
   const names = new Set();
   const reExportNamed = /export\s*\{([^}]+)\}\s*from\s*"([^"]+)"/g;
   const reExportStar = /export\s*\*\s*from\s*"([^"]+)"/g;
@@ -40,6 +46,7 @@ function parseDeclarationExports(source, typesDirPath) {
 }
 
 describe("declaration contract", () => {
+  /** @type {ReturnType<typeof packAndInstall>} */
   let packed;
 
   before(() => {

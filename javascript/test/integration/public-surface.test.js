@@ -39,7 +39,7 @@ describe("public surface", () => {
 
   it("root exports are all functions or objects", () => {
     for (const name of ROOT_NAMES) {
-      const value = root[name];
+      const value = /** @type {Record<string, unknown>} */ (root)[name];
       assert.ok(
         typeof value === "function" || typeof value === "object",
         `${name} should be a function or object`,

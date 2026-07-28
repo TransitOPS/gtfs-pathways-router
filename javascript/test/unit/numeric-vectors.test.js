@@ -11,6 +11,7 @@ const fixture = JSON.parse(
   readFileSync(join(__dirname, "../vectors/java-numeric-v1.json"), "utf8"),
 );
 
+/** @param {string} hex */
 function bitsToDouble(hex) {
   const buf = new ArrayBuffer(8);
   const view = new DataView(buf);
@@ -18,6 +19,7 @@ function bitsToDouble(hex) {
   return view.getFloat64(0, false);
 }
 
+/** @param {number} value */
 function doubleToBits(value) {
   const buf = new ArrayBuffer(8);
   const view = new DataView(buf);
@@ -42,7 +44,7 @@ describe("java-numeric-v1 fixture", () => {
   });
 
   it("covers all required categories", () => {
-    const categories = new Set(fixture.vectors.map((v) => v.category));
+    const categories = new Set(fixture.vectors.map((/** @type {any} */ v) => v.category));
     assert.ok(categories.has("special"));
     assert.ok(categories.has("boundary"));
     assert.ok(categories.has("half-up-tie"));
@@ -53,14 +55,14 @@ describe("java-numeric-v1 fixture", () => {
   });
 
   it("includes both signed zeros", () => {
-    const zeros = fixture.vectors.filter((v) => v.id.includes("zero"));
-    const bits = zeros.map((v) => v.input_bits);
+    const zeros = fixture.vectors.filter((/** @type {any} */ v) => v.id.includes("zero"));
+    const bits = zeros.map((/** @type {any} */ v) => v.input_bits);
     assert.ok(bits.includes("0x0000000000000000"));
     assert.ok(bits.includes("0x8000000000000000"));
   });
 
   it("includes subnormals, min normal, max finite, infinities, NaN", () => {
-    const bits = fixture.vectors.map((v) => v.input_bits);
+    const bits = fixture.vectors.map((/** @type {any} */ v) => v.input_bits);
     assert.ok(bits.includes("0x0000000000000001"));
     assert.ok(bits.includes("0x000fffffffffffff"));
     assert.ok(bits.includes("0x0010000000000000"));
@@ -72,7 +74,7 @@ describe("java-numeric-v1 fixture", () => {
 });
 
 describe("vector: javaDoubleToLong", () => {
-  const vectors = fixture.vectors.filter((v) => v.operations.toLong);
+  const vectors = fixture.vectors.filter((/** @type {any} */ v) => v.operations.toLong);
 
   it("has toLong vectors", () => {
     assert.ok(vectors.length > 0);
@@ -88,7 +90,7 @@ describe("vector: javaDoubleToLong", () => {
 });
 
 describe("vector: javaDoubleToInt", () => {
-  const vectors = fixture.vectors.filter((v) => v.operations.toInt);
+  const vectors = fixture.vectors.filter((/** @type {any} */ v) => v.operations.toInt);
 
   it("has toInt vectors", () => {
     assert.ok(vectors.length > 0);
@@ -104,7 +106,7 @@ describe("vector: javaDoubleToInt", () => {
 });
 
 describe("vector: javaMathRound", () => {
-  const vectors = fixture.vectors.filter((v) => v.operations.mathRound);
+  const vectors = fixture.vectors.filter((/** @type {any} */ v) => v.operations.mathRound);
 
   it("has mathRound vectors", () => {
     assert.ok(vectors.length > 0);

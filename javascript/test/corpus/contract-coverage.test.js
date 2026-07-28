@@ -22,7 +22,7 @@ import "../unit/itinerary.test.js";
 
 if (SHARED_MODE === "repository") {
   assertCanonicalPathsExist();
-  const { rows, contractRows, divergenceRows } = loadContractRegistry();
+  const { contractRows, divergenceRows } = loadContractRegistry();
   const cases = loadCorpusCases();
 
   const parityRows = contractRows.filter((r) => r.scope === "parity");
@@ -94,10 +94,12 @@ if (SHARED_MODE === "repository") {
     });
 
     it("reports coverage summary", () => {
+      /** @type {Record<string, number>} */
       const byScope = {};
       for (const row of contractRows) {
         byScope[row.scope] = (byScope[row.scope] || 0) + 1;
       }
+      /** @type {Record<string, number>} */
       const byVerified = {};
       for (const row of contractRows) {
         byVerified[row.verified] = (byVerified[row.verified] || 0) + 1;

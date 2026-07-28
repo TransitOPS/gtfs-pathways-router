@@ -1,12 +1,9 @@
 // @ts-check
 
-import { NumericOverflowError } from "./errors.js";
 import { javaDoubleToLong, javaDoubleToInt, checkedElapsedAdd } from "./java-numbers.js";
 
-const INT64_MAX = 9223372036854775807n;
-
 /**
- * @param {object} edge
+ * @param {Record<string, any>} edge
  * @param {{ weight: number, elapsedMs: bigint }} state
  * @param {object} preferences
  * @param {{ wheelchair: boolean, inaccessible: boolean }} options

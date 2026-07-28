@@ -68,7 +68,7 @@ describe("createTokenStorage", () => {
   });
 
   it("rejects wrong tokens on store", () => {
-    const { token, store } = createTokenStorage();
+    const { store } = createTokenStorage();
     const other = { fake: true };
     assert.throws(() => store(other, {}, {}), TypeError);
   });

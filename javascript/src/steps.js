@@ -3,6 +3,16 @@
 const TWO_PI = 2 * Math.PI;
 
 /**
+ * @typedef {"depart" | "hard_left" | "left" | "slightly_left" | "continue" | "slightly_right" | "right" | "hard_right" | "follow_signs" | "elevator"} RelativeDirection
+ * @typedef {Readonly<{
+ *   relativeDirection: RelativeDirection;
+ *   streetName: string;
+ *   distanceMeters: number;
+ *   nameDerived: boolean;
+ * }>} Step
+ */
+
+/**
  * @param {number} angle
  * @returns {number}
  */
@@ -26,7 +36,7 @@ function relativeTurn(clockwise, counterclockwise) {
 }
 
 /**
- * @param {object} edge
+ * @param {Record<string, any>} edge
  * @returns {{ relativeDirection: string, streetName: string, distanceMeters: number, nameDerived: boolean } | null}
  */
 function dispatchEdge(edge) {
@@ -53,11 +63,11 @@ function dispatchEdge(edge) {
 }
 
 /**
- * @param {Array<{vertex: object, edge: object | null, weight: number, elapsedMs: bigint}>} states
- * @returns {ReadonlyArray<Readonly<{relativeDirection: string, streetName: string, distanceMeters: number, nameDerived: boolean}>>}
+ * @param {Array<{vertex: object, edge: Record<string, any> | null, weight: number, elapsedMs: bigint}>} states
+ * @returns {ReadonlyArray<Step>}
  */
 export function buildSteps(states) {
-  /** @type {Array<{relativeDirection: string, streetName: string, distanceMeters: number, nameDerived: boolean}>} */
+  /** @type {Array<{relativeDirection: RelativeDirection, streetName: string, distanceMeters: number, nameDerived: boolean}>} */
   const steps = [];
   let lastAngle = null;
 
@@ -68,14 +78,15 @@ export function buildSteps(states) {
     const dispatched = dispatchEdge(edge);
     if (dispatched === null) continue;
 
+    /** @type {RelativeDirection} */
     let direction;
     if (!dispatched.nameDerived) {
-      direction = dispatched.relativeDirection;
+      direction = /** @type {RelativeDirection} */ (dispatched.relativeDirection);
     } else if (lastAngle !== null) {
       const thisAngle = /** @type {number} */ (edge.angle);
       const clockwise = normalize(thisAngle - lastAngle);
       const counterclockwise = TWO_PI - clockwise;
-      direction = relativeTurn(clockwise, counterclockwise);
+      direction = /** @type {RelativeDirection} */ (relativeTurn(clockwise, counterclockwise));
     } else {
       direction = "depart";
     }

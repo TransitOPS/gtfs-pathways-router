@@ -39,6 +39,7 @@ function arbFeedInput() {
   });
 }
 
+/** @param {any} obj @returns {any} */
 function jsonClone(obj) {
   return JSON.parse(JSON.stringify(obj));
 }
@@ -66,8 +67,14 @@ describe("feed property tests", () => {
           fc.tuple(
             fc.constant(stops),
             fc.constant(pathways),
-            fc.shuffledSubarray(stops, { minLength: stops.length, maxLength: stops.length }),
-            fc.shuffledSubarray(pathways, { minLength: pathways.length, maxLength: pathways.length }),
+            fc.shuffledSubarray(/** @type {any[]} */ (stops), {
+              minLength: stops.length,
+              maxLength: stops.length,
+            }),
+            fc.shuffledSubarray(/** @type {any[]} */ (pathways), {
+              minLength: pathways.length,
+              maxLength: pathways.length,
+            }),
           ),
         ),
         ([stops, pathways, shuffledStops, shuffledPathways]) => {
@@ -75,7 +82,10 @@ describe("feed property tests", () => {
           const { graph: graph1 } = build(feed1);
           const proj1 = projectGraph(graph1);
 
-          const { feed: feed2 } = load({ stops: shuffledStops, pathways: shuffledPathways });
+          const { feed: feed2 } = load({
+            stops: /** @type {any[]} */ (shuffledStops),
+            pathways: /** @type {any[]} */ (shuffledPathways),
+          });
           const { graph: graph2 } = build(feed2);
           const proj2 = projectGraph(graph2);
 

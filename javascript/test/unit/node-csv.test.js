@@ -14,7 +14,9 @@ const PATHWAYS_CSV =
   "pathway_id,from_stop_id,to_stop_id,pathway_mode,is_bidirectional\nP1,S1,S2,1,0\n";
 const LEVELS_CSV = "level_id,level_index\nL1,0.0\n";
 
+/** @type {string} */
 let dir;
+/** @type {string} */
 let savedCwd;
 
 beforeEach(async () => {
@@ -32,6 +34,10 @@ async function writeValid() {
   await writeFile(join(dir, "pathways.txt"), PATHWAYS_CSV);
 }
 
+/**
+ * @param {unknown} err
+ * @param {{filename: string, stage: string, reason: string, hasCause: boolean}} expected
+ */
 function assertFeedFileError(err, { filename, stage, reason, hasCause }) {
   assert.ok(err instanceof FeedFileError, `expected FeedFileError, got ${err}`);
   assert.equal(err.filename, filename);
@@ -57,6 +63,7 @@ describe("resolve stage", () => {
     await writeValid();
     const parent = join(dir, "..");
     const base = dir.split("/").pop();
+    assert.ok(base);
     process.chdir(parent);
     const result = await loadFiles(base);
     assert.ok(result.feed !== null && typeof result.feed === "object");
@@ -86,6 +93,7 @@ describe("resolve stage", () => {
 
   it("rejects a number at resolve", async () => {
     await assert.rejects(
+      // @ts-expect-error Runtime validation must reject non-path values.
       () => loadFiles(42),
       (err) => {
         assertFeedFileError(err, {
@@ -101,6 +109,7 @@ describe("resolve stage", () => {
 
   it("rejects null at resolve", async () => {
     await assert.rejects(
+      // @ts-expect-error Runtime validation must reject non-path values.
       () => loadFiles(null),
       (err) => {
         assertFeedFileError(err, {
@@ -116,6 +125,7 @@ describe("resolve stage", () => {
 
   it("rejects undefined at resolve", async () => {
     await assert.rejects(
+      // @ts-expect-error Runtime validation must reject non-path values.
       () => loadFiles(undefined),
       (err) => {
         assertFeedFileError(err, {
@@ -131,6 +141,7 @@ describe("resolve stage", () => {
 
   it("rejects a plain object at resolve", async () => {
     await assert.rejects(
+      // @ts-expect-error Runtime validation must reject non-path values.
       () => loadFiles({ path: dir }),
       (err) => {
         assertFeedFileError(err, {
@@ -146,6 +157,7 @@ describe("resolve stage", () => {
 
   it("rejects a String object at resolve", async () => {
     await assert.rejects(
+      // @ts-expect-error Runtime validation must reject boxed strings.
       () => loadFiles(new String(dir)),
       (err) => {
         assert.ok(err instanceof FeedFileError);

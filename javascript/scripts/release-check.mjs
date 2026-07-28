@@ -53,6 +53,11 @@ export function assertReleaseEnvironment(env) {
   if (!env.PATHWAYS_ROUTER_NODE_EVIDENCE) {
     throw new Error("PATHWAYS_ROUTER_NODE_EVIDENCE must name the six-runtime evidence file");
   }
+  if (!env.PATHWAYS_ROUTER_SEPTA_OLNEY_CASE_DIR) {
+    throw new Error(
+      "PATHWAYS_ROUTER_SEPTA_OLNEY_CASE_DIR must name the prepared SEPTA Olney case",
+    );
+  }
 }
 
 /**

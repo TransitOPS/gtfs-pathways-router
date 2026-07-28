@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, "..", "..");
 
+/** @param {string} tarballPath */
 function listTarballMembers(tarballPath) {
   const out = execFileSync("tar", ["-tzf", tarballPath], {
     encoding: "utf8",
@@ -22,9 +23,13 @@ function listTarballMembers(tarballPath) {
 }
 
 describe("tarball contents", () => {
+  /** @type {string | null} */
   let packDir;
+  /** @type {string} */
   let tarballPath;
+  /** @type {string[]} */
   let members;
+  /** @type {any} */
   let pkg;
 
   before(() => {
@@ -53,6 +58,7 @@ describe("tarball contents", () => {
   });
 
   it("contains only allowed members", () => {
+    /** @param {string} m */
     const allowed = (m) =>
       m === "package.json" ||
       m === "README.md" ||

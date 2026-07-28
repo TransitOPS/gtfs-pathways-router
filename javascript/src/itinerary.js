@@ -4,8 +4,17 @@ import { generalizedCost, durationFromElapsedMs, safeToNumber } from "./java-num
 import { buildSteps } from "./steps.js";
 
 /**
- * @param {Array<{vertex: object, edge: object | null, weight: number, elapsedMs: bigint}>} states
- * @returns {Readonly<{durationSeconds: number, distanceMeters: number, generalizedCost: number, steps: ReadonlyArray<object>}>}
+ * @typedef {Readonly<{
+ *   durationSeconds: number;
+ *   distanceMeters: number;
+ *   generalizedCost: number;
+ *   steps: ReadonlyArray<import("./steps.js").Step>;
+ * }>} Itinerary
+ */
+
+/**
+ * @param {Array<{vertex: object, edge: Record<string, any> | null, weight: number, elapsedMs: bigint}>} states
+ * @returns {Itinerary}
  */
 export function buildItinerary(states) {
   const lastState = states[states.length - 1];

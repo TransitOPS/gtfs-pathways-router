@@ -1,7 +1,7 @@
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { writeFileSync, mkdirSync, rmSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { packAndInstall } from "../helpers/packed-package.js";
 
@@ -27,6 +27,7 @@ const ROOT_EXPORTS = [
 const NODE_EXPORTS = [...ROOT_EXPORTS, "FeedFileError", "loadFiles"].sort();
 
 describe("consumer installation", () => {
+  /** @type {ReturnType<typeof packAndInstall>} */
   let packed;
 
   before(() => {

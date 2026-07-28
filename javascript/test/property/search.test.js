@@ -31,6 +31,7 @@ function arbSmallGraph() {
   });
 }
 
+/** @param {any[]} stops @param {any[]} edges */
 function buildTestGraph(stops, edges) {
   const pathways = edges.map((e, i) => ({
     pathway_id: `p${i}`,
@@ -45,10 +46,17 @@ function buildTestGraph(stops, edges) {
   return graph;
 }
 
+/**
+ * @param {any} graphRecord
+ * @param {string} fromId
+ * @param {string} toId
+ * @param {any} preferences
+ */
 function exhaustiveMinCost(graphRecord, fromId, toId, preferences) {
   const vertices = graphRecord.vertices;
   const adjacency = graphRecord.adjacency;
 
+  /** @type {Map<string, any>} */
   const vertexByKey = new Map();
   for (const [, v] of vertices) {
     vertexByKey.set(bytesToHex(v.sortBytes), v);
@@ -73,6 +81,7 @@ function exhaustiveMinCost(graphRecord, fromId, toId, preferences) {
 
   while (stack.length > 0) {
     const current = stack.pop();
+    if (!current) continue;
 
     if (current.weight > bestWeight) continue;
 
@@ -141,7 +150,7 @@ describe("search property tests", () => {
           return;
         }
 
-        assert.notEqual(dijkstra, null);
+        assert.ok(dijkstra);
         const dijkstraWeight = dijkstra.states[dijkstra.states.length - 1].weight;
         assert.ok(
           Math.abs(dijkstraWeight - reference.weight) < 1e-9,
@@ -175,7 +184,7 @@ describe("search property tests", () => {
           return;
         }
 
-        assert.notEqual(dijkstra, null);
+        assert.ok(dijkstra);
         assert.ok(dijkstra.states.length >= 2);
         assert.equal(dijkstra.states[0].vertex.id, fromId);
         assert.equal(dijkstra.states[dijkstra.states.length - 1].vertex.id, toId);

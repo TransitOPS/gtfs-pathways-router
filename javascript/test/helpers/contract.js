@@ -1,5 +1,10 @@
+/** @type {Map<string, Set<string>>} */
 const registry = new Map();
 
+/**
+ * @param {string[]} ids
+ * @param {string} name
+ */
 export function contract(ids, name) {
   if (!Array.isArray(ids) || ids.length === 0) {
     throw new Error("contract() requires a non-empty array of IDs");
@@ -21,6 +26,7 @@ export function getRegistry() {
 }
 
 export function getRegisteredIds() {
+  /** @type {Set<string>} */
   const all = new Set();
   for (const ids of registry.values()) {
     for (const id of ids) all.add(id);

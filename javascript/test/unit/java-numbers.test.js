@@ -178,6 +178,7 @@ describe("safeToNumber", () => {
   it("converts safe integers", () => {
     assert.equal(safeToNumber("cost", 42n), 42);
     assert.equal(safeToNumber("cost", 0n), 0);
+    // @ts-expect-error Runtime validation must reject non-bigint values.
     assert.equal(safeToNumber("cost", Number.MAX_SAFE_INTEGER), Number.MAX_SAFE_INTEGER);
   });
 

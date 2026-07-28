@@ -97,10 +97,10 @@ class MinHeap {
  * @param {string} toId
  * @param {object} preferences
  * @param {boolean} wheelchair
- * @returns {{states: Array<{vertex: object, edge: object | null, weight: number, elapsedMs: bigint}>, tieCount: number} | null}
+ * @returns {{states: Array<{vertex: any, edge: any | null, weight: number, elapsedMs: bigint}>, tieCount: number} | null}
  */
 export function search(graph, fromId, toId, preferences, wheelchair) {
-  const record = unwrapGraph(graph);
+  const record = /** @type {Record<string, any>} */ (unwrapGraph(graph));
   const vertices = /** @type {Map<string, any>} */ (record.vertices);
   const adjacency = /** @type {Map<string, ReadonlyArray<any>>} */ (record.adjacency);
 

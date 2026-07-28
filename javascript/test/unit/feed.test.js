@@ -145,7 +145,10 @@ describe("load", () => {
     const s2 = stopRow({ stop_id: "S2" });
     const p1a = pathwayRow({ pathway_id: "P1", traversal_time: "10" });
     const p1b = pathwayRow({ pathway_id: "P1", traversal_time: "20" });
-    let err1, err2;
+    /** @type {any} */
+    let err1;
+    /** @type {any} */
+    let err2;
     try { load({ stops: [s1, s2], pathways: [p1a, p1b] }); } catch (e) { err1 = e; }
     try { load({ stops: [s1, s2], pathways: [p1b, p1a] }); } catch (e) { err2 = e; }
     assert.equal(err1.message, err2.message);

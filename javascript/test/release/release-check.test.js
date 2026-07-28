@@ -11,11 +11,13 @@ import {
 } from "../../scripts/release-check.mjs";
 import { sha256File } from "../../scripts/verify-node-evidence.mjs";
 
+/** @type {string[]} */
 const temporaryDirectories = [];
 
 afterEach(() => {
   while (temporaryDirectories.length > 0) {
-    rmSync(temporaryDirectories.pop(), { recursive: true, force: true });
+    const directory = temporaryDirectories.pop();
+    if (directory) rmSync(directory, { recursive: true, force: true });
   }
 });
 
@@ -43,6 +45,13 @@ describe("release environment", () => {
     assert.throws(
       () => assertReleaseEnvironment({ PATHWAYS_ROUTER_SHARED_MODE: "repository" }),
       /PATHWAYS_ROUTER_NODE_EVIDENCE/,
+    );
+    assert.throws(
+      () => assertReleaseEnvironment({
+        PATHWAYS_ROUTER_SHARED_MODE: "repository",
+        PATHWAYS_ROUTER_NODE_EVIDENCE: "/tmp/evidence.json",
+      }),
+      /PATHWAYS_ROUTER_SEPTA_OLNEY_CASE_DIR/,
     );
   });
 });
@@ -72,6 +81,7 @@ describe("release orchestration", () => {
       env: {
         PATHWAYS_ROUTER_SHARED_MODE: "repository",
         PATHWAYS_ROUTER_NODE_EVIDENCE: "/evidence.json",
+        PATHWAYS_ROUTER_SEPTA_OLNEY_CASE_DIR: "/septa/olney",
       },
       artifactFactory() {
         return built;
@@ -102,6 +112,7 @@ describe("release orchestration", () => {
         env: {
           PATHWAYS_ROUTER_SHARED_MODE: "repository",
           PATHWAYS_ROUTER_NODE_EVIDENCE: "/evidence.json",
+          PATHWAYS_ROUTER_SEPTA_OLNEY_CASE_DIR: "/septa/olney",
         },
         artifactFactory() {
           return built;

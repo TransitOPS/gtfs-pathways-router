@@ -4,6 +4,17 @@ import { deepCopyAndFreeze, createTokenStorage } from "./immutable.js";
 import { createDiagnostic } from "./diagnostics.js";
 import { DuplicateEntityError, InvalidHandleError, RowShapeError } from "./errors.js";
 
+/**
+ * @typedef {Readonly<{
+ *   severity: "error" | "warning";
+ *   code: string;
+ *   entityType: string;
+ *   entityId: string | null;
+ *   message: string;
+ *   detail: Readonly<Record<string, unknown>> | null;
+ * }>} PublicDiagnostic
+ */
+
 const { token, store, retrieve } = createTokenStorage();
 
 const STOP_FIELDS = [
@@ -26,7 +37,6 @@ const TRIM_RE = /^[ \t]+|[ \t]+$/g;
 const INT32_MIN = -2147483648n;
 const INT32_MAX = 2147483647n;
 
-const VALID_LOCATION_TYPES = new Set([0, 1, 2, 3, 4]);
 const VALID_ENDPOINT_TYPES = new Set([0, 2, 3, 4]);
 const VALID_PATHWAY_MODES = new Set([1, 2, 3, 4, 5, 6, 7]);
 const VALID_WHEELCHAIR = new Set([0, 1, 2]);
@@ -34,6 +44,7 @@ const VALID_WHEELCHAIR = new Set([0, 1, 2]);
 export class Feed {
   /** @type {undefined} */
   #brand;
+  /** @param {unknown} t */
   constructor(t) {
     if (t !== token) {
       throw new InvalidHandleError("Feed");
@@ -44,7 +55,7 @@ export class Feed {
 
 /**
  * @param {unknown} handle
- * @returns {object}
+ * @returns {Record<string, any>}
  */
 export function unwrapFeed(handle) {
   if (!(handle instanceof Feed)) {
@@ -54,11 +65,11 @@ export function unwrapFeed(handle) {
   if (record === undefined) {
     throw new InvalidHandleError("Feed");
   }
-  return /** @type {object} */ (record);
+  return /** @type {Record<string, any>} */ (record);
 }
 
 /**
- * @param {object} record
+ * @param {Record<string, any>} record
  * @returns {Feed}
  */
 export function createFeed(record) {
@@ -93,7 +104,7 @@ function validateRowShape(row, entityType, index, fields) {
 
 /**
  * @param {unknown} value
- * @returns {string | null}
+ * @returns {string | null | undefined}
  */
 function normalizeText(value) {
   if (value === null || value === undefined) {
@@ -407,16 +418,16 @@ function recordsEqual(a, b) {
  *   pathways: Iterable<Record<string, unknown>>;
  *   levels?: Iterable<Record<string, unknown>>;
  * }} input
- * @returns {{ feed: Feed, diagnostics: readonly object[] }}
+ * @returns {{ feed: Feed, diagnostics: readonly PublicDiagnostic[] }}
  */
 export function loadFeed(input) {
-  /** @type {Map<string, object>} */
+  /** @type {Map<string, Record<string, any>>} */
   const stops = new Map();
-  /** @type {Map<string, object>} */
+  /** @type {Map<string, Record<string, any>>} */
   const pathways = new Map();
-  /** @type {Map<string, object>} */
+  /** @type {Map<string, Record<string, any>>} */
   const levels = new Map();
-  /** @type {object[]} */
+  /** @type {PublicDiagnostic[]} */
   const diagnostics = [];
 
   let stopIndex = 0;
@@ -565,8 +576,8 @@ export function loadFeed(input) {
     const lon = rec.stopLon;
     const wheelchair = /** @type {number} */ (rec.wheelchairBoarding);
     const locationType = /** @type {number} */ (rec.locationType);
-    const levelId = rec.levelId;
-    const parentStation = rec.parentStation;
+    const levelId = /** @type {string | null} */ (rec.levelId);
+    const parentStation = /** @type {string | null} */ (rec.parentStation);
 
     if (lat === null || lon === null) {
       diagnostics.push(createDiagnostic({
@@ -620,7 +631,7 @@ export function loadFeed(input) {
   });
 
   const feed = createFeed(feedRecord);
-  const frozenDiagnostics = /** @type {readonly object[]} */ (
+  const frozenDiagnostics = /** @type {readonly PublicDiagnostic[]} */ (
     deepCopyAndFreeze(diagnostics)
   );
 

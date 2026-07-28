@@ -18,7 +18,7 @@ import { FeedFileError } from "../../src/errors.js";
 
 describe("PathwaysRouterError", () => {
   it("is the base of all library errors", () => {
-    const err = new PathwaysRouterError("base");
+    const err = new PathwaysRouterError("base", "base");
     assert.ok(err instanceof Error);
     assert.ok(err instanceof PathwaysRouterError);
     assert.equal(err.name, "PathwaysRouterError");
@@ -28,7 +28,7 @@ describe("PathwaysRouterError", () => {
 
 describe("RoutingError", () => {
   it("extends PathwaysRouterError", () => {
-    const err = new RoutingError("routing");
+    const err = new RoutingError("routing", "routing");
     assert.ok(err instanceof PathwaysRouterError);
     assert.ok(err instanceof RoutingError);
     assert.equal(err.name, "RoutingError");

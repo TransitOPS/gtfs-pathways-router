@@ -33,12 +33,13 @@ describe("DEFAULT_PREFERENCES", () => {
   });
 
   it("does not contain inert OTP fields", () => {
-    assert.equal(DEFAULT_PREFERENCES.walk.board_cost, undefined);
-    assert.equal(DEFAULT_PREFERENCES.walk.stairs_time_factor, undefined);
-    assert.equal(DEFAULT_PREFERENCES.walk.safety_factor, undefined);
-    assert.equal(DEFAULT_PREFERENCES.wheelchair.trip, undefined);
-    assert.equal(DEFAULT_PREFERENCES.wheelchair.stop, undefined);
-    assert.equal(DEFAULT_PREFERENCES.street, undefined);
+    const defaults = /** @type {any} */ (DEFAULT_PREFERENCES);
+    assert.equal(defaults.walk.board_cost, undefined);
+    assert.equal(defaults.walk.stairs_time_factor, undefined);
+    assert.equal(defaults.walk.safety_factor, undefined);
+    assert.equal(defaults.wheelchair.trip, undefined);
+    assert.equal(defaults.wheelchair.stop, undefined);
+    assert.equal(defaults.street, undefined);
   });
 });
 
@@ -250,8 +251,11 @@ describe("createPreferences", () => {
     });
 
     it("rejects non-object overrides", () => {
+      // @ts-expect-error Runtime validation must reject null.
       assert.throws(() => createPreferences(null), TypeError);
+      // @ts-expect-error Runtime validation must reject primitives.
       assert.throws(() => createPreferences("bad"), TypeError);
+      // @ts-expect-error Runtime validation must reject primitives.
       assert.throws(() => createPreferences(42), TypeError);
     });
 
@@ -263,7 +267,8 @@ describe("createPreferences", () => {
 
   describe("decimal clone isolation", () => {
     it("remains unchanged by hostile imported Decimal reconfiguration", async () => {
-      const { default: Decimal } = await import("decimal.js");
+      const { default: DecimalImport } = await import("decimal.js");
+      const Decimal = /** @type {any} */ (DecimalImport);
       const originalPrecision = Decimal.precision;
       Decimal.set({ precision: 1 });
       try {

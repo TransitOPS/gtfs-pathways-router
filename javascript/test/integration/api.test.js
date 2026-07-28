@@ -3,8 +3,7 @@ import assert from "node:assert/strict";
 
 import { load, build, plan, route } from "../../src/api.js";
 import { NoPathError, SameOriginAndDestinationError, UnknownElementError } from "../../src/errors.js";
-import { DEFAULT_PREFERENCES } from "../../src/preferences.js";
-import { stopRow, pathwayRow, levelRow } from "../helpers/feed-builder.js";
+import { stopRow, pathwayRow } from "../helpers/feed-builder.js";
 
 function simpleGraph() {
   const { feed } = load({

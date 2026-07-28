@@ -12,13 +12,19 @@ import { join } from "node:path";
 
 import { startServer } from "../browser/server.js";
 
+/** @type {string[]} */
 const temporaryDirectories = [];
+/** @type {Array<Awaited<ReturnType<typeof startServer>>>} */
 const servers = [];
 
 afterEach(async () => {
-  while (servers.length > 0) await servers.pop().close();
+  while (servers.length > 0) {
+    const server = servers.pop();
+    if (server) await server.close();
+  }
   while (temporaryDirectories.length > 0) {
-    rmSync(temporaryDirectories.pop(), { recursive: true, force: true });
+    const directory = temporaryDirectories.pop();
+    if (directory) rmSync(directory, { recursive: true, force: true });
   }
 });
 

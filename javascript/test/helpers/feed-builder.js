@@ -1,3 +1,4 @@
+/** @param {Record<string, any>} [overrides] */
 export function stopRow(overrides = {}) {
   return {
     stop_id: "S1",
@@ -8,6 +9,7 @@ export function stopRow(overrides = {}) {
   };
 }
 
+/** @param {Record<string, any>} [overrides] */
 export function pathwayRow(overrides = {}) {
   return {
     pathway_id: "P1",
@@ -19,6 +21,7 @@ export function pathwayRow(overrides = {}) {
   };
 }
 
+/** @param {Record<string, any>} [overrides] */
 export function levelRow(overrides = {}) {
   return {
     level_id: "L1",
@@ -38,7 +41,9 @@ export function minimalFeed() {
   };
 }
 
+/** @param {Record<string, any>} fields */
 export function nullProtoRow(fields) {
+  /** @type {Record<string, any>} */
   const row = Object.create(null);
   for (const [k, v] of Object.entries(fields)) {
     row[k] = v;

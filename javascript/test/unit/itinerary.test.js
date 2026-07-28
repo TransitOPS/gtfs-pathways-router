@@ -6,6 +6,7 @@ import { contract } from "../helpers/contract.js";
 
 contract(["C89", "C136"], "itinerary.test.js");
 
+/** @param {any} edge @param {number} weight @param {bigint} elapsedMs */
 function makeState(edge, weight, elapsedMs) {
   return { vertex: {}, edge, weight, elapsedMs };
 }

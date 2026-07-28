@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 
 import { route } from "../../src/api.js";
 import { NoPathError } from "../../src/errors.js";
-import { stopRow, pathwayRow, levelRow } from "../helpers/feed-builder.js";
+import { stopRow, pathwayRow } from "../helpers/feed-builder.js";
 
 describe("degraded feed", () => {
   it("unresolvable level produces diagnostic but does not abort", () => {
@@ -55,7 +55,7 @@ describe("degraded feed", () => {
       (err) => {
         assert.ok(err instanceof NoPathError);
         assert.ok(err.diagnostics.length > 0);
-        assert.equal(err.diagnostics[0].code, "unresolvable_level");
+        assert.equal(/** @type {any} */ (err.diagnostics[0]).code, "unresolvable_level");
         return true;
       },
     );

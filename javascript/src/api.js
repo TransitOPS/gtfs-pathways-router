@@ -1,6 +1,6 @@
 // @ts-check
 
-import { InvalidHandleError, NoPathError, SameOriginAndDestinationError, UnknownElementError } from "./errors.js";
+import { NoPathError, SameOriginAndDestinationError, UnknownElementError } from "./errors.js";
 import { loadFeed, unwrapFeed } from "./feed.js";
 import { buildGraph, unwrapGraph } from "./graph.js";
 import { buildItinerary } from "./itinerary.js";
@@ -8,12 +8,35 @@ import { DEFAULT_PREFERENCES } from "./preferences.js";
 import { search } from "./search.js";
 
 /**
+ * @typedef {Readonly<{
+ *   severity: "error" | "warning";
+ *   code: string;
+ *   entityType: string;
+ *   entityId: string | null;
+ *   message: string;
+ *   detail: Readonly<Record<string, unknown>> | null;
+ * }>} Diagnostic
+ * @typedef {Readonly<{
+ *   relativeDirection: "depart" | "hard_left" | "left" | "slightly_left" | "continue" | "slightly_right" | "right" | "hard_right" | "follow_signs" | "elevator";
+ *   streetName: string;
+ *   distanceMeters: number;
+ *   nameDerived: boolean;
+ * }>} PublicStep
+ * @typedef {Readonly<{
+ *   durationSeconds: number;
+ *   distanceMeters: number;
+ *   generalizedCost: number;
+ *   steps: ReadonlyArray<PublicStep>;
+ * }>} PublicItinerary
+ */
+
+/**
  * @param {{
  *   stops: Iterable<Record<string, unknown>>;
  *   pathways: Iterable<Record<string, unknown>>;
  *   levels?: Iterable<Record<string, unknown>>;
  * }} input
- * @returns {{ feed: import("./feed.js").Feed, diagnostics: readonly object[] }}
+ * @returns {{ feed: import("./feed.js").Feed, diagnostics: readonly Diagnostic[] }}
  */
 export function load(input) {
   if (input === null || typeof input !== "object") {
@@ -41,7 +64,7 @@ export function load(input) {
 
 /**
  * @param {unknown} feed
- * @returns {{ graph: import("./graph.js").Graph, diagnostics: readonly object[] }}
+ * @returns {{ graph: import("./graph.js").Graph, diagnostics: readonly Diagnostic[] }}
  */
 export function build(feed) {
   const feedRecord = unwrapFeed(feed);
@@ -56,7 +79,7 @@ export function build(feed) {
  *   readonly wheelchair?: boolean;
  *   readonly preferences?: object;
  * }} request
- * @returns {Readonly<{durationSeconds: number, distanceMeters: number, generalizedCost: number, steps: ReadonlyArray<object>}>}
+ * @returns {PublicItinerary}
  */
 export function plan(graph, request) {
   const record = /** @type {{vertices: Map<string, any>}} */ (unwrapGraph(graph));
@@ -99,7 +122,7 @@ export function plan(graph, request) {
  *   readonly wheelchair?: boolean;
  *   readonly preferences?: object;
  * }} input
- * @returns {Readonly<{itinerary: object, diagnostics: readonly object[]}>}
+ * @returns {Readonly<{itinerary: PublicItinerary, diagnostics: readonly Diagnostic[]}>}
  */
 export function route(input) {
   const { feed, diagnostics: loadDiagnostics } = load(input);

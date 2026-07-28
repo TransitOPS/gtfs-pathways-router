@@ -7,6 +7,17 @@ import { parse } from "csv-parse/sync";
 import { FeedFileError } from "./errors.js";
 import { loadFeed } from "./feed.js";
 
+/**
+ * @typedef {Readonly<{
+ *   severity: "error" | "warning";
+ *   code: string;
+ *   entityType: string;
+ *   entityId: string | null;
+ *   message: string;
+ *   detail: Readonly<Record<string, unknown>> | null;
+ * }>} PublicDiagnostic
+ */
+
 const REQUIRED_HEADERS = {
   "stops.txt": ["stop_id"],
   "pathways.txt": [
@@ -193,7 +204,7 @@ function validateHeader(header, filename, filePath) {
 
 /**
  * @param {string | URL} directory
- * @returns {Promise<{feed: import("./feed.js").Feed, diagnostics: readonly object[]}>}
+ * @returns {Promise<{feed: import("./feed.js").Feed, diagnostics: readonly PublicDiagnostic[]}>}
  */
 export async function loadFiles(directory) {
   const dirPath = resolveDirectory(directory);

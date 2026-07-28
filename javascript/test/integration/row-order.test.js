@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { route } from "../../src/api.js";
 import { stopRow, pathwayRow } from "../helpers/feed-builder.js";
 
+/** @template T @param {T[]} arr @param {() => number} rng @returns {T[]} */
 function shuffled(arr, rng) {
   const copy = [...arr];
   for (let i = copy.length - 1; i > 0; i--) {
@@ -13,6 +14,7 @@ function shuffled(arr, rng) {
   return copy;
 }
 
+/** @param {number} seed */
 function mulberry32(seed) {
   let s = seed | 0;
   return () => {

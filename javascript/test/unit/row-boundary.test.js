@@ -8,6 +8,7 @@ import { stopRow, pathwayRow, levelRow, nullProtoRow } from "../helpers/feed-bui
 describe("row shape validation", () => {
   it("rejects null rows", () => {
     assert.throws(
+      // @ts-expect-error Runtime row-shape validation must reject null.
       () => load({ stops: [null], pathways: [] }),
       (err) => err instanceof RowShapeError,
     );
@@ -15,6 +16,7 @@ describe("row shape validation", () => {
 
   it("rejects array rows", () => {
     assert.throws(
+      // @ts-expect-error Runtime row-shape validation must reject arrays.
       () => load({ stops: [["S1"]], pathways: [] }),
       (err) => err instanceof RowShapeError,
     );
@@ -22,6 +24,7 @@ describe("row shape validation", () => {
 
   it("rejects primitive rows", () => {
     assert.throws(
+      // @ts-expect-error Runtime row-shape validation must reject primitives.
       () => load({ stops: ["S1"], pathways: [] }),
       (err) => err instanceof RowShapeError,
     );
@@ -30,8 +33,9 @@ describe("row shape validation", () => {
   it("rejects rows with non-Object prototype", () => {
     class Custom {}
     const row = new Custom();
-    row.stop_id = "S1";
+    Object.defineProperty(row, "stop_id", { value: "S1", enumerable: true });
     assert.throws(
+      // @ts-expect-error Runtime row-shape validation must reject custom prototypes.
       () => load({ stops: [row], pathways: [] }),
       (err) => err instanceof RowShapeError,
     );
@@ -155,7 +159,6 @@ describe("integer field normalization", () => {
   it("rejects float strings for integer fields", () => {
     const s1 = stopRow({ stop_id: "S1", location_type: "1.5" });
     const result = load({ stops: [s1], pathways: [] });
-    const diag = result.diagnostics.find((d) => d.code === "invalid_wheelchair_boarding" || d.code === "unknown_pathway_mode");
     assert.equal(result.diagnostics.filter((d) => d.severity === "error").length, 0);
   });
 

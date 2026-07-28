@@ -5,6 +5,7 @@ import { route } from "../../src/api.js";
 import { createPreferences, DEFAULT_PREFERENCES } from "../../src/preferences.js";
 import { stopRow, pathwayRow } from "../helpers/feed-builder.js";
 
+/** @param {import("../../src/preferences.js").Preferences} prefs */
 function routeWithPrefs(prefs) {
   return route({
     stops: [

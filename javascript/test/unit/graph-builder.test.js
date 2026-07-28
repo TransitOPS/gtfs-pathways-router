@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { load, build } from "../../src/index.js";
 import { distance, directionAngle } from "../../src/geometry.js";
 import { compareBytes } from "../../src/ordering.js";
-import { projectGraph, projectVertices, projectAdjacency, projectEdges, bytesToHex } from "../helpers/projections.js";
+import { projectGraph, projectVertices, projectAdjacency, projectEdges } from "../helpers/projections.js";
 import { stopRow, pathwayRow, levelRow } from "../helpers/feed-builder.js";
 import { contract } from "../helpers/contract.js";
 
@@ -177,8 +177,21 @@ describe("boarding area implicit edges", () => {
   it("creates bidirectional zero-distance edges between boarding area and parent", () => {
     const { feed } = load({
       stops: [
-        stopRow({ stop_id: "ST", location_type: "1", stop_name: "Station" }),
-        stopRow({ stop_id: "BA", location_type: "4", parent_station: "ST", stop_name: "Boarding" }),
+        stopRow({
+          stop_id: "ST",
+          location_type: "1",
+          stop_name: "Station",
+          stop_lat: "40.001",
+          stop_lon: "-75.001",
+        }),
+        stopRow({
+          stop_id: "BA",
+          location_type: "4",
+          parent_station: "ST",
+          stop_name: "Boarding",
+          stop_lat: "40.0",
+          stop_lon: "-75.0",
+        }),
       ],
       pathways: [],
     });
@@ -195,6 +208,14 @@ describe("boarding area implicit edges", () => {
     assert.equal(toParent.signpostedAs, null);
     assert.equal(toParent.traversalTime, null);
     assert.equal(toParent.stairCount, null);
+    assert.equal(
+      toParent.angle,
+      directionAngle(40.0, -75.0, 40.001, -75.001),
+    );
+    assert.equal(
+      fromParent.angle,
+      directionAngle(40.001, -75.001, 40.0, -75.0),
+    );
   });
 
   it("orphan boarding area emits diagnostic at load and does not remove other graph data", () => {
@@ -225,7 +246,10 @@ describe("boarding area implicit edges", () => {
       pathways: [],
     });
     const { diagnostics } = build(feed);
-    assert.equal(diagnostics.filter((d) => d.code === "invalid_boarding_area_parent").length, 0);
+    assert.equal(
+      diagnostics.filter((d) => String(d.code) === "invalid_boarding_area_parent").length,
+      0,
+    );
   });
 
   it("boarding area with unknown parent skips edge creation", () => {
@@ -236,7 +260,10 @@ describe("boarding area implicit edges", () => {
       pathways: [],
     });
     const { diagnostics } = build(feed);
-    assert.equal(diagnostics.filter((d) => d.code === "invalid_boarding_area_parent").length, 0);
+    assert.equal(
+      diagnostics.filter((d) => String(d.code) === "invalid_boarding_area_parent").length,
+      0,
+    );
   });
 });
 
@@ -314,6 +341,18 @@ describe("elevator decomposition", () => {
     const hopEdges = edges.filter((e) => e.kind === "elevator_hop");
     for (const edge of hopEdges) {
       assert.equal(edge.accessibility, "possible");
+    }
+  });
+
+  it("copies declared traversal time onto elevator hop edges", () => {
+    const { feed } = elevatorFeed({ traversal_time: "36" });
+    const { graph } = build(feed);
+    const hopEdges = projectEdges(graph).filter(
+      (edge) => edge.kind === "elevator_hop",
+    );
+    assert.equal(hopEdges.length, 2);
+    for (const edge of hopEdges) {
+      assert.equal(edge.traversalTime, 36);
     }
   });
 

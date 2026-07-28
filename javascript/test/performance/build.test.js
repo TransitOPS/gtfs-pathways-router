@@ -37,6 +37,7 @@ function generateFeed() {
   return { stops, pathways };
 }
 
+/** @param {number[]} values */
 function median(values) {
   const sorted = [...values].sort((a, b) => a - b);
   const mid = Math.floor(sorted.length / 2);

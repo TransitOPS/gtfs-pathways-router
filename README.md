@@ -1,22 +1,35 @@
 # GTFS Pathways Router
 
-When a transit agency produces GTFS Pathways data, the team that made it wants to see it work: plan trips through the station, check the signage steps and elevator routing, edit the data, look again. OpenTripPlanner contains the right routing logic for those trips. It is also built to serve one finished feed per process, which makes it hard to check in-progress work or to compare multiple GTFS versions.
+When a transit agency produces GTFS Pathways data, the team that made it wants to see it work: plan trips through the station, check the signage steps and elevator routing, edit the data, look again. [OpenTripPlanner](https://github.com/opentripplanner/OpenTripPlanner) contains the right routing logic for those trips. It is also built to serve one finished feed per process, which makes it hard to check in-progress work or to compare multiple GTFS versions.
 
 `gtfs-pathways-router` extracts OTP's in-station routing into small standalone libraries. Load three GTFS files, ask for a trip between any two station elements, get an itinerary with turn-by-turn signage steps.
 
-The repository has two implemented libraries and one planned implementation:
-
 | Language | Status | Reason |
 | --- | --- | --- |
-| Elixir | Implemented and release-gated | Integration into Pathways Studio, an Elixir GTFS Pathways editing tool |
+| Elixir | Implemented and release-gated | Integration into [Pathways Studio](https://transitops.co/initiatives/pathways-studio/), an Elixir GTFS Pathways editing tool |
 | Python | Implemented and release-gated | In-station planning for the transit-data community without a Java service |
-| JavaScript | Planned; not yet developed | Same, in the browser and in Node |
+| JavaScript | Implemented and release-gated | Same, in the browser and in Node. See `javascript/README.md` |
 
 Related documents in this folder:
 
 - `docs/GTFS-Pathways-in-OTP.md`: field-by-field account of how OTP handles each pathway field.
 - `docs/OpenStationTripPlanner-Analysis.md`: deep guide to the OTP code paths, with full cost formulas.
 - `docs/OpenStationTripPlanner-Verification.md`: the claims below, tested live against a real agency's published pathways data.
+
+Language-specific installation and usage:
+
+- `python/README.md`: Python package, zero runtime dependencies, Python 3.11+.
+- `javascript/README.md`: JavaScript/ESM package for Node 22+ and browsers.
+
+---
+
+## Standing on OTP's shoulders
+
+This project exists because [OpenTripPlanner](https://github.com/opentripplanner/OpenTripPlanner) solved the hard problems first. OTP's contributors spent years getting the cost model right: the reluctance composition, the elevator weight accumulation, the traversal-time precedence chain, the wheelchair slope penalties. The routing behavior this library reproduces was designed, debated, and refined in the open by people who understood transit planning at a depth we did not start with.
+
+What we did was smaller. We read OTP's source carefully, extracted the in-station subset, and reimplemented it in languages that do not require a JVM. The correctness target was always OTP's output, not our own intuition. Where we diverge, we say so explicitly and record why (section 3, "Deliberate divergences"). None of this work makes sense without the upstream project, and the libraries are worse for any place they drifted from OTP's semantics without noticing.
+
+OTP is the reference. These libraries are the portable, embeddable subset.
 
 ---
 
@@ -47,9 +60,8 @@ What remains after the bypass is a closed set of rules: three input files, expli
 OTP's stop-ID index contains only `location_type=0` stops (see `StreetIndex.java`: the `stopVertices` map is built exclusively from `TransitStopVertex`). Entrances, pathway nodes, and boarding areas cannot be named as an origin or destination. A pinned, GTFS-only OTP capture using Olney's real Entrance A ID returns no route. Coordinate fallback would require a street graph; this library intentionally accepts station-element IDs instead and never downloads or uses OSM.
 
 This is a known, fixable limitation rather than a reason to leave OTP. But it
-blocks the query an in-station tool asks most, entrance to platform, so the
-Elixir library makes every station element addressable. Future ports must
-preserve that D1 behavior.
+blocks the query an in-station tool asks most, entrance to platform, so all
+three libraries make every station element addressable.
 
 ---
 
@@ -147,7 +159,7 @@ Everything not on this list is a parity target.
 ## 4. Testing: golden tests against a pinned OTP
 
 One corpus is designed to be shared by all three implementations. It is
-currently executed by the Elixir and Python implementations.
+currently executed by the Elixir, Python, and JavaScript implementations.
 
 ### Setup
 
@@ -197,9 +209,11 @@ and inspects the wheel and sdist, runs a clean-install smoke test, and checks
 repository parity against the shared corpus. See `python/README.md` for
 installation and usage.
 
-The JavaScript/TypeScript implementation remains planned. There is no browser
-build or Node package yet. `PORTING.md` records the invariants and
-language-specific traps that implementation must follow.
+The JavaScript/TypeScript package under `javascript/` provides the same
+in-station planning boundary as an ESM library for Node 22+ and browsers. Its
+release gate builds one tarball, verifies it across three supported Node
+runtime lines, and checks browser compatibility via Playwright. See
+`javascript/README.md` for installation and usage.
 
 ### How the Elixir implementation is verified
 

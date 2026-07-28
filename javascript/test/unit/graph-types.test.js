@@ -95,6 +95,7 @@ describe("immutable adjacency shells", () => {
 
     const adjacency = buildAdjacency(new Map([[bytesToKey(vertexBytes), [edge]]]));
     const list = adjacency.get(bytesToKey(vertexBytes));
+    assert.ok(list);
     assert.ok(Object.isFrozen(list));
     assert.ok(Object.isFrozen(list[0]));
   });
@@ -108,6 +109,7 @@ describe("immutable adjacency shells", () => {
   });
 });
 
+/** @param {Uint8Array} bytes */
 function bytesToKey(bytes) {
   let hex = "";
   for (let i = 0; i < bytes.length; i++) {

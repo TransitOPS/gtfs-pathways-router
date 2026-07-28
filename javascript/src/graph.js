@@ -6,6 +6,17 @@ import { InvalidHandleError } from "./errors.js";
 import { encodeVertexKey, encodeEdgeKey, compareBytes } from "./ordering.js";
 import { distance, directionAngle } from "./geometry.js";
 
+/**
+ * @typedef {Readonly<{
+ *   severity: "error" | "warning";
+ *   code: string;
+ *   entityType: string;
+ *   entityId: string | null;
+ *   message: string;
+ *   detail: Readonly<Record<string, unknown>> | null;
+ * }>} PublicDiagnostic
+ */
+
 const { token, store, retrieve } = createTokenStorage();
 
 const LOCATION_TYPE_KINDS = new Map([
@@ -19,6 +30,7 @@ const LOCATION_TYPE_KINDS = new Map([
 export class Graph {
   /** @type {undefined} */
   #brand;
+  /** @param {unknown} t */
   constructor(t) {
     if (t !== token) {
       throw new InvalidHandleError("Graph");
@@ -29,7 +41,7 @@ export class Graph {
 
 /**
  * @param {unknown} handle
- * @returns {object}
+ * @returns {Record<string, any>}
  */
 export function unwrapGraph(handle) {
   if (!(handle instanceof Graph)) {
@@ -39,11 +51,11 @@ export function unwrapGraph(handle) {
   if (record === undefined) {
     throw new InvalidHandleError("Graph");
   }
-  return /** @type {object} */ (record);
+  return /** @type {Record<string, any>} */ (record);
 }
 
 /**
- * @param {object} record
+ * @param {Record<string, any>} record
  * @returns {Graph}
  */
 export function createGraph(record) {
@@ -53,18 +65,19 @@ export function createGraph(record) {
 }
 
 /**
- * @param {object} key
+ * @param {unknown} key
  * @returns {Readonly<{ kind: string, id: string | null, element: object | null, pathwayId: string | null, sortBytes: Uint8Array }>}
  */
 export function createVertexRecord(key) {
   const sortBytes = encodeVertexKey(key);
+  const value = /** @type {Record<string, any>} */ (key);
 
   /** @type {Record<string, unknown>} */
   const record = {
-    kind: key.kind,
-    id: key.kind === "elevator_hop" ? null : key.id,
-    element: key.kind === "elevator_hop" ? Object.freeze({ ...key.element }) : null,
-    pathwayId: key.kind === "elevator_hop" ? key.pathway_id : null,
+    kind: value.kind,
+    id: value.kind === "elevator_hop" ? null : value.id,
+    element: value.kind === "elevator_hop" ? Object.freeze({ ...value.element }) : null,
+    pathwayId: value.kind === "elevator_hop" ? value.pathway_id : null,
     sortBytes,
   };
 
@@ -72,18 +85,19 @@ export function createVertexRecord(key) {
 }
 
 /**
- * @param {object} key
+ * @param {unknown} key
  * @returns {Readonly<{ kind: string, from: object, to: object, pathwayId: string | null, sortBytes: Uint8Array }>}
  */
 export function createEdgeRecord(key) {
   const sortBytes = encodeEdgeKey(key);
+  const value = /** @type {Record<string, any>} */ (key);
 
   /** @type {Record<string, unknown>} */
   const record = {
-    kind: key.kind,
-    from: Object.freeze({ ...key.from }),
-    to: Object.freeze({ ...key.to }),
-    pathwayId: key.kind === "pathway" ? key.pathway_id : null,
+    kind: value.kind,
+    from: Object.freeze({ ...value.from }),
+    to: Object.freeze({ ...value.to }),
+    pathwayId: value.kind === "pathway" ? value.pathway_id : null,
     sortBytes,
   };
 
@@ -91,8 +105,8 @@ export function createEdgeRecord(key) {
 }
 
 /**
- * @param {Map<string, ReadonlyArray<object>>} edgeMap
- * @returns {Map<string, ReadonlyArray<object>>}
+ * @param {Map<string, ReadonlyArray<Record<string, any>>>} edgeMap
+ * @returns {Map<string, ReadonlyArray<Record<string, any>>>}
  */
 export function buildAdjacency(edgeMap) {
   const result = new Map();
@@ -117,15 +131,15 @@ function bytesToHex(bytes) {
 }
 
 /**
- * @param {object} feedRecord
- * @returns {{ graph: Graph, diagnostics: readonly object[] }}
+ * @param {Record<string, any>} feedRecord
+ * @returns {{ graph: Graph, diagnostics: readonly PublicDiagnostic[] }}
  */
 export function buildGraph(feedRecord) {
   const stops = /** @type {Map<string, Record<string, unknown>>} */ (feedRecord.stops);
   const pathways = /** @type {Map<string, Record<string, unknown>>} */ (feedRecord.pathways);
   const levels = /** @type {Map<string, Record<string, unknown>>} */ (feedRecord.levels);
 
-  /** @type {object[]} */
+  /** @type {PublicDiagnostic[]} */
   const diagnostics = [];
 
   const levelIndex = new Map();
@@ -133,7 +147,7 @@ export function buildGraph(feedRecord) {
     levelIndex.set(id, /** @type {number} */ (rec.levelIndex));
   }
 
-  /** @type {Map<string, object>} */
+  /** @type {Map<string, Record<string, any>>} */
   const vertices = new Map();
   /** @type {Map<string, string>} */
   const vertexKeys = new Map();
@@ -181,30 +195,16 @@ export function buildGraph(feedRecord) {
     vertexKeys.set(id, hexKey);
   }
 
-  /** @type {Map<string, object[]>} */
+  /** @type {Map<string, Record<string, any>[]>} */
   const adjacencyBuilder = new Map();
 
   /**
    * @param {string} vertexId
-   * @param {object} edge
+   * @param {Record<string, any>} edge
    */
   function addEdge(vertexId, edge) {
     const key = vertexKeys.get(vertexId);
     if (key === undefined) return;
-    let list = adjacencyBuilder.get(key);
-    if (list === undefined) {
-      list = [];
-      adjacencyBuilder.set(key, list);
-    }
-    list.push(edge);
-  }
-
-  /**
-   * @param {string} vertexId
-   * @param {object} hopVertex
-   */
-  function addHopEdge(vertexId, hopVertex, edge) {
-    const key = bytesToHex(hopVertex.sortBytes);
     let list = adjacencyBuilder.get(key);
     if (list === undefined) {
       list = [];
@@ -223,7 +223,7 @@ export function buildGraph(feedRecord) {
     const mode = /** @type {number} */ (pathway.pathwayMode);
 
     if (mode === 5) {
-      buildElevatorEdges(pathway, fromId, toId, fromVertex, toVertex, vertices, vertexKeys, adjacencyBuilder, addHopEdge);
+      buildElevatorEdges(pathway, fromId, toId, fromVertex, toVertex, vertices, vertexKeys, adjacencyBuilder);
       continue;
     }
 
@@ -339,8 +339,26 @@ export function buildGraph(feedRecord) {
 
     if (!vertices.has(parentStation)) continue;
 
-    const baKind = /** @type {string} */ (/** @type {object} */ (vertices.get(id)).kind);
+    const baKind = /** @type {string} */ (vertices.get(id)?.kind);
     const parentKind = "stop";
+    const boardingLat = /** @type {number | null} */ (stop.stopLat);
+    const boardingLon = /** @type {number | null} */ (stop.stopLon);
+    const parentLat = /** @type {number | null} */ (parentStop.stopLat);
+    const parentLon = /** @type {number | null} */ (parentStop.stopLon);
+    const toParentAngle =
+      boardingLat !== null &&
+      boardingLon !== null &&
+      parentLat !== null &&
+      parentLon !== null
+        ? directionAngle(boardingLat, boardingLon, parentLat, parentLon)
+        : Math.PI;
+    const fromParentAngle =
+      boardingLat !== null &&
+      boardingLon !== null &&
+      parentLat !== null &&
+      parentLon !== null
+        ? directionAngle(parentLat, parentLon, boardingLat, boardingLon)
+        : Math.PI;
 
     const toParentKey = {
       space: "e",
@@ -357,7 +375,7 @@ export function buildGraph(feedRecord) {
       pathwayId: `__boarding_area_${id}_to_parent`,
       sortBytes: encodeEdgeKey(toParentKey),
       toVertexKey: vertexKeys.get(parentStation),
-      angle: Math.PI,
+      angle: toParentAngle,
       accessibility: null,
       distance: 0,
       pathwayMode: 1,
@@ -386,7 +404,7 @@ export function buildGraph(feedRecord) {
       pathwayId: `__boarding_area_${id}_from_parent`,
       sortBytes: encodeEdgeKey(fromParentKey),
       toVertexKey: vertexKeys.get(id),
-      angle: Math.PI,
+      angle: fromParentAngle,
       accessibility: null,
       distance: 0,
       pathwayMode: 1,
@@ -412,7 +430,9 @@ export function buildGraph(feedRecord) {
   });
 
   const graph = createGraph(graphRecord);
-  const frozenDiagnostics = /** @type {readonly object[]} */ (deepCopyAndFreeze(diagnostics));
+  const frozenDiagnostics = /** @type {readonly PublicDiagnostic[]} */ (
+    deepCopyAndFreeze(diagnostics)
+  );
 
   return { graph, diagnostics: frozenDiagnostics };
 }
@@ -423,12 +443,11 @@ export function buildGraph(feedRecord) {
  * @param {string} toId
  * @param {Record<string, unknown>} fromVertex
  * @param {Record<string, unknown>} toVertex
- * @param {Map<string, object>} vertices
+ * @param {Map<string, Record<string, any>>} vertices
  * @param {Map<string, string>} vertexKeys
- * @param {Map<string, object[]>} adjacencyBuilder
- * @param {Function} addHopEdge
+ * @param {Map<string, Record<string, any>[]>} adjacencyBuilder
  */
-function buildElevatorEdges(pathway, fromId, toId, fromVertex, toVertex, vertices, vertexKeys, adjacencyBuilder, addHopEdge) {
+function buildElevatorEdges(pathway, fromId, toId, fromVertex, toVertex, vertices, vertexKeys, adjacencyBuilder) {
   const pathwayId = /** @type {string} */ (pathway.pathwayId);
   const fromKind = /** @type {string} */ (fromVertex.kind);
   const toKind = /** @type {string} */ (toVertex.kind);
@@ -438,6 +457,7 @@ function buildElevatorEdges(pathway, fromId, toId, fromVertex, toVertex, vertice
   const fromLevel = /** @type {number} */ (fromVertex.levelIndex);
   const toLevel = /** @type {number} */ (toVertex.levelIndex);
   const levelDelta = Math.abs(toLevel - fromLevel);
+  const traversalTime = /** @type {number | null} */ (pathway.traversalTime);
 
   const hop1Key = { space: "v", kind: "elevator_hop", element: { kind: fromKind, id: fromId }, pathway_id: pathwayId };
   const hop2Key = { space: "v", kind: "elevator_hop", element: { kind: toKind, id: toId }, pathway_id: pathwayId };
@@ -521,7 +541,7 @@ function buildElevatorEdges(pathway, fromId, toId, fromVertex, toVertex, vertice
     distance: 0,
     pathwayMode: 5,
     isBidirectional: /** @type {number} */ (pathway.isBidirectional),
-    traversalTime: null,
+    traversalTime,
     length: null,
     stairCount: null,
     maxSlope: null,
@@ -627,7 +647,7 @@ function buildElevatorEdges(pathway, fromId, toId, fromVertex, toVertex, vertice
       distance: 0,
       pathwayMode: 5,
       isBidirectional: /** @type {number} */ (pathway.isBidirectional),
-      traversalTime: null,
+      traversalTime,
       length: null,
       stairCount: null,
       maxSlope: null,

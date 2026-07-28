@@ -70,7 +70,7 @@ describe("Node release evidence", () => {
 
   it("rejects malformed and open-ended schemas", () => {
     const extra = validDocument();
-    extra.records[0].runner = "local";
+    /** @type {any} */ (extra.records[0]).runner = "local";
     assert.throws(() => validateNodeEvidence(extra, HASH), /unknown fields/);
 
     const malformed = validDocument();

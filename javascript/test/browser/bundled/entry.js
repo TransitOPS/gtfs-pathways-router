@@ -12,18 +12,21 @@ const result = route({
   from: "A",
   to: "B",
 });
+const itinerary = /** @type {any} */ (result.itinerary);
 
-window.__ROUTE_RESULT__ = {
-  duration: result.itinerary.durationSeconds,
-  distance: result.itinerary.distanceMeters,
-  generalizedCost: result.itinerary.generalizedCost,
-  stepsLength: result.itinerary.steps.length,
+const browserWindow = /** @type {any} */ (window);
+
+browserWindow.__ROUTE_RESULT__ = {
+  duration: itinerary.durationSeconds,
+  distance: itinerary.distanceMeters,
+  generalizedCost: itinerary.generalizedCost,
+  stepsLength: itinerary.steps.length,
 };
 
-window.__GLOBALS_CHECK__ = {
+browserWindow.__GLOBALS_CHECK__ = {
   hasProcess: "process" in globalThis,
   hasRequire: "require" in globalThis,
   hasBuffer: "Buffer" in globalThis,
 };
 
-window.__DONE__ = true;
+browserWindow.__DONE__ = true;

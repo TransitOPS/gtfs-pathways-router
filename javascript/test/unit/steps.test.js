@@ -6,6 +6,7 @@ import { contract } from "../helpers/contract.js";
 
 contract(["C136", "C137", "C138", "C139", "C140", "C143", "C144"], "steps.test.js");
 
+/** @param {string} kind @param {Record<string, any>} [overrides] */
 function makeEdge(kind, overrides = {}) {
   return {
     kind,
@@ -16,6 +17,7 @@ function makeEdge(kind, overrides = {}) {
   };
 }
 
+/** @param {any} edge */
 function makeState(edge) {
   return { vertex: {}, edge, weight: 0, elapsedMs: 0n };
 }
@@ -73,6 +75,7 @@ describe("C140 step dispatch", () => {
 });
 
 describe("relative-turn cascade", () => {
+  /** @param {number} signpostedAngle @param {number} genericAngle */
   function signpostedThenGeneric(signpostedAngle, genericAngle) {
     return [
       originState(),

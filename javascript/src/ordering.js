@@ -102,67 +102,69 @@ function vertexFieldsWithoutSpace(vertex) {
 }
 
 /**
- * @param {object} key
+ * @param {unknown} key
  * @returns {Uint8Array}
  */
 export function encodeVertexKey(key) {
   if (key === null || typeof key !== "object") {
     throw new OrderingError("key must be an object", "invalid_field");
   }
-  if (key.space !== "v") {
+  const value = /** @type {Record<string, any>} */ (key);
+  if (value.space !== "v") {
     throw new OrderingError("vertex key space must be 'v'", "invalid_field");
   }
-  if (!VERTEX_KINDS.has(key.kind)) {
-    throw new OrderingError(`unknown vertex kind: ${key.kind}`, "unknown_kind");
+  if (!VERTEX_KINDS.has(value.kind)) {
+    throw new OrderingError(`unknown vertex kind: ${value.kind}`, "unknown_kind");
   }
 
-  if (key.kind === "elevator_hop") {
-    if (key.element === null || key.element === undefined || typeof key.element !== "object") {
+  if (value.kind === "elevator_hop") {
+    if (value.element === null || value.element === undefined || typeof value.element !== "object") {
       throw new OrderingError("elevator_hop requires element", "invalid_field");
     }
-    if (typeof key.pathway_id !== "string") {
+    if (typeof value.pathway_id !== "string") {
       throw new OrderingError("elevator_hop requires pathway_id", "invalid_field");
     }
     return concat([
       frameField("v"),
       frameField("elevator_hop"),
-      ...elementFields(key.element),
-      frameField(key.pathway_id),
+      ...elementFields(value.element),
+      frameField(value.pathway_id),
     ]);
   }
 
-  if (typeof key.id !== "string") {
+  if (typeof value.id !== "string") {
     throw new OrderingError("vertex id must be a string", "invalid_field");
   }
-  return concat([frameField("v"), frameField(key.kind), frameField(key.id)]);
+  return concat([frameField("v"), frameField(value.kind), frameField(value.id)]);
 }
 
 /**
- * @param {object} key
+ * @param {unknown} key
  * @returns {Uint8Array}
  */
 export function encodeEdgeKey(key) {
   if (key === null || typeof key !== "object") {
     throw new OrderingError("key must be an object", "invalid_field");
   }
-  if (key.space !== "e") {
+  const value = /** @type {Record<string, any>} */ (key);
+  if (value.space !== "e") {
     throw new OrderingError("edge key space must be 'e'", "invalid_field");
   }
-  if (!EDGE_KINDS.has(key.kind)) {
-    throw new OrderingError(`unknown edge kind: ${key.kind}`, "unknown_kind");
+  if (!EDGE_KINDS.has(value.kind)) {
+    throw new OrderingError(`unknown edge kind: ${value.kind}`, "unknown_kind");
   }
-  if (key.from === null || key.from === undefined || typeof key.from !== "object") {
+  if (value.from === null || value.from === undefined || typeof value.from !== "object") {
     throw new OrderingError("edge requires from", "invalid_field");
   }
-  if (key.to === null || key.to === undefined || typeof key.to !== "object") {
+  if (value.to === null || value.to === undefined || typeof value.to !== "object") {
     throw new OrderingError("edge requires to", "invalid_field");
   }
 
-  const fromFields = vertexFieldsWithoutSpace(key.from);
-  const toFields = vertexFieldsWithoutSpace(key.to);
+  const fromFields = vertexFieldsWithoutSpace(value.from);
+  const toFields = vertexFieldsWithoutSpace(value.to);
 
-  if (key.kind === "pathway") {
-    if (typeof key.pathway_id !== "string") {
+  if (value.kind === "pathway") {
+    if (typeof value.pathway_id !== "string") {
       throw new OrderingError("pathway edge requires pathway_id", "invalid_field");
     }
     return concat([
@@ -170,13 +172,13 @@ export function encodeEdgeKey(key) {
       frameField("pathway"),
       ...fromFields,
       ...toFields,
-      frameField(key.pathway_id),
+      frameField(value.pathway_id),
     ]);
   }
 
   return concat([
     frameField("e"),
-    frameField(key.kind),
+    frameField(value.kind),
     ...fromFields,
     ...toFields,
   ]);

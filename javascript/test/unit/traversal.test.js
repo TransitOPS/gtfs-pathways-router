@@ -1,17 +1,24 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 
-import { traverseEdge } from "../../src/traversal.js";
+import { traverseEdge as traverseEdgeImpl } from "../../src/traversal.js";
 import { createPreferences, DEFAULT_PREFERENCES } from "../../src/preferences.js";
 import { NumericOverflowError } from "../../src/errors.js";
 import { contract } from "../helpers/contract.js";
 
 contract(["C58", "C60", "C62", "C63", "C65", "C66", "C67", "C68", "C69", "C71", "C73", "C74", "C75", "C76", "C77", "C78", "C79", "C81", "C82", "C84", "C87", "C88"], "traversal.test.js");
 
+const traverseEdge =
+  /** @type {(...args: Parameters<typeof traverseEdgeImpl>) => any} */ (
+    traverseEdgeImpl
+  );
+
+/** @param {number} [weight] @param {bigint} [elapsedMs] */
 function makeState(weight = 0.0, elapsedMs = 0n) {
   return { weight, elapsedMs };
 }
 
+/** @param {Record<string, any>} [overrides] */
 function pathwayEdge(overrides = {}) {
   return Object.freeze({
     kind: "pathway",
@@ -36,6 +43,7 @@ function pathwayEdge(overrides = {}) {
   });
 }
 
+/** @param {Record<string, any>} [overrides] */
 function elevatorBoardEdge(overrides = {}) {
   return Object.freeze({
     kind: "elevator_board",
@@ -60,6 +68,7 @@ function elevatorBoardEdge(overrides = {}) {
   });
 }
 
+/** @param {Record<string, any>} [overrides] */
 function elevatorHopEdge(overrides = {}) {
   return Object.freeze({
     kind: "elevator_hop",
@@ -84,6 +93,7 @@ function elevatorHopEdge(overrides = {}) {
   });
 }
 
+/** @param {Record<string, any>} [overrides] */
 function elevatorAlightEdge(overrides = {}) {
   return Object.freeze({
     kind: "elevator_alight",

@@ -9,9 +9,13 @@ import { startServer } from "../server.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
+/** @type {Awaited<ReturnType<typeof packAndInstall>> | undefined} */
 let packed;
+/** @type {Awaited<ReturnType<typeof startServer>> | undefined} */
 let server;
+/** @type {string | undefined} */
 let bundleDir;
+/** @type {any} */
 let metafile;
 
 test.beforeAll(async () => {
@@ -87,10 +91,17 @@ test("esbuild metafile contains no Node-only modules", async () => {
 });
 
 test("bundled route executes in Chromium and returns expected itinerary", async ({ page }) => {
+  if (!server) throw new Error("Bundled browser fixture was not initialized");
   await page.goto(`${server.base}/`);
-  await page.waitForFunction(() => window.__DONE__ === true, null, { timeout: 10000 });
+  await page.waitForFunction(
+    () => /** @type {any} */ (window).__DONE__ === true,
+    null,
+    { timeout: 10000 },
+  );
 
-  const result = await page.evaluate(() => window.__ROUTE_RESULT__);
+  const result = await page.evaluate(
+    () => /** @type {any} */ (window).__ROUTE_RESULT__,
+  );
   expect(result.duration).toBe(60);
   expect(result.generalizedCost).toBe(120);
   expect(result.stepsLength).toBe(1);
@@ -98,10 +109,17 @@ test("bundled route executes in Chromium and returns expected itinerary", async 
 });
 
 test("no Node globals leak into bundled browser context", async ({ page }) => {
+  if (!server) throw new Error("Bundled browser fixture was not initialized");
   await page.goto(`${server.base}/`);
-  await page.waitForFunction(() => window.__DONE__ === true, null, { timeout: 10000 });
+  await page.waitForFunction(
+    () => /** @type {any} */ (window).__DONE__ === true,
+    null,
+    { timeout: 10000 },
+  );
 
-  const globals = await page.evaluate(() => window.__GLOBALS_CHECK__);
+  const globals = await page.evaluate(
+    () => /** @type {any} */ (window).__GLOBALS_CHECK__,
+  );
   expect(globals.hasProcess).toBe(false);
   expect(globals.hasRequire).toBe(false);
   expect(globals.hasBuffer).toBe(false);

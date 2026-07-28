@@ -1,8 +1,9 @@
 // @ts-check
 
 /**
- * @param {unknown} value
- * @returns {unknown}
+ * @template T
+ * @param {T} value
+ * @returns {T}
  */
 export function deepCopyAndFreeze(value) {
   if (value === null || typeof value !== "object") {
@@ -10,14 +11,14 @@ export function deepCopyAndFreeze(value) {
   }
   if (Array.isArray(value)) {
     const copy = value.map((item) => deepCopyAndFreeze(item));
-    return Object.freeze(copy);
+    return /** @type {T} */ (Object.freeze(copy));
   }
   /** @type {Record<string, unknown>} */
   const copy = {};
   for (const key of Object.keys(value)) {
     copy[key] = deepCopyAndFreeze(/** @type {Record<string, unknown>} */ (value)[key]);
   }
-  return Object.freeze(copy);
+  return /** @type {T} */ (Object.freeze(copy));
 }
 
 export function createTokenStorage() {
