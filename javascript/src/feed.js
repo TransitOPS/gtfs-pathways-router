@@ -31,7 +31,9 @@ const VALID_ENDPOINT_TYPES = new Set([0, 2, 3, 4]);
 const VALID_PATHWAY_MODES = new Set([1, 2, 3, 4, 5, 6, 7]);
 const VALID_WHEELCHAIR = new Set([0, 1, 2]);
 
-class Feed {
+export class Feed {
+  /** @type {undefined} */
+  #brand;
   constructor(t) {
     if (t !== token) {
       throw new InvalidHandleError("Feed");

@@ -7,6 +7,7 @@
     "allowJs": true,
     "declaration": true,
     "emitDeclarationOnly": true,
+    "rootDir": "./src",
     "declarationDir": "./types",
     "strict": true,
     "skipLibCheck": true,

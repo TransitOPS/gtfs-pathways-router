@@ -192,7 +192,7 @@ function validateHeader(header, filename, filePath) {
 
 /**
  * @param {string | URL} directory
- * @returns {Promise<{feed: object, diagnostics: readonly object[]}>}
+ * @returns {Promise<{feed: import("./feed.js").Feed, diagnostics: readonly object[]}>}
  */
 export async function loadFiles(directory) {
   const dirPath = resolveDirectory(directory);

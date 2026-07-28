@@ -17,6 +17,8 @@ const LOCATION_TYPE_KINDS = new Map([
 ]);
 
 export class Graph {
+  /** @type {undefined} */
+  #brand;
   constructor(t) {
     if (t !== token) {
       throw new InvalidHandleError("Graph");

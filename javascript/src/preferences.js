@@ -65,6 +65,33 @@ function normalizeRatio(value) {
   return rounded;
 }
 
+/**
+ * @typedef {{
+ *   readonly walk: {
+ *     readonly speed: number;
+ *     readonly reluctance: number;
+ *     readonly stairsReluctance: number;
+ *   };
+ *   readonly wheelchair: {
+ *     readonly inaccessibleStreetReluctance: number;
+ *     readonly maxSlope: number;
+ *     readonly slopeExceededReluctance: number;
+ *     readonly stairsReluctance: number;
+ *     readonly elevator: {
+ *       readonly onlyConsiderAccessible: boolean;
+ *       readonly unknownCost: number;
+ *       readonly inaccessibleCost: number;
+ *     };
+ *   };
+ *   readonly elevator: {
+ *     readonly boardCostSeconds: number;
+ *     readonly boardSlackSeconds: number;
+ *     readonly hopTimeSeconds: number;
+ *     readonly reluctance: number;
+ *   };
+ * }} Preferences
+ */
+
 const RAW_DEFAULTS = {
   walk: {
     speed: 1.33,
@@ -90,7 +117,7 @@ const RAW_DEFAULTS = {
   },
 };
 
-export const DEFAULT_PREFERENCES = /** @type {Readonly<typeof RAW_DEFAULTS>} */ (
+export const DEFAULT_PREFERENCES = /** @type {Preferences} */ (
   deepCopyAndFreeze(RAW_DEFAULTS)
 );
 
@@ -167,7 +194,7 @@ function validateNumeric(value, field) {
 
 /**
  * @param {Record<string, unknown>} [overrides]
- * @returns {Readonly<typeof RAW_DEFAULTS>}
+ * @returns {Preferences}
  */
 export function createPreferences(overrides = {}) {
   if (overrides === null || typeof overrides !== "object" || Array.isArray(overrides)) {
@@ -272,5 +299,5 @@ export function createPreferences(overrides = {}) {
     }
   }
 
-  return /** @type {Readonly<typeof RAW_DEFAULTS>} */ (deepCopyAndFreeze(result));
+  return /** @type {Preferences} */ (deepCopyAndFreeze(result));
 }
