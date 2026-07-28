@@ -14,6 +14,9 @@ export class PathwaysRouterError extends Error {
     super(message);
     this.name = new.target.name;
     this.code = code;
+    if (new.target === PathwaysRouterError) {
+      Object.freeze(this);
+    }
   }
 }
 
@@ -24,6 +27,9 @@ export class RoutingError extends PathwaysRouterError {
    */
   constructor(message, code) {
     super(message, code);
+    if (new.target === RoutingError) {
+      Object.freeze(this);
+    }
   }
 }
 
@@ -47,6 +53,7 @@ export class NoPathError extends RoutingError {
     this.diagnostics = /** @type {readonly unknown[]} */ (
       deepCopyAndFreeze([...diagnostics])
     );
+    Object.freeze(this);
   }
 }
 
@@ -66,6 +73,7 @@ export class SameOriginAndDestinationError extends RoutingError {
     this.diagnostics = /** @type {readonly unknown[]} */ (
       deepCopyAndFreeze([...diagnostics])
     );
+    Object.freeze(this);
   }
 }
 
@@ -89,6 +97,7 @@ export class UnknownElementError extends RoutingError {
     this.diagnostics = /** @type {readonly unknown[]} */ (
       deepCopyAndFreeze([...diagnostics])
     );
+    Object.freeze(this);
   }
 }
 
@@ -106,6 +115,7 @@ export class DuplicateEntityError extends PathwaysRouterError {
     super(`conflicting ${entityType} rows for '${entityId}'`, "conflicting_duplicate");
     this.entityType = entityType;
     this.entityId = entityId;
+    Object.freeze(this);
   }
 }
 
@@ -119,6 +129,7 @@ export class InvalidHandleError extends PathwaysRouterError {
   constructor(expected) {
     super(`expected a ${expected} handle returned by the library`, "invalid_handle");
     this.expected = expected;
+    Object.freeze(this);
   }
 }
 
@@ -139,6 +150,7 @@ export class UnsafeIntegerError extends PathwaysRouterError {
     );
     this.field = field;
     this.value = value;
+    Object.freeze(this);
   }
 }
 
@@ -152,6 +164,7 @@ export class NumericOverflowError extends PathwaysRouterError {
   constructor(field) {
     super(`${field} exceeds signed 64-bit range`, "signed_64_overflow");
     this.field = field;
+    Object.freeze(this);
   }
 }
 
@@ -177,6 +190,7 @@ export class RowShapeError extends PathwaysRouterError {
     this.rowIndex = rowIndex;
     this.field = field;
     this.reason = reason;
+    Object.freeze(this);
   }
 }
 
@@ -208,6 +222,12 @@ export class FeedFileError extends PathwaysRouterError {
    * @param {{stage?: string, reason?: string, cause?: Error}} [options]
    */
   constructor(path, { stage = "resolve", reason = "invalid_url", cause } = {}) {
+    if (!VALID_STAGES.has(stage)) {
+      throw new TypeError(`invalid FeedFileError stage: ${stage}`);
+    }
+    if (!VALID_REASONS.has(reason)) {
+      throw new TypeError(`invalid FeedFileError reason: ${reason}`);
+    }
     const filename = path.split("/").pop() ?? path;
     super(`failed to ${stage} GTFS file '${filename}': ${reason}`, `feed_file_${reason}`);
     this.path = path;
@@ -217,5 +237,6 @@ export class FeedFileError extends PathwaysRouterError {
     if (cause !== undefined) {
       this.cause = cause;
     }
+    Object.freeze(this);
   }
 }

@@ -27,7 +27,11 @@ function loadFeedFromDir(feedDir) {
   let levels = [];
   try {
     levels = parseCsvFile(join(feedDir, "levels.txt"));
-  } catch {}
+  } catch (err) {
+    if (err === null || typeof err !== "object" || err.code !== "ENOENT") {
+      throw err;
+    }
+  }
   return { stops, pathways, levels };
 }
 
@@ -56,11 +60,11 @@ function executeQuery(feedDir, query) {
 }
 
 function assertItinerary(actual, expected, tolerance) {
-  assert.equal(actual.duration, expected.duration_seconds,
-    `duration: expected ${expected.duration_seconds}, got ${actual.duration}`);
+  assert.equal(actual.durationSeconds, expected.duration_seconds,
+    `duration: expected ${expected.duration_seconds}, got ${actual.durationSeconds}`);
   assert.ok(
-    Math.abs(actual.distance - expected.distance_meters) <= tolerance,
-    `distance: expected ${expected.distance_meters} (±${tolerance}), got ${actual.distance}`,
+    Math.abs(actual.distanceMeters - expected.distance_meters) <= tolerance,
+    `distance: expected ${expected.distance_meters} (±${tolerance}), got ${actual.distanceMeters}`,
   );
   assert.equal(actual.generalizedCost, expected.generalized_cost,
     `generalized_cost: expected ${expected.generalized_cost}, got ${actual.generalizedCost}`);
@@ -71,13 +75,13 @@ function assertItinerary(actual, expected, tolerance) {
     for (let i = 0; i < expected.steps.length; i++) {
       const es = expected.steps[i];
       const as = actual.steps[i];
-      assert.equal(as.direction, es.relative_direction,
-        `step[${i}].relative_direction: expected ${es.relative_direction}, got ${as.direction}`);
-      assert.equal(as.name, es.street_name,
-        `step[${i}].street_name: expected ${es.street_name}, got ${as.name}`);
+      assert.equal(as.relativeDirection, es.relative_direction,
+        `step[${i}].relative_direction: expected ${es.relative_direction}, got ${as.relativeDirection}`);
+      assert.equal(as.streetName, es.street_name,
+        `step[${i}].street_name: expected ${es.street_name}, got ${as.streetName}`);
       assert.ok(
-        Math.abs(as.distance - es.distance_meters) <= tolerance,
-        `step[${i}].distance_meters: expected ${es.distance_meters} (±${tolerance}), got ${as.distance}`,
+        Math.abs(as.distanceMeters - es.distance_meters) <= tolerance,
+        `step[${i}].distance_meters: expected ${es.distance_meters} (±${tolerance}), got ${as.distanceMeters}`,
       );
     }
   }

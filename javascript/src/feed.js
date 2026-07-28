@@ -128,7 +128,7 @@ function normalizeInteger(value, allowBoolean = false) {
     if (!Number.isFinite(value) || !Number.isInteger(value) || value < -2147483648 || value > 2147483647) {
       return undefined;
     }
-    return value;
+    return value === 0 ? 0 : value;
   }
   if (typeof value !== "string") {
     return undefined;
@@ -503,6 +503,18 @@ export function loadFeed(input) {
     const fromId = /** @type {string} */ (rec.fromStopId);
     const toId = /** @type {string} */ (rec.toStopId);
     const mode = /** @type {number} */ (rec.pathwayMode);
+
+    if (!isWellFormedId(fromId) || !isWellFormedId(toId)) {
+      diagnostics.push(createDiagnostic({
+        severity: "warning",
+        code: "ill_formed_id",
+        entityType: "pathways",
+        entityId: id,
+        message: "Entity id is not valid UTF-8",
+        detail: null,
+      }));
+      continue;
+    }
 
     if (!stops.has(fromId) || !stops.has(toId)) {
       diagnostics.push(createDiagnostic({

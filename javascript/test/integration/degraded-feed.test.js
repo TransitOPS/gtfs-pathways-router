@@ -21,7 +21,7 @@ describe("degraded feed", () => {
     });
     assert.ok(result.diagnostics.length > 0);
     assert.equal(result.diagnostics[0].code, "unresolvable_level");
-    assert.ok(result.itinerary.duration >= 0);
+    assert.ok(result.itinerary.durationSeconds >= 0);
   });
 
   it("multiple diagnostics accumulate in order", () => {

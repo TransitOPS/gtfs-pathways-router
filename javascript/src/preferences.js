@@ -1,7 +1,9 @@
 // @ts-check
 
-import Decimal from "decimal.js";
+import DecimalImport from "decimal.js";
 import { deepCopyAndFreeze } from "./immutable.js";
+
+const Decimal = /** @type {any} */ (DecimalImport);
 
 const PrivateDecimal = Decimal.clone({
   precision: 400,
@@ -30,24 +32,26 @@ function roundToDecimalPlaces(value, dp) {
 
 /**
  * @param {number} value
+ * @param {string} field
  * @returns {number}
  */
-function normalizeReluctance(value) {
+function normalizeReluctance(value, field) {
   if (Number.isNaN(value)) return NaN;
-  if (!Number.isFinite(value)) throw new RangeError("reluctance must be finite");
-  if (value < 0 || value > Number.MAX_VALUE) throw new RangeError("reluctance out of range");
+  if (!Number.isFinite(value)) throw new RangeError(`${field} must be finite`);
+  if (value < 0 || value > Number.MAX_VALUE) throw new RangeError(`${field} out of range`);
   const abs = value < 2 ? 2 : value < 10 ? 1 : 0;
   return roundToDecimalPlaces(value, abs);
 }
 
 /**
  * @param {number} value
+ * @param {string} field
  * @returns {number}
  */
-function normalizeSpeed(value) {
+function normalizeSpeed(value, field) {
   if (Number.isNaN(value)) return NaN;
-  if (!Number.isFinite(value)) throw new RangeError("speed must be finite");
-  if (value < 0 || value > 340) throw new RangeError("speed out of range");
+  if (!Number.isFinite(value)) throw new RangeError(`${field} must be finite`);
+  if (value < 0 || value > 340) throw new RangeError(`${field} out of range`);
   const clamped = value < 0.1 ? 0.1 : value;
   const dp = clamped < 2 ? 2 : clamped < 10 ? 1 : 0;
   return roundToDecimalPlaces(clamped, dp);
@@ -55,13 +59,14 @@ function normalizeSpeed(value) {
 
 /**
  * @param {number} value
+ * @param {string} field
  * @returns {number}
  */
-function normalizeRatio(value) {
+function normalizeRatio(value, field) {
   if (Number.isNaN(value)) return NaN;
-  if (!Number.isFinite(value)) throw new RangeError("ratio must be finite");
+  if (!Number.isFinite(value)) throw new RangeError(`${field} must be finite`);
   const rounded = roundToDecimalPlaces(value, 3);
-  if (rounded < 0 || rounded > 1) throw new RangeError("ratio out of range");
+  if (rounded < 0 || rounded > 1) throw new RangeError(`${field} out of range`);
   return rounded;
 }
 
@@ -237,7 +242,7 @@ export function createPreferences(overrides = {}) {
       const normalizer = NUMERIC_FIELDS.walk[/** @type {keyof typeof NUMERIC_FIELDS.walk} */ (key)];
       if (!normalizer) continue;
       const raw = validateNumeric(walk[key], `walk.${key}`);
-      result.walk[/** @type {keyof typeof result.walk} */ (key)] = normalizer(raw);
+      result.walk[/** @type {keyof typeof result.walk} */ (key)] = normalizer(raw, `walk.${key}`);
     }
   }
 
@@ -252,7 +257,8 @@ export function createPreferences(overrides = {}) {
         NUMERIC_FIELDS.wheelchair[/** @type {keyof typeof NUMERIC_FIELDS.wheelchair} */ (key)];
       if (!normalizer) continue;
       const raw = validateNumeric(wc[key], `wheelchair.${key}`);
-      result.wheelchair[/** @type {keyof typeof result.wheelchair} */ (key)] = normalizer(raw);
+      /** @type {any} */ (result.wheelchair)[key] =
+        normalizer(raw, `wheelchair.${key}`);
     }
 
     if (wc.elevator !== undefined) {
@@ -294,7 +300,7 @@ export function createPreferences(overrides = {}) {
         );
       } else if (key === "reluctance") {
         const raw = validateNumeric(elev[key], "elevator.reluctance");
-        result.elevator.reluctance = normalizeReluctance(raw);
+        result.elevator.reluctance = normalizeReluctance(raw, "elevator.reluctance");
       }
     }
   }

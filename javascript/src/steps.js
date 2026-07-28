@@ -1,7 +1,5 @@
 // @ts-check
 
-import { unwrapGraph } from "./graph.js";
-
 const TWO_PI = 2 * Math.PI;
 
 /**
@@ -29,7 +27,7 @@ function relativeTurn(clockwise, counterclockwise) {
 
 /**
  * @param {object} edge
- * @returns {{ type: string, name: string, distance: number, nameDerived: boolean } | null}
+ * @returns {{ relativeDirection: string, streetName: string, distanceMeters: number, nameDerived: boolean } | null}
  */
 function dispatchEdge(edge) {
   const kind = /** @type {string} */ (edge.kind);
@@ -39,35 +37,27 @@ function dispatchEdge(edge) {
   }
 
   if (kind === "elevator_alight") {
-    return { type: "elevator", name: "elevator", distance: 0, nameDerived: false };
+    return { relativeDirection: "elevator", streetName: "elevator", distanceMeters: 0, nameDerived: false };
   }
 
   if (kind === "elevator_board") {
-    return { type: "ElevatorBoardEdge", name: "ElevatorBoardEdge", distance: 0, nameDerived: true };
+    return { relativeDirection: "ElevatorBoardEdge", streetName: "ElevatorBoardEdge", distanceMeters: 0, nameDerived: true };
   }
 
   const signpostedAs = /** @type {string | null} */ (edge.signpostedAs);
   if (signpostedAs !== null && signpostedAs !== "") {
-    return { type: "follow_signs", name: signpostedAs, distance: /** @type {number} */ (edge.distance), nameDerived: false };
+    return { relativeDirection: "follow_signs", streetName: signpostedAs, distanceMeters: /** @type {number} */ (edge.distance), nameDerived: false };
   }
 
-  return { type: "pathway", name: "pathway", distance: /** @type {number} */ (edge.distance), nameDerived: true };
-}
-
-/**
- * @param {boolean} nameDerived
- * @returns {boolean}
- */
-function advancesAngle(nameDerived) {
-  return nameDerived;
+  return { relativeDirection: "pathway", streetName: "pathway", distanceMeters: /** @type {number} */ (edge.distance), nameDerived: true };
 }
 
 /**
  * @param {Array<{vertex: object, edge: object | null, weight: number, elapsedMs: bigint}>} states
- * @returns {ReadonlyArray<Readonly<{type: string, name: string, distance: number, direction: string, nameDerived: boolean}>>}
+ * @returns {ReadonlyArray<Readonly<{relativeDirection: string, streetName: string, distanceMeters: number, nameDerived: boolean}>>}
  */
 export function buildSteps(states) {
-  /** @type {Array<{type: string, name: string, distance: number, direction: string, nameDerived: boolean}>} */
+  /** @type {Array<{relativeDirection: string, streetName: string, distanceMeters: number, nameDerived: boolean}>} */
   const steps = [];
   let lastAngle = null;
 
@@ -80,7 +70,7 @@ export function buildSteps(states) {
 
     let direction;
     if (!dispatched.nameDerived) {
-      direction = dispatched.type;
+      direction = dispatched.relativeDirection;
     } else if (lastAngle !== null) {
       const thisAngle = /** @type {number} */ (edge.angle);
       const clockwise = normalize(thisAngle - lastAngle);
@@ -94,8 +84,8 @@ export function buildSteps(states) {
 
     if (dispatched.nameDerived && steps.length > 0) {
       const prev = steps[steps.length - 1];
-      if (prev.nameDerived && prev.name === dispatched.name) {
-        prev.distance += dispatched.distance;
+      if (prev.nameDerived && prev.streetName === dispatched.streetName) {
+        prev.distanceMeters += dispatched.distanceMeters;
         if (kind === "pathway" || (kind !== "elevator_alight" && kind !== "elevator_hop")) {
           lastAngle = /** @type {number} */ (edge.angle);
         }
@@ -104,10 +94,9 @@ export function buildSteps(states) {
     }
 
     steps.push({
-      type: dispatched.type,
-      name: dispatched.name,
-      distance: dispatched.distance,
-      direction,
+      relativeDirection: direction,
+      streetName: dispatched.streetName,
+      distanceMeters: dispatched.distanceMeters,
       nameDerived: dispatched.nameDerived,
     });
 

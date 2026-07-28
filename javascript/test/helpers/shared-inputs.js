@@ -4,9 +4,16 @@ import { dirname, join } from "node:path";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const JS_ROOT = join(__dirname, "../..");
-const REPO_ROOT = join(JS_ROOT, "..");
 
-const VECTOR_PATH = join(JS_ROOT, "../corpus/vectors/ordering-v1.json");
+const CANONICAL_PATHS = Object.freeze({
+  contract: join(JS_ROOT, "../CONTRACT.md"),
+  porting: join(JS_ROOT, "../PORTING.md"),
+  otpPin: join(JS_ROOT, "../corpus/otp-pin.json"),
+  orderingVectors: join(JS_ROOT, "../corpus/vectors/ordering-v1.json"),
+  casesDir: join(JS_ROOT, "../corpus/cases"),
+});
+
+const VECTOR_PATH = CANONICAL_PATHS.orderingVectors;
 
 function loadVectors() {
   let raw;
@@ -75,14 +82,6 @@ export function resolveMode() {
 }
 
 export const SHARED_MODE = resolveMode();
-
-const CANONICAL_PATHS = Object.freeze({
-  contract: join(JS_ROOT, "../CONTRACT.md"),
-  porting: join(JS_ROOT, "../PORTING.md"),
-  otpPin: join(JS_ROOT, "../corpus/otp-pin.json"),
-  orderingVectors: join(JS_ROOT, "../corpus/vectors/ordering-v1.json"),
-  casesDir: join(JS_ROOT, "../corpus/cases"),
-});
 
 export function assertCanonicalPathsExist() {
   const missing = [];

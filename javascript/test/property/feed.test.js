@@ -39,11 +39,7 @@ function arbFeedInput() {
   });
 }
 
-function deepCopy(obj) {
-  return JSON.parse(JSON.stringify(obj));
-}
-
-function stripUndefined(obj) {
+function jsonClone(obj) {
   return JSON.parse(JSON.stringify(obj));
 }
 
@@ -52,12 +48,12 @@ describe("feed property tests", () => {
     fc.assert(
       fc.property(arbFeedInput(), ([stops, pathways]) => {
         const input = { stops, pathways };
-        const snapshot = deepCopy(input);
+        const snapshot = jsonClone(input);
 
         const { feed } = load(input);
         build(feed);
 
-        assert.deepEqual(stripUndefined(input), snapshot);
+        assert.deepEqual(jsonClone(input), snapshot);
       }),
       { numRuns: 100 },
     );

@@ -89,7 +89,10 @@ describe("createPreferences", () => {
   });
 
   it("rejects speed above 340", () => {
-    assert.throws(() => createPreferences({ walk: { speed: 341 } }), RangeError);
+    assert.throws(
+      () => createPreferences({ walk: { speed: 341 } }),
+      { name: "RangeError", message: "walk.speed out of range" },
+    );
   });
 
   it("allows NaN for numeric fields", () => {

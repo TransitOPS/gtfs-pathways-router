@@ -1,7 +1,5 @@
 // @ts-check
 
-import { COMPATIBILITY } from "./compat.js";
-
 const encoder = new TextEncoder();
 
 const VERTEX_KINDS = new Set(["stop", "entrance", "pathway_node", "boarding_area", "elevator_hop"]);

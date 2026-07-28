@@ -13,11 +13,11 @@ const { feed } = load({ stops, pathways });
 const { graph } = build(feed);
 const result = plan(graph, { from: "A", to: "B" });
 
-// @ts-expect-error readonly duration cannot be assigned
-result.duration = 99;
+// @ts-expect-error readonly durationSeconds cannot be assigned
+result.durationSeconds = 99;
 
-// @ts-expect-error readonly distance cannot be assigned
-result.distance = 99;
+// @ts-expect-error readonly distanceMeters cannot be assigned
+result.distanceMeters = 99;
 
 // @ts-expect-error readonly generalizedCost cannot be assigned
 result.generalizedCost = 99;
@@ -25,8 +25,8 @@ result.generalizedCost = 99;
 // @ts-expect-error readonly steps cannot be assigned
 result.steps = [];
 
-// @ts-expect-error readonly diagnostics cannot be assigned
-result.diagnostics = [];
+// @ts-expect-error plan itineraries do not carry diagnostics
+const planDiagnostics = result.diagnostics;
 
 // @ts-expect-error DEFAULT_PREFERENCES is deeply readonly
 DEFAULT_PREFERENCES.walk.speed = 5;

@@ -28,8 +28,8 @@ const result = route({
 });
 
 window.__ROUTE_RESULT__ = {
-  duration: result.itinerary.duration,
-  distance: result.itinerary.distance,
+  duration: result.itinerary.durationSeconds,
+  distance: result.itinerary.distanceMeters,
   generalizedCost: result.itinerary.generalizedCost,
   stepsLength: result.itinerary.steps.length,
 };

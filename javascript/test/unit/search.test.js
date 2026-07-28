@@ -631,7 +631,8 @@ describe("search: tie counting", () => {
     const result = search(graph, "A", "D", DEFAULT_PREFERENCES, false);
     assert.ok(result);
     assert.equal(result.states.length, 3);
-    assert.equal(result.states[2].weight, result.states[2].weight);
+    assert.equal(result.states[1].weight, 120);
+    assert.equal(result.states[2].weight, 240);
     assert.ok(result.tieCount >= 1);
   });
 

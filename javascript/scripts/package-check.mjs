@@ -1,8 +1,8 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdtempSync, rmSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -24,24 +24,35 @@ function assertEqual(actual, expected, msg) {
   if (a !== b) throw new Error(`${msg}: got ${a}, want ${b}`);
 }
 
-const packDir = mkdtempSync(join(tmpdir(), "gtfs-pkgcheck-"));
+const suppliedTarball = process.env.PATHWAYS_ROUTER_RELEASE_TARBALL;
+const packDir = suppliedTarball ? null : mkdtempSync(join(tmpdir(), "gtfs-pkgcheck-"));
 const installDir = mkdtempSync(join(tmpdir(), "gtfs-pkgcheck-install-"));
 
 try {
-  execFileSync("npm", ["pack", "--pack-destination", packDir], {
-    cwd: root,
-    stdio: "pipe",
-  });
-
-  const tarballs = readdirSync(packDir).filter((f) => f.endsWith(".tgz"));
-  if (tarballs.length !== 1) throw new Error(`expected 1 tarball, found ${tarballs.length}`);
-
-  const tarballPath = join(packDir, tarballs[0]);
+  let tarballPath;
+  if (suppliedTarball) {
+    if (!existsSync(suppliedTarball)) {
+      throw new Error(`release tarball not found: ${suppliedTarball}`);
+    }
+    tarballPath = suppliedTarball;
+  } else {
+    execFileSync("npm", ["pack", "--pack-destination", packDir], {
+      cwd: root,
+      stdio: "pipe",
+    });
+    const tarballs = readdirSync(packDir).filter((f) => f.endsWith(".tgz"));
+    if (tarballs.length !== 1) throw new Error(`expected 1 tarball, found ${tarballs.length}`);
+    tarballPath = join(packDir, tarballs[0]);
+  }
   const sha256 = createHash("sha256")
     .update(readFileSync(tarballPath))
     .digest("hex");
+  const expectedSha256 = process.env.PATHWAYS_ROUTER_RELEASE_TARBALL_SHA256;
+  if (expectedSha256 && sha256 !== expectedSha256) {
+    throw new Error(`release tarball hash mismatch: got ${sha256}, expected ${expectedSha256}`);
+  }
 
-  console.log(`tarball: ${tarballs[0]}`);
+  console.log(`tarball: ${basename(tarballPath)}`);
   console.log(`sha256: ${sha256}`);
   console.log(`node: ${process.version}`);
   console.log("");
@@ -125,12 +136,14 @@ try {
 
   check("require() root fails", () => {
     const entry = join(installDir, "chk-req.cjs");
-    writeFileSync(entry, `try { require("gtfs-pathways-router"); process.exit(0); } catch { process.exit(1); }`);
-    try {
-      execFileSync("node", [entry], { cwd: installDir, stdio: "pipe" });
-      throw new Error("require succeeded but should fail");
-    } catch (e) {
-      if (e.message.includes("require succeeded")) throw e;
+    writeFileSync(entry, `try { require("gtfs-pathways-router"); console.log("LOADED"); } catch { console.log("REJECTED"); }`);
+    const out = execFileSync("node", [entry], {
+      cwd: installDir,
+      encoding: "utf8",
+      stdio: "pipe",
+    }).trim();
+    if (out !== "REJECTED") {
+      throw new Error(`unexpected require sentinel: ${out || "<empty>"}`);
     }
   });
 
@@ -153,6 +166,6 @@ try {
     console.log("RESULT: PASS");
   }
 } finally {
-  rmSync(packDir, { recursive: true, force: true });
+  if (packDir !== null) rmSync(packDir, { recursive: true, force: true });
   rmSync(installDir, { recursive: true, force: true });
 }

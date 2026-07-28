@@ -24,7 +24,7 @@ function routeWithPrefs(prefs) {
 describe("preferences integration", () => {
   it("default preferences produce a valid itinerary", () => {
     const result = routeWithPrefs(DEFAULT_PREFERENCES);
-    assert.ok(result.itinerary.duration > 0);
+    assert.ok(result.itinerary.durationSeconds > 0);
     assert.ok(result.itinerary.generalizedCost > 0);
   });
 
@@ -37,7 +37,7 @@ describe("preferences integration", () => {
   it("custom preferences are accepted", () => {
     const prefs = createPreferences({ walk: { speed: 2.0 } });
     const result = routeWithPrefs(prefs);
-    assert.ok(result.itinerary.duration > 0);
+    assert.ok(result.itinerary.durationSeconds > 0);
   });
 
   it("wheelchair flag is passed through", () => {
@@ -54,6 +54,6 @@ describe("preferences integration", () => {
       to: "B",
       wheelchair: true,
     });
-    assert.ok(result.itinerary.duration > 0);
+    assert.ok(result.itinerary.durationSeconds > 0);
   });
 });

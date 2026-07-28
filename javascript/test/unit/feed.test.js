@@ -219,6 +219,38 @@ describe("feed handle opacity", () => {
 });
 
 describe("loader diagnostics", () => {
+  it("canonicalizes numeric negative zero before duplicate comparison", () => {
+    const result = load({
+      stops: [
+        stopRow({ stop_id: "A", location_type: -0 }),
+        stopRow({ stop_id: "A", location_type: 0 }),
+      ],
+      pathways: [],
+      levels: [],
+    });
+    assert.equal(result.diagnostics.filter((d) => d.severity === "error").length, 0);
+  });
+
+  it("drops pathways with an ill-formed endpoint ID", () => {
+    const result = load({
+      stops: [
+        stopRow({ stop_id: "A" }),
+        stopRow({ stop_id: "B" }),
+      ],
+      pathways: [
+        pathwayRow({
+          pathway_id: "P1",
+          from_stop_id: "A\uD800",
+          to_stop_id: "B",
+        }),
+      ],
+      levels: [],
+    });
+    const diagnostics = result.diagnostics.filter((d) => d.code === "ill_formed_id");
+    assert.equal(diagnostics.length, 1);
+    assert.equal(diagnostics[0].entityId, "P1");
+  });
+
   it("emits missing_coordinate warning for stops without lat/lon", () => {
     const s1 = stopRow({ stop_id: "S1", stop_lat: "", stop_lon: "" });
     const result = load({ stops: [s1], pathways: [] });

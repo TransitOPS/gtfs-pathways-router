@@ -311,7 +311,9 @@ export function buildGraph(feedRecord) {
         isBidirectional: /** @type {number} */ (pathway.isBidirectional),
         traversalTime: /** @type {number | null} */ (pathway.traversalTime),
         length: declaredLength,
-        stairCount: /** @type {number | null} */ (pathway.stairCount) !== null ? -(/** @type {number} */ (pathway.stairCount)) : null,
+        stairCount: /** @type {number | null} */ (pathway.stairCount) !== null
+          ? -(/** @type {number} */ (pathway.stairCount)) || 0
+          : null,
         maxSlope: /** @type {number | null} */ (pathway.maxSlope),
         signpostedAs: /** @type {string | null} */ (pathway.reversedSignpostedAs),
         reversedSignpostedAs: /** @type {string | null} */ (pathway.signpostedAs),

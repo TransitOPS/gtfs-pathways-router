@@ -1,6 +1,6 @@
 import { createServer } from "node:http";
-import { readFileSync, existsSync } from "node:fs";
-import { join, extname } from "node:path";
+import { readFileSync, existsSync, realpathSync } from "node:fs";
+import { join, extname, resolve, sep } from "node:path";
 
 const MIME = {
   ".js": "text/javascript",
@@ -29,13 +29,38 @@ export function startServer({ packageDir, installDir, extraRoutes = {} }) {
     }
 
     let filePath = null;
+    let allowedRoot = null;
+    let relativePath = null;
     if (pathname.startsWith("/package/")) {
-      filePath = join(packageDir, pathname.slice("/package/".length));
+      allowedRoot = resolve(packageDir);
+      relativePath = pathname.slice("/package/".length);
     } else if (pathname.startsWith("/decimal/")) {
-      filePath = join(decimalDir, pathname.slice("/decimal/".length));
+      allowedRoot = resolve(decimalDir);
+      relativePath = pathname.slice("/decimal/".length);
+    }
+
+    if (allowedRoot !== null && relativePath !== null) {
+      try {
+        relativePath = decodeURIComponent(relativePath);
+      } catch {
+        res.writeHead(400, { "Content-Type": "text/plain" });
+        res.end("Bad Request");
+        return;
+      }
+      const candidate = resolve(allowedRoot, relativePath);
+      if (candidate.startsWith(`${allowedRoot}${sep}`)) {
+        filePath = candidate;
+      }
     }
 
     if (filePath && existsSync(filePath)) {
+      const realRoot = realpathSync(/** @type {string} */ (allowedRoot));
+      const realFile = realpathSync(filePath);
+      if (!realFile.startsWith(`${realRoot}${sep}`)) {
+        res.writeHead(404, { "Content-Type": "text/plain" });
+        res.end("Not Found");
+        return;
+      }
       const ext = extname(filePath);
       res.writeHead(200, { "Content-Type": MIME[ext] || "application/octet-stream" });
       res.end(readFileSync(filePath));

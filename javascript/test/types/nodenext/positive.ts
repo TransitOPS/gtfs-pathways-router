@@ -39,11 +39,10 @@ const graph: typeof buildResult.graph = buildResult.graph;
 const buildDiags: readonly object[] = buildResult.diagnostics;
 
 const planResult = plan(graph, { from: "A", to: "B" });
-const duration: number = planResult.duration;
-const distance: number = planResult.distance;
+const duration: number = planResult.durationSeconds;
+const distance: number = planResult.distanceMeters;
 const generalizedCost: number = planResult.generalizedCost;
 const steps: ReadonlyArray<object> = planResult.steps;
-const planDiags: readonly object[] = planResult.diagnostics;
 
 const planWithOpts = plan(graph, { from: "A", to: "B", wheelchair: true, preferences: DEFAULT_PREFERENCES });
 

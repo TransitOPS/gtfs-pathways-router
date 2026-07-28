@@ -28,14 +28,20 @@ describe("tarball contents", () => {
   let pkg;
 
   before(() => {
-    packDir = mkdtempSync(join(tmpdir(), "gtfs-contents-"));
-    execFileSync("npm", ["pack", "--pack-destination", packDir], {
-      cwd: root,
-      stdio: "pipe",
-    });
-    const tarballs = readdirSync(packDir).filter((f) => f.endsWith(".tgz"));
-    assert.equal(tarballs.length, 1);
-    tarballPath = join(packDir, tarballs[0]);
+    const suppliedTarball = process.env.PATHWAYS_ROUTER_RELEASE_TARBALL;
+    if (suppliedTarball) {
+      packDir = null;
+      tarballPath = suppliedTarball;
+    } else {
+      packDir = mkdtempSync(join(tmpdir(), "gtfs-contents-"));
+      execFileSync("npm", ["pack", "--pack-destination", packDir], {
+        cwd: root,
+        stdio: "pipe",
+      });
+      const tarballs = readdirSync(packDir).filter((f) => f.endsWith(".tgz"));
+      assert.equal(tarballs.length, 1);
+      tarballPath = join(packDir, tarballs[0]);
+    }
     members = listTarballMembers(tarballPath);
     pkg = JSON.parse(
       readFileSync(join(root, "package.json"), "utf8"),
@@ -43,7 +49,7 @@ describe("tarball contents", () => {
   });
 
   after(() => {
-    rmSync(packDir, { recursive: true, force: true });
+    if (packDir !== null) rmSync(packDir, { recursive: true, force: true });
   });
 
   it("contains only allowed members", () => {

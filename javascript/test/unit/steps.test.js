@@ -35,9 +35,9 @@ describe("C140 step dispatch", () => {
     const states = [originState(), makeState(makeEdge("elevator_alight"))];
     const steps = buildSteps(states);
     assert.equal(steps.length, 1);
-    assert.equal(steps[0].type, "elevator");
-    assert.equal(steps[0].name, "elevator");
-    assert.equal(steps[0].distance, 0);
+    assert.equal(steps[0].relativeDirection, "elevator");
+    assert.equal(steps[0].streetName, "elevator");
+    assert.equal(steps[0].distanceMeters, 0);
     assert.equal(steps[0].nameDerived, false);
   });
 
@@ -45,9 +45,9 @@ describe("C140 step dispatch", () => {
     const states = [originState(), makeState(makeEdge("elevator_board"))];
     const steps = buildSteps(states);
     assert.equal(steps.length, 1);
-    assert.equal(steps[0].type, "ElevatorBoardEdge");
-    assert.equal(steps[0].name, "ElevatorBoardEdge");
-    assert.equal(steps[0].distance, 0);
+    assert.equal(steps[0].relativeDirection, "depart");
+    assert.equal(steps[0].streetName, "ElevatorBoardEdge");
+    assert.equal(steps[0].distanceMeters, 0);
     assert.equal(steps[0].nameDerived, true);
   });
 
@@ -55,9 +55,9 @@ describe("C140 step dispatch", () => {
     const states = [originState(), makeState(makeEdge("pathway", { signpostedAs: "Exit A", distance: 25 }))];
     const steps = buildSteps(states);
     assert.equal(steps.length, 1);
-    assert.equal(steps[0].type, "follow_signs");
-    assert.equal(steps[0].name, "Exit A");
-    assert.equal(steps[0].distance, 25);
+    assert.equal(steps[0].relativeDirection, "follow_signs");
+    assert.equal(steps[0].streetName, "Exit A");
+    assert.equal(steps[0].distanceMeters, 25);
     assert.equal(steps[0].nameDerived, false);
   });
 
@@ -65,9 +65,9 @@ describe("C140 step dispatch", () => {
     const states = [originState(), makeState(makeEdge("pathway", { distance: 15 }))];
     const steps = buildSteps(states);
     assert.equal(steps.length, 1);
-    assert.equal(steps[0].type, "pathway");
-    assert.equal(steps[0].name, "pathway");
-    assert.equal(steps[0].distance, 15);
+    assert.equal(steps[0].relativeDirection, "depart");
+    assert.equal(steps[0].streetName, "pathway");
+    assert.equal(steps[0].distanceMeters, 15);
     assert.equal(steps[0].nameDerived, true);
   });
 });
@@ -86,91 +86,91 @@ describe("relative-turn cascade", () => {
       originState(),
       makeState(makeEdge("pathway", { angle: 0, distance: 10 })),
     ]);
-    assert.equal(steps[0].direction, "depart");
+    assert.equal(steps[0].relativeDirection, "depart");
   });
 
   it("continue when clockwise < 0.3", () => {
     const steps = buildSteps(signpostedThenGeneric(0, 0.2));
     assert.equal(steps.length, 2);
-    assert.equal(steps[1].direction, "continue");
+    assert.equal(steps[1].relativeDirection, "continue");
   });
 
   it("continue when counterclockwise < 0.3", () => {
     const steps = buildSteps(signpostedThenGeneric(0, -0.2 + 2 * Math.PI));
     assert.equal(steps.length, 2);
-    assert.equal(steps[1].direction, "continue");
+    assert.equal(steps[1].relativeDirection, "continue");
   });
 
   it("slightly_right at threshold 0.3", () => {
     const steps = buildSteps(signpostedThenGeneric(0, 0.3));
     assert.equal(steps.length, 2);
-    assert.equal(steps[1].direction, "slightly_right");
+    assert.equal(steps[1].relativeDirection, "slightly_right");
   });
 
   it("slightly_right below 0.7", () => {
     const steps = buildSteps(signpostedThenGeneric(0, 0.5));
     assert.equal(steps.length, 2);
-    assert.equal(steps[1].direction, "slightly_right");
+    assert.equal(steps[1].relativeDirection, "slightly_right");
   });
 
   it("slightly_left just above threshold 0.3", () => {
     const steps = buildSteps(signpostedThenGeneric(0, 2 * Math.PI - 0.31));
     assert.equal(steps.length, 2);
-    assert.equal(steps[1].direction, "slightly_left");
+    assert.equal(steps[1].relativeDirection, "slightly_left");
   });
 
   it("slightly_left below 0.7", () => {
     const steps = buildSteps(signpostedThenGeneric(0, 2 * Math.PI - 0.5));
     assert.equal(steps.length, 2);
-    assert.equal(steps[1].direction, "slightly_left");
+    assert.equal(steps[1].relativeDirection, "slightly_left");
   });
 
   it("right at threshold 0.7", () => {
     const steps = buildSteps(signpostedThenGeneric(0, 0.7));
     assert.equal(steps.length, 2);
-    assert.equal(steps[1].direction, "right");
+    assert.equal(steps[1].relativeDirection, "right");
   });
 
   it("right below 2.0", () => {
     const steps = buildSteps(signpostedThenGeneric(0, 1.5));
     assert.equal(steps.length, 2);
-    assert.equal(steps[1].direction, "right");
+    assert.equal(steps[1].relativeDirection, "right");
   });
 
   it("left at threshold 0.7", () => {
     const steps = buildSteps(signpostedThenGeneric(0, 2 * Math.PI - 0.7));
     assert.equal(steps.length, 2);
-    assert.equal(steps[1].direction, "left");
+    assert.equal(steps[1].relativeDirection, "left");
   });
 
   it("left below 2.0", () => {
     const steps = buildSteps(signpostedThenGeneric(0, 2 * Math.PI - 1.5));
     assert.equal(steps.length, 2);
-    assert.equal(steps[1].direction, "left");
+    assert.equal(steps[1].relativeDirection, "left");
   });
 
   it("hard_right at threshold 2.0", () => {
     const steps = buildSteps(signpostedThenGeneric(0, 2.0));
     assert.equal(steps.length, 2);
-    assert.equal(steps[1].direction, "hard_right");
+    assert.equal(steps[1].relativeDirection, "hard_right");
   });
 
   it("hard_right below PI", () => {
     const steps = buildSteps(signpostedThenGeneric(0, 3.0));
     assert.equal(steps.length, 2);
-    assert.equal(steps[1].direction, "hard_right");
+    assert.equal(steps[1].relativeDirection, "hard_right");
   });
 
   it("hard_left at threshold PI", () => {
     const steps = buildSteps(signpostedThenGeneric(0, Math.PI));
     assert.equal(steps.length, 2);
-    assert.equal(steps[1].direction, "hard_left");
+    assert.equal(steps[1].relativeDirection, "hard_left");
   });
 
   it("hard_left above PI", () => {
     const steps = buildSteps(signpostedThenGeneric(0, 4.0));
     assert.equal(steps.length, 2);
-    assert.equal(steps[1].direction, "hard_left");
+    assert.equal(steps[1].relativeDirection, "hard_left");
   });
 });
 
@@ -183,7 +183,7 @@ describe("merging", () => {
     ];
     const steps = buildSteps(states);
     assert.equal(steps.length, 1);
-    assert.equal(steps[0].distance, 15);
+    assert.equal(steps[0].distanceMeters, 15);
   });
 
   it("does not merge steps with different derived names", () => {
@@ -194,8 +194,8 @@ describe("merging", () => {
     ];
     const steps = buildSteps(states);
     assert.equal(steps.length, 2);
-    assert.equal(steps[0].name, "ElevatorBoardEdge");
-    assert.equal(steps[1].name, "pathway");
+    assert.equal(steps[0].streetName, "ElevatorBoardEdge");
+    assert.equal(steps[1].streetName, "pathway");
   });
 
   it("does not merge generic into signposted", () => {
@@ -218,7 +218,7 @@ describe("previous-angle advancement", () => {
     ];
     const steps = buildSteps(states);
     assert.equal(steps.length, 2);
-    assert.equal(steps[1].direction, "continue");
+    assert.equal(steps[1].relativeDirection, "continue");
   });
 
   it("advances on generic step", () => {
@@ -229,7 +229,7 @@ describe("previous-angle advancement", () => {
       makeState(makeEdge("pathway", { angle: 1.4, distance: 10 })),
     ];
     const steps = buildSteps(states);
-    assert.equal(steps[2].direction, "continue");
+    assert.equal(steps[2].relativeDirection, "continue");
   });
 
   it("does not advance on elevator alight", () => {
@@ -241,7 +241,7 @@ describe("previous-angle advancement", () => {
     ];
     const steps = buildSteps(states);
     const lastStep = steps[steps.length - 1];
-    assert.equal(lastStep.direction, "continue");
+    assert.equal(lastStep.relativeDirection, "continue");
   });
 
   it("does not advance on elevator hop", () => {
@@ -253,7 +253,7 @@ describe("previous-angle advancement", () => {
     ];
     const steps = buildSteps(states);
     const lastStep = steps[steps.length - 1];
-    assert.equal(lastStep.direction, "continue");
+    assert.equal(lastStep.relativeDirection, "continue");
   });
 });
 

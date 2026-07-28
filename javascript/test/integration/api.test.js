@@ -25,11 +25,18 @@ describe("plan", () => {
   it("resolves stop IDs and returns itinerary", () => {
     const graph = simpleGraph();
     const result = plan(graph, { from: "A", to: "B" });
-    assert.ok(typeof result.duration === "number");
-    assert.ok(typeof result.distance === "number");
-    assert.ok(typeof result.generalizedCost === "number");
-    assert.ok(Array.isArray(result.steps) || Object.isFrozen(result.steps));
-    assert.ok(Object.isFrozen(result.diagnostics));
+    assert.equal(result.durationSeconds, 60);
+    assert.equal(result.distanceMeters, 140.07120687832747);
+    assert.equal(result.generalizedCost, 120);
+    assert.equal(Array.isArray(result.steps), true);
+    assert.equal(Object.isFrozen(result.steps), true);
+    assert.deepEqual(result.steps, [{
+      relativeDirection: "depart",
+      streetName: "pathway",
+      distanceMeters: 140.07120687832747,
+      nameDerived: true,
+    }]);
+    assert.equal("diagnostics" in result, false);
   });
 
   it("resolves entrance IDs (location_type 2)", () => {
@@ -45,7 +52,7 @@ describe("plan", () => {
     });
     const { graph } = build(feed);
     const result = plan(graph, { from: "E1", to: "S1" });
-    assert.ok(result.duration >= 0);
+    assert.ok(result.durationSeconds >= 0);
   });
 
   it("resolves pathway_node IDs (location_type 3)", () => {
@@ -61,7 +68,7 @@ describe("plan", () => {
     });
     const { graph } = build(feed);
     const result = plan(graph, { from: "N1", to: "S1" });
-    assert.ok(result.duration >= 0);
+    assert.ok(result.durationSeconds >= 0);
   });
 
   it("resolves boarding_area IDs (location_type 4)", () => {
@@ -75,15 +82,15 @@ describe("plan", () => {
     });
     const { graph } = build(feed);
     const result = plan(graph, { from: "BA1", to: "S1" });
-    assert.ok(result.duration >= 0);
+    assert.ok(result.durationSeconds >= 0);
   });
 
   it("reuses one Graph instance", () => {
     const graph = simpleGraph();
     const r1 = plan(graph, { from: "A", to: "B" });
     const r2 = plan(graph, { from: "B", to: "A" });
-    assert.ok(r1.duration >= 0);
-    assert.ok(r2.duration >= 0);
+    assert.ok(r1.durationSeconds >= 0);
+    assert.ok(r2.durationSeconds >= 0);
   });
 
   it("same origin and destination throws SameOriginAndDestinationError with empty diagnostics", () => {
@@ -164,7 +171,8 @@ describe("route", () => {
       from: "A",
       to: "B",
     });
-    assert.ok(result.itinerary.duration >= 0);
+    assert.ok(result.itinerary.durationSeconds >= 0);
+    assert.equal("diagnostics" in result.itinerary, false);
     assert.ok(Object.isFrozen(result.diagnostics));
   });
 
@@ -242,6 +250,7 @@ describe("route", () => {
     assert.ok(Object.isFrozen(result));
     assert.ok(Object.isFrozen(result.itinerary));
     assert.ok(Object.isFrozen(result.itinerary.steps));
-    assert.ok(Object.isFrozen(result.itinerary.diagnostics));
+    assert.ok(Object.isFrozen(result.diagnostics));
+    assert.equal("diagnostics" in result.itinerary, false);
   });
 });

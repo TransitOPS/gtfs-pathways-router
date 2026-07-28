@@ -35,7 +35,7 @@ function arbBidirectionalFeed() {
   });
 }
 
-const REVERSE_CONTRACTED_FIELDS = new Set(["from", "to", "signpostedAs", "reversedSignpostedAs", "sortBytes", "toVertexKey", "angle"]);
+const REVERSE_CONTRACTED_FIELDS = new Set(["from", "to", "signpostedAs", "reversedSignpostedAs", "sortBytes", "toVertexKey", "angle", "stairCount"]);
 
 describe("graph property tests", () => {
   it("reverse edges differ only in contracted fields", () => {
@@ -64,6 +64,7 @@ describe("graph property tests", () => {
           assert.deepEqual(reverse.to, forward.from);
           assert.equal(reverse.signpostedAs, forward.reversedSignpostedAs);
           assert.equal(reverse.reversedSignpostedAs, forward.signpostedAs);
+          assert.equal(reverse.stairCount, forward.stairCount === null ? null : -forward.stairCount || 0);
 
           const allKeys = new Set([...Object.keys(forward), ...Object.keys(reverse)]);
           for (const key of allKeys) {

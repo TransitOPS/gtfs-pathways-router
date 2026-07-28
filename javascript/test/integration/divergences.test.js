@@ -36,8 +36,8 @@ describe("D1-D9 divergences", () => {
       from: "A",
       to: "B",
     });
-    assert.ok(typeof result.itinerary.duration === "number");
-    assert.ok(typeof result.itinerary.distance === "number");
+    assert.ok(typeof result.itinerary.durationSeconds === "number");
+    assert.ok(typeof result.itinerary.distanceMeters === "number");
     assert.ok(typeof result.itinerary.generalizedCost === "number");
     assert.ok(!("legs" in result.itinerary));
   });
@@ -60,9 +60,9 @@ describe("D1-D9 divergences", () => {
       from: "A",
       to: "C",
     });
-    const elevatorSteps = result.itinerary.steps.filter((s) => s.type === "elevator" || s.type === "ElevatorBoardEdge");
+    const elevatorSteps = result.itinerary.steps.filter((s) => s.relativeDirection === "elevator" || s.streetName === "ElevatorBoardEdge");
     for (const step of elevatorSteps) {
-      assert.ok(step.name === "elevator" || step.name === "ElevatorBoardEdge");
+      assert.ok(step.streetName === "elevator" || step.streetName === "ElevatorBoardEdge");
     }
   });
 
@@ -82,7 +82,7 @@ describe("D1-D9 divergences", () => {
       from: "A",
       to: "B",
     });
-    assert.ok(result.itinerary.duration > 0);
+    assert.ok(result.itinerary.durationSeconds > 0);
   });
 
   it("D5: diagnostics do not abort build", () => {
@@ -99,6 +99,6 @@ describe("D1-D9 divergences", () => {
       to: "B",
     });
     assert.ok(result.diagnostics.length > 0);
-    assert.ok(result.itinerary.duration > 0);
+    assert.ok(result.itinerary.durationSeconds > 0);
   });
 });

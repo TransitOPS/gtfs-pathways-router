@@ -50,8 +50,8 @@ describe("row order independence", () => {
     });
 
     const ref = {
-      duration: baseline.itinerary.duration,
-      distance: baseline.itinerary.distance,
+      durationSeconds: baseline.itinerary.durationSeconds,
+      distanceMeters: baseline.itinerary.distanceMeters,
       generalizedCost: baseline.itinerary.generalizedCost,
       stepsLength: baseline.itinerary.steps.length,
     };
@@ -68,8 +68,8 @@ describe("row order independence", () => {
         to: "D",
       });
 
-      assert.equal(result.itinerary.duration, ref.duration, `permutation ${i}: duration mismatch`);
-      assert.equal(result.itinerary.distance, ref.distance, `permutation ${i}: distance mismatch`);
+      assert.equal(result.itinerary.durationSeconds, ref.durationSeconds, `permutation ${i}: duration mismatch`);
+      assert.equal(result.itinerary.distanceMeters, ref.distanceMeters, `permutation ${i}: distance mismatch`);
       assert.equal(result.itinerary.generalizedCost, ref.generalizedCost, `permutation ${i}: generalizedCost mismatch`);
       assert.equal(result.itinerary.steps.length, ref.stepsLength, `permutation ${i}: steps length mismatch`);
     }

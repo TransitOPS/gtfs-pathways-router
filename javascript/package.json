@@ -25,18 +25,20 @@
     "LICENSE"
   ],
   "scripts": {
-    "test": "node --test test/unit/ test/distribution/",
+    "test": "node --test --test-concurrency=1 'test/unit/*.test.js' 'test/distribution/*.test.js'",
     "test:perf": "node --test test/performance/build.test.js",
     "lint": "eslint .",
     "format": "prettier --write .",
     "typecheck": "tsc --noEmit",
-    "build:types": "tsc -p tsconfig.types.json"
+    "build:types": "node scripts/build-types.mjs",
+    "release:check": "node scripts/release-check.mjs"
   },
   "dependencies": {
     "csv-parse": "^7.0.1",
     "decimal.js": "^10.6.0"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.62.0",
     "@types/node": "^22.0.0",
     "esbuild": "^0.25.0",

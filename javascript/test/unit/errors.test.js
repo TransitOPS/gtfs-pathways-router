@@ -224,4 +224,39 @@ describe("FeedFileError", () => {
       assert.equal(err.code, `feed_file_${reason}`);
     }
   });
+
+  it("rejects invalid stages and reasons", () => {
+    assert.throws(
+      () => new FeedFileError("/x/f.txt", { stage: "download", reason: "read_failed" }),
+      TypeError,
+    );
+    assert.throws(
+      () => new FeedFileError("/x/f.txt", { stage: "read", reason: "permission_denied" }),
+      TypeError,
+    );
+  });
+});
+
+describe("error immutability", () => {
+  it("freezes every concrete library error", () => {
+    const errors = [
+      new PathwaysRouterError("base", "base"),
+      new RoutingError("routing", "routing"),
+      new NoPathError("A", "B"),
+      new SameOriginAndDestinationError("A"),
+      new UnknownElementError("A", "origin"),
+      new DuplicateEntityError("stops", "A"),
+      new InvalidHandleError("Feed"),
+      new UnsafeIntegerError("field", "1"),
+      new NumericOverflowError("field"),
+      new RowShapeError("stops", 0, "stop_id", "bad"),
+      new FeedFileError("/x/f.txt"),
+    ];
+    for (const err of errors) {
+      assert.equal(Object.isFrozen(err), true, err.name);
+      assert.throws(() => {
+        err.code = "changed";
+      }, TypeError);
+    }
+  });
 });

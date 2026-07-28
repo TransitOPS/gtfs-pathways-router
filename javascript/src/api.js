@@ -20,13 +20,16 @@ export function load(input) {
     throw new TypeError("input must be an object");
   }
   const { stops, pathways, levels } = /** @type {Record<string, unknown>} */ (input);
-  if (stops === null || stops === undefined || typeof stops[Symbol.iterator] !== "function") {
+  if (stops === null || stops === undefined ||
+      typeof /** @type {any} */ (stops)[Symbol.iterator] !== "function") {
     throw new TypeError("input.stops must be iterable");
   }
-  if (pathways === null || pathways === undefined || typeof pathways[Symbol.iterator] !== "function") {
+  if (pathways === null || pathways === undefined ||
+      typeof /** @type {any} */ (pathways)[Symbol.iterator] !== "function") {
     throw new TypeError("input.pathways must be iterable");
   }
-  if (levels !== undefined && levels !== null && typeof levels[Symbol.iterator] !== "function") {
+  if (levels !== undefined && levels !== null &&
+      typeof /** @type {any} */ (levels)[Symbol.iterator] !== "function") {
     throw new TypeError("input.levels must be iterable when provided");
   }
   return loadFeed({
@@ -53,11 +56,11 @@ export function build(feed) {
  *   readonly wheelchair?: boolean;
  *   readonly preferences?: object;
  * }} request
- * @returns {Readonly<{duration: number, distance: number, generalizedCost: number, steps: ReadonlyArray<object>, diagnostics: readonly object[]}>}
+ * @returns {Readonly<{durationSeconds: number, distanceMeters: number, generalizedCost: number, steps: ReadonlyArray<object>}>}
  */
 export function plan(graph, request) {
-  const record = unwrapGraph(graph);
-  const vertices = /** @type {Map<string, any>} */ (record.vertices);
+  const record = /** @type {{vertices: Map<string, any>}} */ (unwrapGraph(graph));
+  const vertices = record.vertices;
 
   const from = request.from;
   const to = request.to;
@@ -83,7 +86,7 @@ export function plan(graph, request) {
     throw new NoPathError(from, to, { diagnostics: [] });
   }
 
-  return buildItinerary(result.states, []);
+  return buildItinerary(result.states);
 }
 
 /**

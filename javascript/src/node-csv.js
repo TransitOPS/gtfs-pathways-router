@@ -177,7 +177,8 @@ function validateHeader(header, filename, filePath) {
     seen.add(cell);
   }
 
-  const required = REQUIRED_HEADERS[filename];
+  const required =
+    REQUIRED_HEADERS[/** @type {keyof typeof REQUIRED_HEADERS} */ (filename)];
   if (required) {
     for (const field of required) {
       if (!seen.has(field)) {
