@@ -13,6 +13,6 @@ export {
   RowShapeError,
 } from "./errors.js";
 
-export { load, build } from "./api.js";
+export { load, build, plan, route } from "./api.js";
 
 export { DEFAULT_PREFERENCES, createPreferences } from "./preferences.js";

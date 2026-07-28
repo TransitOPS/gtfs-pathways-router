@@ -1,8 +1,11 @@
 // @ts-check
 
-import { InvalidHandleError } from "./errors.js";
+import { InvalidHandleError, NoPathError, SameOriginAndDestinationError, UnknownElementError } from "./errors.js";
 import { loadFeed, unwrapFeed } from "./feed.js";
-import { buildGraph } from "./graph.js";
+import { buildGraph, unwrapGraph } from "./graph.js";
+import { buildItinerary } from "./itinerary.js";
+import { DEFAULT_PREFERENCES } from "./preferences.js";
+import { search } from "./search.js";
 
 /**
  * @param {{
@@ -40,4 +43,89 @@ export function load(input) {
 export function build(feed) {
   const feedRecord = unwrapFeed(feed);
   return buildGraph(feedRecord);
+}
+
+/**
+ * @param {import("./graph.js").Graph} graph
+ * @param {{
+ *   readonly from: string;
+ *   readonly to: string;
+ *   readonly wheelchair?: boolean;
+ *   readonly preferences?: object;
+ * }} request
+ * @returns {Readonly<{duration: number, distance: number, generalizedCost: number, steps: ReadonlyArray<object>, diagnostics: readonly object[]}>}
+ */
+export function plan(graph, request) {
+  const record = unwrapGraph(graph);
+  const vertices = /** @type {Map<string, any>} */ (record.vertices);
+
+  const from = request.from;
+  const to = request.to;
+
+  if (from === to) {
+    throw new SameOriginAndDestinationError(from, { diagnostics: [] });
+  }
+
+  if (!vertices.has(from)) {
+    throw new UnknownElementError(from, "origin", { diagnostics: [] });
+  }
+
+  if (!vertices.has(to)) {
+    throw new UnknownElementError(to, "destination", { diagnostics: [] });
+  }
+
+  const wheelchair = request.wheelchair === true;
+  const preferences = request.preferences !== undefined ? request.preferences : DEFAULT_PREFERENCES;
+
+  const result = search(graph, from, to, preferences, wheelchair);
+
+  if (result === null) {
+    throw new NoPathError(from, to, { diagnostics: [] });
+  }
+
+  return buildItinerary(result.states, []);
+}
+
+/**
+ * @param {{
+ *   readonly stops: Iterable<Record<string, unknown>>;
+ *   readonly pathways: Iterable<Record<string, unknown>>;
+ *   readonly levels?: Iterable<Record<string, unknown>>;
+ *   readonly from: string;
+ *   readonly to: string;
+ *   readonly wheelchair?: boolean;
+ *   readonly preferences?: object;
+ * }} input
+ * @returns {Readonly<{itinerary: object, diagnostics: readonly object[]}>}
+ */
+export function route(input) {
+  const { feed, diagnostics: loadDiagnostics } = load(input);
+  const { graph, diagnostics: buildDiagnostics } = build(feed);
+
+  const accumulated = [...loadDiagnostics, ...buildDiagnostics];
+
+  try {
+    const itinerary = plan(graph, {
+      from: input.from,
+      to: input.to,
+      wheelchair: input.wheelchair,
+      preferences: input.preferences,
+    });
+    return /** @type {any} */ (Object.freeze({
+      itinerary,
+      diagnostics: Object.freeze(accumulated.map((d) => Object.freeze({ ...d }))),
+    }));
+  } catch (err) {
+    if (err instanceof NoPathError || err instanceof SameOriginAndDestinationError || err instanceof UnknownElementError) {
+      const frozenDiags = Object.freeze(accumulated.map((d) => Object.freeze({ ...d })));
+      if (err instanceof NoPathError) {
+        throw new NoPathError(err.from, err.to, { diagnostics: frozenDiags });
+      }
+      if (err instanceof SameOriginAndDestinationError) {
+        throw new SameOriginAndDestinationError(err.elementId, { diagnostics: frozenDiags });
+      }
+      throw new UnknownElementError(err.elementId, err.role, { diagnostics: frozenDiags });
+    }
+    throw err;
+  }
 }
