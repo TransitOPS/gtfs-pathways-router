@@ -64,6 +64,7 @@ exclude = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+addopts = "-m 'not performance'"
 markers = [
     "contract: literal contract registry IDs (C1-C152, D1-D9) exercised by a test",
     "performance: advisory statistical graph-build benchmark",
