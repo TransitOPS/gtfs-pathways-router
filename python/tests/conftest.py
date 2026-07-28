@@ -58,13 +58,10 @@ def pytest_configure(config: pytest.Config) -> None:
 
 def _is_corpus_item(item: pytest.Item) -> bool:
     try:
+        relative_path = item.path.relative_to(Path(str(item.config.rootpath)))
         return (
-            _CORPUS_TEST_DIRECTORY
-            in Path(str(item.fspath))
-            .relative_to(Path(str(item.config.rootpath)))
-            .parents
-            or Path(str(item.fspath)).relative_to(Path(str(item.config.rootpath)))
-            == _CORPUS_TEST_DIRECTORY
+            _CORPUS_TEST_DIRECTORY in relative_path.parents
+            or relative_path == _CORPUS_TEST_DIRECTORY
         )
     except ValueError:
         return False

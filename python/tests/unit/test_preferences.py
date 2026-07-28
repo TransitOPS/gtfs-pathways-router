@@ -169,6 +169,7 @@ def test_walk_preferences_setattr_rejected() -> None:
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.contract("C95")
 def test_walk_preferences_defaults_match_otp() -> None:
     p = WalkPreferences.default()
     assert p.speed == _OTP_WALK_SPEED_DEFAULT
@@ -194,6 +195,7 @@ def test_elevator_accessibility_preferences_defaults_match_otp() -> None:
     )
 
 
+@pytest.mark.contract("C97", "C98")
 def test_wheelchair_preferences_defaults_match_otp() -> None:
     p = WheelchairPreferences.default()
     assert (
@@ -213,6 +215,7 @@ def test_wheelchair_preferences_defaults_match_otp() -> None:
     assert p.elevator.inaccessible_cost == 3600
 
 
+@pytest.mark.contract("C99", "C100")
 def test_elevator_preferences_defaults_match_otp() -> None:
     p = ElevatorPreferences.default()
     assert p.board_cost_seconds == _OTP_ELEVATOR_BOARD_COST_SECONDS_DEFAULT
@@ -810,6 +813,7 @@ def test_round_half_up_handles_maximum_finite_values() -> None:
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.contract("C101", "C104")
 def test_reluctance_matrix() -> None:
     norm = _preferences._normalize_reluctance
     # NaN passes through
@@ -833,6 +837,7 @@ def test_reluctance_matrix() -> None:
     assert norm(10.5) == 11.0
 
 
+@pytest.mark.contract("C102")
 def test_speed_matrix() -> None:
     norm = _preferences._normalize_speed
     # NaN passes through
@@ -860,6 +865,7 @@ def test_speed_matrix() -> None:
     assert norm(340.0) == 340.0
 
 
+@pytest.mark.contract("C103", "C105")
 def test_ratio_matrix() -> None:
     norm = _preferences._normalize_ratio
     # NaN passes through

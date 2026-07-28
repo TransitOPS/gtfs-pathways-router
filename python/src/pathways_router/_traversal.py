@@ -113,8 +113,8 @@ def _finalize(
     - ``makeState`` checks that the child's accumulated weight is not lower
       than its parent's; an overflow to infinity is also rejected here.
 
-    Returning ``None`` mirrors ``State.empty()`` / ``State[]{}"" from a
-    defective editor: no state reaches the priority queue.
+    Returning ``None`` mirrors an OTP editor that refused a defective
+    increment: no state reaches the priority queue.
     """
     # incrementWeight guard.
     if math.isnan(weight_increment) or math.isinf(weight_increment):

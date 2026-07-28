@@ -11,7 +11,7 @@ from ._diagnostics import Diagnostic
 from ._errors import NoPathError, SameOriginAndDestinationError, UnknownElementError
 from ._feed import Feed, LoadResult, Row
 from ._feed import load as _load
-from ._graph import BuildResult, Graph, _VertexKey
+from ._graph import BuildResult, Graph, _Vertex, _VertexKey
 from ._graph import build as _build
 from ._itinerary import Itinerary, _itinerary_from_state
 from ._preferences import Preferences
@@ -45,7 +45,7 @@ def build(feed: Feed) -> BuildResult:
 
 def _vertex_by_id(graph: Graph, element_id: str) -> _VertexKey | None:
     for vertex in graph._vertices:
-        if getattr(vertex, "id", None) == element_id:
+        if isinstance(vertex, _Vertex) and vertex.id == element_id:
             return vertex
     return None
 

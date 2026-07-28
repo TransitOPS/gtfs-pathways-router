@@ -162,6 +162,7 @@ def _alight_edge() -> _Edge:
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.contract("C58", "C60", "C61", "C62")
 class TestPathwayTimingPrecedence:
     """C57's four-branch time precedence, with the pinned OTP test values
     transcribed from ``PathwayEdgeTest``."""
@@ -319,6 +320,7 @@ class TestPathwayTimingPrecedence:
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.contract("C63", "C68", "C72")
 class TestWalkReluctance:
     """C57 walk reluctance: ``walk.reluctance * (stairs ? stairs_reluctance :
     1)``. Ascending stairs use stairs_reluctance; descending do NOT."""
@@ -378,6 +380,7 @@ class TestWalkReluctance:
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.contract("C65", "C66", "C67", "C69")
 class TestWheelchairReluctance:
     """C106 slope smoke table (transcribed from
     ``PathwayEdgeTest.shouldScaleCostWithMaxSlope``) and slope thresholds.
@@ -407,7 +410,7 @@ class TestWheelchairReluctance:
             ),
         )
 
-    @pytest.mark.contract("C106")
+    @pytest.mark.contract("C106", "C107")
     @pytest.mark.parametrize(
         ("slope", "expected_truncated"),
         [
@@ -608,6 +611,7 @@ class TestWheelchairReluctance:
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.contract("C78")
 class TestElevatorBoard:
     """OTP ``ElevatorBoardEdge.traverse``: time=board_slack; weight=
     board_cost + reluctance*board_slack."""
@@ -634,6 +638,7 @@ class TestElevatorBoard:
         assert edge.distance == 0.0
 
 
+@pytest.mark.contract("C79", "C81", "C84", "C87")
 class TestElevatorHop:
     """OTP ``ElevatorHopEdge.traverse``: travel-time precedence + C80 narrowing
     + C82 wheelchair gate."""
@@ -717,6 +722,7 @@ class TestElevatorHop:
         assert edge.distance == 0.0
 
 
+@pytest.mark.contract("C88")
 class TestElevatorAlight:
     """OTP ``ElevatorAlightEdge.traverse``: ``incrementWeight(1)``, no time."""
 
@@ -1074,6 +1080,7 @@ class TestNaNMatrix:
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.contract("C92", "C93", "C94")
 class TestDefectiveIncrementBlocking:
     """StateEditor refuses negative, NaN, or infinite weight increments BEFORE
     a state can reach search."""

@@ -558,6 +558,7 @@ def _parse_pathway_row(
     to_id = _to_optional_id(row.get("to_stop_id"))
     from_stop = stops_by_id.get(from_id) if from_id is not None else None
     to_stop = stops_by_id.get(to_id) if to_id is not None else None
+    dropped = False
     if _invalid_endpoint_location_type(
         from_stop.location_type if from_stop is not None else None
     ) or _invalid_endpoint_location_type(
@@ -572,7 +573,7 @@ def _parse_pathway_row(
                 message="pathway endpoint has invalid location_type",
             )
         )
-        return None
+        dropped = True
     if from_stop is None or to_stop is None or from_id is None or to_id is None:
         diagnostics.append(
             Diagnostic(
@@ -583,7 +584,11 @@ def _parse_pathway_row(
                 message="pathway endpoint does not reference a known stop",
             )
         )
+        dropped = True
+    if dropped:
         return None
+    assert from_id is not None
+    assert to_id is not None
     return _PathwayRecord(
         pathway_id=pathway_id,
         mode=mode,

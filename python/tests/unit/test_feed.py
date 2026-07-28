@@ -331,6 +331,7 @@ def test_load_result_diagnostics_tuple_is_always_a_tuple() -> None:
         (7, _feed._PathwayMode.EXIT_GATE),
     ],
 )
+@pytest.mark.contract("C1")
 def test_pathway_mode_maps_to_known_enum(
     raw_mode: int, expected: _feed._PathwayMode
 ) -> None:
@@ -347,6 +348,7 @@ def test_pathway_mode_maps_to_known_enum(
     "raw_mode",
     [0, 8, 99, -1, None, "", "garbage", "1.5", 1.5, True, False],
 )
+@pytest.mark.contract("C6")
 def test_unknown_pathway_mode_emits_diagnostic_and_unknown_mode(
     raw_mode: object,
 ) -> None:
@@ -395,6 +397,7 @@ def test_pathway_mode_string_integer_is_accepted() -> None:
         ("garbage", False),
     ],
 )
+@pytest.mark.contract("C3")
 def test_is_bidirectional_is_true_iff_value_exactly_one(
     raw: object, expected: bool
 ) -> None:
@@ -424,6 +427,7 @@ def test_is_bidirectional_bool_exception_true_one_false_zero(
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.contract("C4")
 def test_unset_pathway_numeric_fields_match_zero_defaults() -> None:
     """C4: absent and zero are indistinguishable after mapping."""
     rows_minimal = [
@@ -593,6 +597,21 @@ def test_invalid_endpoint_location_type_emits_diagnostic_and_skips_pathway(
     assert diag.entity_id == "PW1"
 
 
+@pytest.mark.contract("C8", "C11")
+def test_invalid_endpoint_and_missing_endpoint_both_emit_diagnostics() -> None:
+    """A dropped pathway reports every independently applicable endpoint fault."""
+    result = load(
+        stops=[stop_row(stop_id="S1", location_type=1)],
+        pathways=[pathway_row(from_stop_id="S1", to_stop_id="MISSING")],
+    )
+    assert "PW1" not in result.feed._pathways
+    assert [diagnostic.code for diagnostic in result.diagnostics] == [
+        DiagnosticCode.INVALID_ENDPOINT_LOCATION_TYPE,
+        DiagnosticCode.MISSING_ENDPOINT,
+    ]
+
+
+@pytest.mark.contract("C7")
 def test_valid_endpoint_location_types_are_accepted() -> None:
     """C7: 0 stop, 2 entrance, 3 pathway node, 4 boarding area — all valid."""
     result = load(
@@ -644,6 +663,7 @@ def test_valid_endpoint_location_types_are_accepted() -> None:
         ("", _feed._Accessibility.NO_INFORMATION),
     ],
 )
+@pytest.mark.contract("C10", "C11")
 def test_wheelchair_boarding_maps_per_c10_c11(
     raw: object, expected: _feed._Accessibility
 ) -> None:
@@ -690,6 +710,7 @@ def test_invalid_wheelchair_boarding_emits_diagnostic_and_falls_back(
         (4, "Boarding area"),
     ],
 )
+@pytest.mark.contract("C14")
 def test_default_names_for_pathway_node_and_boarding_area(
     location_type: int, expected_name: str
 ) -> None:
@@ -741,6 +762,7 @@ def test_stop_with_explicit_coordinates_keeps_them() -> None:
     assert stop.lon == -75.0
 
 
+@pytest.mark.contract("C12", "C16")
 def test_stop_inherits_both_coordinates_from_parent_station() -> None:
     result = load(
         stops=[
@@ -907,6 +929,7 @@ def test_referenced_level_is_retained() -> None:
     assert lvl.name == "Street"
 
 
+@pytest.mark.contract("C17")
 def test_unreferenced_level_is_invisible() -> None:
     """C17: an unreferenced level is invisible (not retained)."""
     result = load(
@@ -1086,6 +1109,7 @@ def test_missing_endpoint_takes_precedence_over_invalid_mode() -> None:
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.contract("C9")
 def test_exact_duplicate_stops_deduplicate() -> None:
     row1 = stop_row()
     row2 = stop_row()

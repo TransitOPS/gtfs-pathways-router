@@ -4,7 +4,16 @@ from __future__ import annotations
 import pytest
 from tests._feed_builder import pathway_row, stop_row
 
-from pathways_router import NoPathError, build, load, plan, route
+from pathways_router import (
+    NoPathError,
+    RoutingError,
+    SameOriginAndDestinationError,
+    UnknownElementError,
+    build,
+    load,
+    plan,
+    route,
+)
 
 
 def _rows() -> tuple[list[dict[str, object]], list[dict[str, object]]]:
@@ -29,8 +38,18 @@ def test_composes_real_load_build_search_and_itinerary() -> None:
     assert one_shot.itinerary.steps[0].street_name == "pathway"
 
 
-def test_attaches_load_diagnostics_to_route_error() -> None:
+@pytest.mark.parametrize(
+    ("origin_id", "destination_id", "error_type"),
+    [
+        ("A", "B", NoPathError),
+        ("missing", "B", UnknownElementError),
+        ("A", "A", SameOriginAndDestinationError),
+    ],
+)
+def test_attaches_load_diagnostics_to_route_error(
+    origin_id: str, destination_id: str, error_type: type[RoutingError]
+) -> None:
     stops, _ = _rows()
-    with pytest.raises(NoPathError) as exc_info:
-        route(stops=stops, pathways=[], origin_id="A", destination_id="B")
+    with pytest.raises(error_type) as exc_info:
+        route(stops=stops, pathways=[], origin_id=origin_id, destination_id=destination_id)
     assert exc_info.value.diagnostics == ()

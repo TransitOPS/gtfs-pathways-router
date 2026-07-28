@@ -231,6 +231,7 @@ def test_build_emits_no_extra_diagnostics_for_clean_feed() -> None:
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.contract("C21", "C22")
 def test_vertices_created_for_each_supported_location_type_with_coords() -> None:
     """D1: stop / entrance / pathway_node / boarding_area are all addressable
     when they have resolved coordinates. Vertices are NOT created for stations
@@ -315,6 +316,7 @@ def test_vertex_map_includes_elevator_hop_keys_after_build() -> None:
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.contract("C38")
 def test_ordinary_pathway_builds_forward_and_reverse_edges() -> None:
     feed = _make_feed(
         stops=[
@@ -348,6 +350,7 @@ def test_ordinary_pathway_builds_forward_and_reverse_edges() -> None:
     assert out_b[0].kind is _EdgeKind.PATHWAY
 
 
+@pytest.mark.contract("C31", "C32", "C33")
 def test_forward_and_reverse_pathway_share_one_computed_distance() -> None:
     """Per AC-16 / OTP ``createPathwayEdgesAndAddThemToGraph``: ONE
     ``distance`` computation per forward/reverse pair (the value is reused
@@ -415,6 +418,7 @@ def test_distance_call_count_is_one_per_forward_reverse_pair(
     )
 
 
+@pytest.mark.contract("C73")
 def test_reverse_edge_differs_in_exactly_four_fields() -> None:
     """AC-16: reverse edge differs from forward in EXACTLY four fields:
     (1) endpoints (from_vertex/to_vertex swapped), (2) signposted_as vs
@@ -512,6 +516,7 @@ def test_each_direction_angle_is_independently_computed_not_negated() -> None:
     assert float.hex(rev.angle) != float.hex(-fwd.angle)
 
 
+@pytest.mark.contract("C74")
 def test_ordinary_pathway_uses_declared_length_when_positive() -> None:
     feed = _make_feed(
         stops=[
@@ -535,6 +540,7 @@ def test_ordinary_pathway_uses_declared_length_when_positive() -> None:
     assert fwd.distance == 42.5
 
 
+@pytest.mark.contract("C18", "C34", "C35", "C36")
 def test_pathway_wheelchair_accessible_follows_mode() -> None:
     """OTP ``Pathway.isPathwayModeWheelchairAccessible``: True iff mode is NOT
     stairs (2) and NOT escalator (4)."""
@@ -673,6 +679,7 @@ def test_boarding_area_wheelchair_accessible_is_strict_possible() -> None:
     assert edge_not.wheelchair_accessible is False
 
 
+@pytest.mark.contract("C28")
 def test_boarding_area_with_missing_parent_vertex_is_skipped() -> None:
     """If the boarding area's parent has no resolved coordinates, the implicit
     edge is skipped silently (ORPHAN_BOARDING_AREA / MISSING_COORDINATE was
@@ -707,6 +714,7 @@ def test_boarding_area_with_missing_parent_vertex_is_skipped() -> None:
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.contract("C39", "C40", "C41")
 def test_bidirectional_elevator_produces_six_edges() -> None:
     """A bidirectional elevator pathway decomposes into 3 forward + 3 reverse
     edges (board, hop, alight) using two per-(element, pathway) hop vertices."""
@@ -892,6 +900,7 @@ def test_elevator_levels_resolve_via_d4_all_element_lookup() -> None:
     assert all(e.levels == 3 for e in hop_edges)
 
 
+@pytest.mark.contract("C46", "C47", "C48")
 def test_elevator_equal_levels_falls_back_to_one() -> None:
     feed = _make_feed(
         stops=[

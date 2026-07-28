@@ -23,7 +23,6 @@ import struct
 from ._compat import SUPPORTED_ORDERING_VERSION as SUPPORTED_ORDERING_VERSION
 
 __all__ = [
-    "OrderingGrammarNotPublishedError",
     "SUPPORTED_ORDERING_VERSION",
     "edge_sort_bytes",
     "encode_weight",
@@ -36,15 +35,6 @@ _ELEVATOR_EDGE_KINDS = frozenset({"elevator_board", "elevator_hop", "elevator_al
 
 _SIGN_BIT = 1 << 63
 _ALL_BITS = (1 << 64) - 1
-
-
-class OrderingGrammarNotPublishedError(RuntimeError):
-    """Compatibility name retained for checkpoint-era private consumers.
-
-    ``ordering-v1`` is now published, so this consumer no longer raises the
-    exception.  Keeping the private name avoids a needless import break for
-    a downstream module while it removes its former fail-closed branch.
-    """
 
 
 def _kind_token(value: object) -> str:

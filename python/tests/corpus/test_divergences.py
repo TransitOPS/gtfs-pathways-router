@@ -23,7 +23,7 @@ def test_d1_any_station_element_is_addressable_by_id() -> None:
     assert result.itinerary.duration_seconds == 0
 
 
-@pytest.mark.contract("D2")
+@pytest.mark.contract("D2", "C71", "C75", "C76")
 def test_d2_rejects_coordinate_origins_by_public_type() -> None:
     with pytest.raises(UnknownElementError):
         route(

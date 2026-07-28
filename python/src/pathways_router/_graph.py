@@ -58,7 +58,6 @@ from ._feed import (
 from ._geometry import direction_angle as _direction_angle
 from ._geometry import distance as _distance
 from ._ordering import edge_sort_bytes as _edge_sort_bytes
-from ._ordering import vertex_sort_bytes as _vertex_sort_bytes  # noqa: F401
 
 __all__ = ["BuildResult", "Graph"]
 

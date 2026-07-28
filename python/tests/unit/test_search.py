@@ -220,6 +220,7 @@ def _reference_dijkstra(
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.contract("C132", "C134")
 class TestBasicTopology:
     def test_minimum_weight_beats_hop_count(self) -> None:
         # Two paths A -> B: direct high-cost, vs A -> C -> B lower total cost.

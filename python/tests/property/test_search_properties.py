@@ -18,30 +18,38 @@ from tests.property import _repro
 from tests.property._repro import write_property_reproducer
 
 
-def _three_vertex_graph(*, direct: int, first_leg: int, second_leg: int) -> Graph:
+def _three_vertex_graph(
+    *,
+    direct: int,
+    first_leg: int,
+    second_leg: int,
+    order: tuple[int, int, int] = (0, 1, 2),
+) -> Graph:
+    stops = [
+        stop_row(stop_id="A", stop_lat=39.95, stop_lon=-75.16),
+        stop_row(stop_id="B", stop_lat=39.951, stop_lon=-75.161),
+        stop_row(stop_id="C", stop_lat=39.952, stop_lon=-75.162),
+    ]
+    pathways = [
+        pathway_row(
+            pathway_id="AB", from_stop_id="A", to_stop_id="B", traversal_time=direct
+        ),
+        pathway_row(
+            pathway_id="AC",
+            from_stop_id="A",
+            to_stop_id="C",
+            traversal_time=first_leg,
+        ),
+        pathway_row(
+            pathway_id="CB",
+            from_stop_id="C",
+            to_stop_id="B",
+            traversal_time=second_leg,
+        ),
+    ]
     loaded = load(
-        stops=[
-            stop_row(stop_id="A", stop_lat=39.95, stop_lon=-75.16),
-            stop_row(stop_id="B", stop_lat=39.951, stop_lon=-75.161),
-            stop_row(stop_id="C", stop_lat=39.952, stop_lon=-75.162),
-        ],
-        pathways=[
-            pathway_row(
-                pathway_id="AB", from_stop_id="A", to_stop_id="B", traversal_time=direct
-            ),
-            pathway_row(
-                pathway_id="AC",
-                from_stop_id="A",
-                to_stop_id="C",
-                traversal_time=first_leg,
-            ),
-            pathway_row(
-                pathway_id="CB",
-                from_stop_id="C",
-                to_stop_id="B",
-                traversal_time=second_leg,
-            ),
-        ],
+        stops=[stops[index] for index in order],
+        pathways=[pathways[index] for index in order],
     )
     return build(loaded.feed).graph
 
@@ -77,8 +85,12 @@ def test_concrete_search_matches_independent_small_graph_oracle(
 
 
 def test_equal_cost_concrete_search_is_row_order_independent() -> None:
-    first = _three_vertex_graph(direct=4, first_leg=2, second_leg=2)
-    second = _three_vertex_graph(direct=4, first_leg=2, second_leg=2)
+    first = _three_vertex_graph(
+        direct=4, first_leg=2, second_leg=2, order=(0, 1, 2)
+    )
+    second = _three_vertex_graph(
+        direct=4, first_leg=2, second_leg=2, order=(2, 0, 1)
+    )
     first_result = shortest_path(
         first, origin=_vertex(first, "A"), destination=_vertex(first, "B")
     )
@@ -87,7 +99,26 @@ def test_equal_cost_concrete_search_is_row_order_independent() -> None:
     )
     assert first_result.state is not None
     assert second_result.state is not None
-    assert first_result.state.weight == second_result.state.weight
+    first_path: list[str | None] = []
+    second_path: list[str | None] = []
+    for result, path in ((first_result, first_path), (second_result, second_path)):
+        state = result.state
+        assert state is not None
+        while state.back_edge is not None:
+            path.append(state.back_edge.pathway_id)
+            assert state.back_state is not None
+            state = state.back_state
+    assert (
+        first_result.state.weight,
+        first_result.state.elapsed_ms,
+        tuple(reversed(first_path)),
+        first_result.ties,
+    ) == (
+        second_result.state.weight,
+        second_result.state.elapsed_ms,
+        tuple(reversed(second_path)),
+        second_result.ties,
+    ) == (8.0, 4_000, ("AB",), 1)
 
 
 def test_final_reproducer_is_complete_and_python_local(tmp_path: Path) -> None:

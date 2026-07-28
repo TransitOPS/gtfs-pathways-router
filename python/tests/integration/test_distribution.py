@@ -4,13 +4,17 @@
 from __future__ import annotations
 
 import os
+import shutil
 import subprocess
 import sys
 import tarfile
-import venv
 import zipfile
 from email import message_from_bytes
 from pathlib import Path
+
+from pathways_router._compat import PACKAGE_VERSION
+
+_PACKAGE_DISTRIBUTION = f"pathways_router-{PACKAGE_VERSION}"
 
 _PUBLIC_EXPORTS = [
     "Row",
@@ -55,23 +59,55 @@ def _distribution_artifacts(tmp_path: Path) -> tuple[Path, Path]:
         )
     else:
         dist_dir = Path(configured_directory)
-    wheels = list(dist_dir.glob("pathways_router-0.1.0-*.whl"))
-    sdists = list(dist_dir.glob("pathways_router-0.1.0.tar.gz"))
+    wheels = list(dist_dir.glob(f"{_PACKAGE_DISTRIBUTION}-*.whl"))
+    sdists = list(dist_dir.glob(f"{_PACKAGE_DISTRIBUTION}.tar.gz"))
     assert len(wheels) == 1
     assert len(sdists) == 1
     return wheels[0], sdists[0]
+
+
+def _install_wheel(target: Path, wheel: Path, environment: dict[str, str]) -> None:
+    pip_probe = subprocess.run(
+        [sys.executable, "-m", "pip", "--version"],
+        check=False,
+        cwd=target.parent,
+        env=environment,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    command = [sys.executable, "-m", "pip", "install"]
+    options = ["--disable-pip-version-check"]
+    if pip_probe.returncode != 0:
+        uv = shutil.which("uv")
+        assert uv is not None, "clean-wheel test requires pip or uv"
+        command = [uv, "pip", "install", "--python", sys.executable]
+        options = []
+    subprocess.run(
+        [
+            *command,
+            *options,
+            "--no-deps",
+            "--no-index",
+            "--target",
+            str(target),
+            str(wheel),
+        ],
+        check=True,
+        cwd=target.parent,
+        env=environment,
+    )
 
 
 def test_archives_contain_only_the_publishable_project(tmp_path: Path) -> None:
     wheel, sdist = _distribution_artifacts(tmp_path)
     with zipfile.ZipFile(wheel) as archive:
         members = set(archive.namelist())
-        metadata_name = "pathways_router-0.1.0.dist-info/METADATA"
+        metadata_name = f"{_PACKAGE_DISTRIBUTION}.dist-info/METADATA"
         assert "pathways_router/py.typed" in members
         assert metadata_name in members
         assert all(
             member.startswith(
-                ("pathways_router/", "pathways_router-0.1.0.dist-info/")
+                ("pathways_router/", f"{_PACKAGE_DISTRIBUTION}.dist-info/")
             )
             for member in members
         )
@@ -100,7 +136,7 @@ def test_archives_contain_only_the_publishable_project(tmp_path: Path) -> None:
         }
         metadata = message_from_bytes(archive.read(metadata_name))
         assert metadata["Name"] == "pathways-router"
-        assert metadata["Version"] == "0.1.0"
+        assert metadata["Version"] == PACKAGE_VERSION
         assert metadata["Requires-Python"] == ">=3.11"
         requirements = metadata.get_all("Requires-Dist") or []
         assert all("extra == 'dev'" in requirement for requirement in requirements)
@@ -109,7 +145,7 @@ def test_archives_contain_only_the_publishable_project(tmp_path: Path) -> None:
         sdist_members = [
             member.name for member in archive.getmembers() if member.isfile()
         ]
-    root = "pathways_router-0.1.0/"
+    root = f"{_PACKAGE_DISTRIBUTION}/"
     assert sdist_members
     assert all(member.startswith(root) for member in sdist_members)
     allowed = (
@@ -130,42 +166,30 @@ def test_archives_contain_only_the_publishable_project(tmp_path: Path) -> None:
         {".artifacts", "__pycache__", ".tox"}.intersection(Path(member).parts)
         for member in relative_members
     )
+    assert not any(
+        "__pycache__" in Path(member).parts or member.endswith((".pyc", ".pyo"))
+        for member in members
+    )
 
 
 def test_clean_installed_wheel_runs_public_and_file_facades(tmp_path: Path) -> None:
     wheel, _ = _distribution_artifacts(tmp_path)
-    environment = tmp_path / "installed"
-    venv.create(environment, with_pip=True)
-    executable = environment / "bin" / "python"
-    assert executable.exists()
+    target = tmp_path / "installed"
     install_environment = {
         key: value for key, value in os.environ.items() if key != "PYTHONPATH"
     }
-    subprocess.run(
-        [
-            str(executable),
-            "-m",
-            "pip",
-            "install",
-            "--disable-pip-version-check",
-            "--no-deps",
-            "--no-index",
-            str(wheel),
-        ],
-        check=True,
-        cwd=tmp_path,
-        env=install_environment,
-    )
+    _install_wheel(target, wheel, install_environment)
     smoke = f'''\\
 import importlib.metadata
 import importlib.resources
 import pathlib
 import sys
 import tempfile
+sys.path.insert(0, {str(target)!r})
 import pathways_router as router
 
 assert router.__all__ == {_PUBLIC_EXPORTS!r}
-assert pathlib.Path(router.__file__).resolve().is_relative_to(pathlib.Path(sys.prefix).resolve())
+assert pathlib.Path(router.__file__).resolve().is_relative_to(pathlib.Path({str(target)!r}).resolve())
 assert importlib.resources.files("pathways_router").joinpath("py.typed").is_file()
 requirements = importlib.metadata.requires("pathways-router") or []
 assert all("extra == 'dev'" in requirement for requirement in requirements)
@@ -188,7 +212,7 @@ with tempfile.TemporaryDirectory() as temporary:
     assert router.plan(graph, origin_id="A", destination_id="B").duration_seconds >= 0
 '''
     subprocess.run(
-        [str(executable), "-I", "-c", smoke],
+        [sys.executable, "-I", "-c", smoke],
         check=True,
         cwd=tmp_path,
         env=install_environment,
