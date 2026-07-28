@@ -311,7 +311,7 @@ export function buildGraph(feedRecord) {
         isBidirectional: /** @type {number} */ (pathway.isBidirectional),
         traversalTime: /** @type {number | null} */ (pathway.traversalTime),
         length: declaredLength,
-        stairCount: /** @type {number | null} */ (pathway.stairCount),
+        stairCount: /** @type {number | null} */ (pathway.stairCount) !== null ? -(/** @type {number} */ (pathway.stairCount)) : null,
         maxSlope: /** @type {number | null} */ (pathway.maxSlope),
         signpostedAs: /** @type {string | null} */ (pathway.reversedSignpostedAs),
         reversedSignpostedAs: /** @type {string | null} */ (pathway.signpostedAs),
@@ -331,15 +331,7 @@ export function buildGraph(feedRecord) {
     if (parentStation === null) continue;
 
     const parentStop = stops.get(parentStation);
-    if (parentStop === undefined || /** @type {number} */ (parentStop.locationType) !== 1) {
-      diagnostics.push(createDiagnostic({
-        severity: "warning",
-        code: "invalid_boarding_area_parent",
-        entityType: "stops",
-        entityId: id,
-        message: `boarding area '${id}' has invalid parent_station '${parentStation}'`,
-        detail: null,
-      }));
+    if (parentStop === undefined) {
       continue;
     }
 

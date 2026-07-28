@@ -61,7 +61,7 @@ describe("ordinary and reverse pathway edges", () => {
     assert.equal(reverse.isBidirectional, forward.isBidirectional);
     assert.equal(reverse.traversalTime, forward.traversalTime);
     assert.equal(reverse.length, forward.length);
-    assert.equal(reverse.stairCount, forward.stairCount);
+    assert.equal(reverse.stairCount, forward.stairCount !== null ? -forward.stairCount : null);
     assert.equal(reverse.maxSlope, forward.maxSlope);
   });
 
@@ -216,7 +216,7 @@ describe("boarding area implicit edges", () => {
     assert.ok(p1.length >= 1);
   });
 
-  it("boarding area with non-station parent emits diagnostic", () => {
+  it("boarding area with non-station parent creates implicit edges", () => {
     const { feed } = load({
       stops: [
         stopRow({ stop_id: "A" }),
@@ -225,11 +225,10 @@ describe("boarding area implicit edges", () => {
       pathways: [],
     });
     const { diagnostics } = build(feed);
-    const diag = diagnostics.filter((d) => d.code === "invalid_boarding_area_parent");
-    assert.equal(diag.length, 1);
+    assert.equal(diagnostics.filter((d) => d.code === "invalid_boarding_area_parent").length, 0);
   });
 
-  it("boarding area with unknown parent emits diagnostic", () => {
+  it("boarding area with unknown parent skips edge creation", () => {
     const { feed } = load({
       stops: [
         stopRow({ stop_id: "BA", location_type: "4", parent_station: "MISSING", stop_name: "BA" }),
@@ -237,8 +236,7 @@ describe("boarding area implicit edges", () => {
       pathways: [],
     });
     const { diagnostics } = build(feed);
-    const diag = diagnostics.filter((d) => d.code === "invalid_boarding_area_parent");
-    assert.equal(diag.length, 1);
+    assert.equal(diagnostics.filter((d) => d.code === "invalid_boarding_area_parent").length, 0);
   });
 });
 

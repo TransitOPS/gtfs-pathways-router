@@ -168,7 +168,7 @@ function traverseElevatorHop(edge, state, preferences, options) {
     time = travelTime;
   } else {
     const hopTime = /** @type {number} */ (prefs.elevator.hopTimeSeconds);
-    const levels = /** @type {number} */ (e.levelDelta);
+    const levels = Math.max(1, Math.abs(/** @type {number} */ (e.levelDelta)));
     time = javaDoubleToInt(hopTime * levels);
   }
 

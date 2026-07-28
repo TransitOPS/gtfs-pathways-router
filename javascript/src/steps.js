@@ -78,12 +78,16 @@ export function buildSteps(states) {
     const dispatched = dispatchEdge(edge);
     if (dispatched === null) continue;
 
-    let direction = "depart";
-    if (dispatched.nameDerived && lastAngle !== null) {
+    let direction;
+    if (!dispatched.nameDerived) {
+      direction = dispatched.type;
+    } else if (lastAngle !== null) {
       const thisAngle = /** @type {number} */ (edge.angle);
       const clockwise = normalize(thisAngle - lastAngle);
       const counterclockwise = TWO_PI - clockwise;
       direction = relativeTurn(clockwise, counterclockwise);
+    } else {
+      direction = "depart";
     }
 
     const kind = /** @type {string} */ (edge.kind);
