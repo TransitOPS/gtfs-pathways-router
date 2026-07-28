@@ -9,6 +9,7 @@ When a transit agency produces GTFS Pathways data, the team that made it wants t
 | Elixir | Implemented and release-gated | Integration into [Pathways Studio](https://transitops.co/initiatives/pathways-studio/), an Elixir GTFS Pathways editing tool |
 | Python | Implemented and release-gated | In-station planning for the transit-data community without a Java service |
 | JavaScript | Implemented and release-gated | Same, in the browser and in Node. See `javascript/README.md` |
+| Demo | Local package runner | Consumer of the JavaScript library; serves the bundled in-browser planner via `npx gtfs-pathways-demo`. Not an implementation of CONTRACT.md |
 
 Related documents in this folder:
 

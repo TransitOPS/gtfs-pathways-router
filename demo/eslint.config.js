@@ -13,6 +13,7 @@ export default [
         AbortController: "readonly",
         Blob: "readonly",
         Buffer: "readonly",
+        clearTimeout: "readonly",
         CompressionStream: "readonly",
         DataTransfer: "readonly",
         DecompressionStream: "readonly",
