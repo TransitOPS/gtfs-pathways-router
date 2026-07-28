@@ -67,7 +67,7 @@ test("CLI prints URL and exits 0 on SIGTERM", async () => {
     child.on("error", rejectWait);
   });
 
-  assert.match(stdout, /http:\/\/127\.0\.0\.1:\d+/);
+  assert.match(stdout, /http:\/\/127\.0\.0\.1:\d+\/index\.html/);
 
   child.kill("SIGTERM");
 

@@ -68,10 +68,11 @@ export async function main(argv) {
     throw err;
   }
 
-  process.stdout.write(`${handle.url}\n`);
+  const demoUrl = `${handle.url}/index.html`;
+  process.stdout.write(`${demoUrl}\n`);
 
   if (args.open) {
-    await openBrowser(handle.url);
+    await openBrowser(demoUrl);
   }
 
   return new Promise((resolve) => {
