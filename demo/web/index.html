@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GTFS Pathways Router — Feed Inspector</title>
+    <meta
+      name="description"
+      content="Inspect the stations, pathways, and levels inside a GTFS feed. Simulate in-station trip plans with OpenTripPlanner's routing, entirely in the browser."
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <header class="masthead">
+      <div class="wrap masthead-inner">
+        <div class="masthead-identity">
+          <p class="masthead-kicker">Local diagnostic</p>
+          <h1 class="masthead-title">GTFS Pathways Router</h1>
+          <p class="masthead-sub">
+            Inspect the stations, pathways, and levels inside a GTFS feed.
+            Simulate in-station trip plans with OpenTripPlanner's routing.
+          </p>
+        </div>
+
+        <!-- The loaded feed's identity lives in the chrome, not in the panel:
+             the panel is replaced when you open a station, and the feed name
+             went with it. -->
+        <div id="feed-context" class="feed-context" hidden>
+          <p class="feed-context-label">Loaded feed</p>
+          <p class="feed-context-meta">
+            <span id="feed-context-name" class="feed-context-name"></span>
+            <span class="panel-meta-sep">·</span>
+            <span id="feed-context-size"></span>
+          </p>
+          <button id="reset-feed" class="btn btn-secondary" type="button">
+            Reset feed
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" class="wrap main">
+      <section id="state" class="state" aria-label="Load status"></section>
+
+      <section id="picker" class="picker" aria-labelledby="drop-title">
+        <div id="drop-target" class="drop" aria-disabled="false">
+          <h2 id="drop-title" class="drop-title">Drop a GTFS .zip here</h2>
+          <p class="drop-hint">or</p>
+          <button
+            id="choose-feed"
+            class="btn btn-primary"
+            type="button"
+            aria-describedby="drop-spec"
+          >
+            Choose feed
+          </button>
+          <p id="drop-spec" class="drop-spec">
+            A GTFS archive holding <code>stops.txt</code> and
+            <code>pathways.txt</code>, up to 512 MB. The file stays on this
+            machine.
+          </p>
+        </div>
+        <input
+          id="feed-file"
+          type="file"
+          accept=".zip,application/zip"
+          hidden
+        />
+      </section>
+
+      <p
+        id="status"
+        class="visually-hidden"
+        role="status"
+        aria-live="polite"
+      ></p>
+
+      <section
+        id="panel"
+        class="panel-region"
+        aria-label="Feed summary"
+      ></section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer-inner">
+        <div class="footer-text">
+          <p>
+            Runs entirely on this machine — feed bytes never leave the browser.
+          </p>
+          <p class="footer-note">
+            Requires Chromium 80+, Firefox 113+, or Safari 16.4+.
+          </p>
+        </div>
+
+        <!-- Inlined rather than linked: build.js rejects emitted assets that
+             reference a remote host, and an inline mark also lets the wordmark
+             ride on currentColor. No xmlns is needed inside HTML. -->
+        <a
+          class="brandmark"
+          href="https://transitops.co/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <svg
+            class="brandmark-art"
+            viewBox="0 0 650.1617 139.58"
+            width="118"
+            height="25"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <defs>
+              <linearGradient
+                id="to-mark-ring"
+                x1="338.96"
+                x2="180.21"
+                y1="423.29"
+                y2="555.59"
+                gradientUnits="userSpaceOnUse"
+              >
+                <stop offset="0" stop-color="#fe666c" />
+                <stop offset=".43" stop-color="#ea22ab" />
+                <stop offset="1" stop-color="#9f1db7" />
+              </linearGradient>
+              <linearGradient
+                id="to-mark-dot-a"
+                x1="385.81"
+                x2="236.82"
+                y1="473.68"
+                y2="627.18"
+                gradientUnits="userSpaceOnUse"
+              >
+                <stop offset="0" stop-color="#fe666c" />
+                <stop offset=".43" stop-color="#ea22ab" />
+                <stop offset="1" stop-color="#9f1db7" />
+              </linearGradient>
+              <linearGradient
+                id="to-mark-dot-b"
+                x1="277.61"
+                x2="128.73"
+                y1="346.74"
+                y2="500.12"
+                gradientUnits="userSpaceOnUse"
+              >
+                <stop offset="0" stop-color="#fe666c" />
+                <stop offset=".43" stop-color="#ea22ab" />
+                <stop offset="1" stop-color="#9f1db7" />
+              </linearGradient>
+            </defs>
+            <g transform="translate(-151.51 -419.5)">
+              <path
+                fill="url(#to-mark-ring)"
+                d="M310.62 419.5a49.87 49.87 0 00-47.75 35.77h14.88a35.75 35.75 0 11-2.24 21.17h24.32a12.9 12.9 0 100-14.09h-24.32-116.96v14.09h63.57a88.91 88.91 0 0088.5 81.76v-14.09a74.81 74.81 0 01-74.37-67.67h25a49.88 49.88 0 1049.35-56.94z"
+              />
+              <circle
+                cx="310.62"
+                cy="551.15"
+                r="7.05"
+                fill="url(#to-mark-dot-a)"
+              />
+              <circle
+                cx="158.55"
+                cy="469.4"
+                r="7.04"
+                fill="url(#to-mark-dot-b)"
+              />
+            </g>
+            <g fill="currentColor" transform="translate(-151.51 -419.5)">
+              <path
+                d="M399.86 555.81a8.48 8.48 0 01-2.1-5.75v-38.15H387a5.53 5.53 0 01-4-1.59 5.22 5.22 0 010-7.65 5.53 5.53 0 014-1.59h35.8a5.45 5.45 0 013.92 1.59 5.15 5.15 0 011.65 3.86 5.07 5.07 0 01-1.65 3.81 5.47 5.47 0 01-3.92 1.57h-10.56v38.15a8.37 8.37 0 01-2.14 5.75 6.64 6.64 0 01-10.24 0z"
+              />
+              <path
+                d="M433.4 549.82v-25a6.1 6.1 0 011.29-4 5.18 5.18 0 013.12-1.93 9.16 9.16 0 013.65.08 5.52 5.52 0 013.12 2 6 6 0 011.3 3.89v1.37a16.12 16.12 0 011.37-2.8 17.35 17.35 0 012-2.69 9.38 9.38 0 012.9-2.14 8.19 8.19 0 013.58-.81 5.62 5.62 0 012.57.57 3.88 3.88 0 011.64 1.47 6.14 6.14 0 01.75 2 4.78 4.78 0 01-.08 2.19 7.1 7.1 0 01-.86 2 4.33 4.33 0 01-1.61 1.47 4.7 4.7 0 01-2.3.57 11.49 11.49 0 00-7 2.21 7.27 7.27 0 00-3 6.19v13.57q0 4.17-1.44 6.13t-4.8 2q-6.2.06-6.2-8.34z"
+              />
+              <path
+                d="M467.42 555.49a10.1 10.1 0 01-3.61-8q0-7.31 5.55-10 5.55-2.69 19.49-2.69v-2.47q0-6-6.4-6.05-4.67 0-11.34 2.83a3.14 3.14 0 01-3.67-.69 4.84 4.84 0 01-1.47-3.9 3.8 3.8 0 012.24-3.42 32.16 32.16 0 016.94-2.2 38.84 38.84 0 018.05-.9 25 25 0 016.91.88 14.9 14.9 0 015.37 2.83 12.09 12.09 0 013.59 5.3 23.23 23.23 0 011.24 8.06v16.76a7.25 7.25 0 01-1.14 4.16 4.64 4.64 0 01-2.76 2.08 6.58 6.58 0 01-3.24 0 4.69 4.69 0 01-2.75-2.12 7.4 7.4 0 01-1.14-4.22V551q-2.62 7.73-12.63 7.65a13.91 13.91 0 01-9.23-3.16zm18.29-6.4a9.28 9.28 0 003.1-7.16v-1.57h-3.79c-1.01 0-2.08.09-3.21.18a18.54 18.54 0 00-2.81.46 12.67 12.67 0 00-2.1.71 4.23 4.23 0 00-1.59 1.1 4.86 4.86 0 00-.88 1.57 5.66 5.66 0 00-.3 2.14 5.4 5.4 0 001.36 3.53 5.21 5.21 0 003.59 1.61 8.43 8.43 0 006.63-2.57z"
+              />
+              <path
+                d="M511 556.12q-1.42-2.1-1.42-6.3v-24.29q0-3.49 1.55-5.16a6.21 6.21 0 014.77-1.67q6.12 0 6.12 6.91v.15q3.42-7.85 13.82-7.85a12.2 12.2 0 019.48 4q3.63 4 3.63 11.14v16.76c0 2.77-.52 4.87-1.55 6.28a5.72 5.72 0 01-4.93 2.12 5.12 5.12 0 01-4.59-2.1q-1.41-2.1-1.41-6.3V533.3a7.48 7.48 0 00-1.79-5.34 6 6 0 00-4.57-1.88 7.5 7.5 0 00-5.73 2.49 9 9 0 00-2.32 6.34v14.91c0 2.77-.51 4.87-1.55 6.28a5.69 5.69 0 01-4.92 2.12 5.12 5.12 0 01-4.59-2.1z"
+              />
+              <path
+                d="M558 553.9a3.76 3.76 0 01-1.41-2 3.64 3.64 0 010-2.26 5.23 5.23 0 011.16-1.94 3.09 3.09 0 012-1 5.07 5.07 0 012.69.59c.18.08.67.33 1.47.76.8.43 1.49.79 2.08 1.06a15.26 15.26 0 002.53.85 16 16 0 003.41.51 12.1 12.1 0 002.63 0 16.73 16.73 0 002.63-.45 4.32 4.32 0 002-1.16 2.94 2.94 0 00.83-2.14 2.63 2.63 0 00-1.22-2 8.94 8.94 0 00-3.45-1.51l-5.42-1.46c-2-.57-3.67-1.08-4.9-1.51a26.26 26.26 0 01-3.73-1.65 9.32 9.32 0 01-2.87-2.19 9.73 9.73 0 01-1.59-3 12.6 12.6 0 01-.61-4.1 9.94 9.94 0 014.95-8.87c3.3-2.09 7.7-3 13.23-2.63a25.92 25.92 0 014.53.61 29.15 29.15 0 013.28.92c.75.29 1.72.71 2.9 1.26a4.45 4.45 0 012.06 1.8 3.72 3.72 0 01.57 2.3 5 5 0 01-.73 2.12 2.76 2.76 0 01-1.84 1.28 5.21 5.21 0 01-2.77-.24 33.6 33.6 0 00-8-1.88 30 30 0 00-3 0 6.42 6.42 0 00-2.88.76 2.11 2.11 0 00-1.3 1.88 2.59 2.59 0 001 2.2 9.4 9.4 0 003.44 1.34l5.37 1.33a48.87 48.87 0 015.52 1.75 17.08 17.08 0 014 2.25 8.78 8.78 0 012.71 3.36 11.76 11.76 0 01.94 4.69 11.55 11.55 0 01-2.24 7.42 12.91 12.91 0 01-6.24 4.43 23.56 23.56 0 01-9 1.14A27.21 27.21 0 01558 553.9z"
+              />
+              <path
+                d="M599 509.08a5.87 5.87 0 01-1.89-4.55A5.74 5.74 0 01599 500a7.05 7.05 0 014.94-1.71 6.94 6.94 0 014.91 1.71 5.81 5.81 0 011.84 4.49 5.92 5.92 0 01-1.86 4.55 7.85 7.85 0 01-9.83 0zm.13 47.06q-1.47-2.08-1.47-6.28v-22.8a11.38 11.38 0 011.4-6.26 5.06 5.06 0 014.57-2.1 5.7 5.7 0 014.92 2.1c1 1.4 1.55 3.48 1.55 6.26v22.8q0 4.25-1.37 6.3t-4.73 2.06q-3.42 0-4.89-2.08z"
+              />
+              <path
+                d="M625.53 555.16q-3.21-3.45-3.2-11.42v-16.68h-2.4a4.53 4.53 0 01-3.27-1.06 4.7 4.7 0 01-1.08-3.46c0-2.74 1.4-4.12 4.2-4.12h3.37l.87-7.65q.71-7.26 6-7.26 4.88 0 4.87 7.93v7h4.79c2.74 0 4.12 1.47 4.12 4.4a4.35 4.35 0 01-1.06 3.2 4.58 4.58 0 01-3.3 1h-4.55v14c0 3.37.39 5.7 1.18 7 .79 1.3 2.22 1.85 4.31 1.74l2.28-.12a2.84 2.84 0 011.94.65 3.4 3.4 0 011.1 1.69 7 7 0 01.25 2.2 4.11 4.11 0 01-.64 2.1 3.3 3.3 0 01-1.63 1.35q-2.71 1.07-9.07 1.06-5.88-.1-9.08-3.55z"
+              />
+              <path
+                d="M659.79 551.41q-7-7.67-7-20.82t7-20.82q7.05-7.68 19-7.67 11.95.01 19 7.67 7.05 7.68 7 20.82-.05 13.14-7 20.82-7.05 7.68-19 7.67-11.95-.01-19-7.67zm33.1-3.63q5.19-6.24 5.18-17.19-.01-10.95-5.18-17.21-5.17-6.22-14.13-6.22t-14.1 6.24q-5.2 6.24-5.2 17.19 0 10.95 5.2 17.19 5.19 6.24 14.1 6.24t14.13-6.24z"
+              />
+              <path
+                d="M718.05 557.43a2.68 2.68 0 01-.94-2.19v-49.81a3 3 0 01.92-2.19 3.14 3.14 0 012.3-.91h16.13q9.54 0 14.48 3.59 4.94 3.59 4.94 11.91 0 15.43-19.93 15.43h-12.48v22a2.71 2.71 0 01-.94 2.21 3.46 3.46 0 01-2.24.77 3.35 3.35 0 01-2.24-.81zm18-29.08q7 0 10.34-2.51t3.27-8c0-3.63-1-6.28-3-7.94-2-1.66-5.34-2.49-10-2.49h-13.19v21z"
+              />
+              <path
+                d="M763 552.14a1.31 1.31 0 01-.39-.95 2.68 2.68 0 011.06-1.94 3.16 3.16 0 012.11-1 1.51 1.51 0 011 .35 23.66 23.66 0 006.53 3.81 22.71 22.71 0 008.58 1.57 17.52 17.52 0 009.81-2.53 8.1 8.1 0 003.84-7.16 11.92 11.92 0 00-.58-4 6.66 6.66 0 00-2-2.82 13.42 13.42 0 00-3.14-2 41.32 41.32 0 00-4.63-1.75l-10.2-3.45a23 23 0 01-9.18-5.15c-2.1-2.09-3.14-5-3.14-8.63a12.24 12.24 0 012.55-7.67 15.94 15.94 0 016.88-5.05 26 26 0 019.68-1.72A28.66 28.66 0 01792 504a22.38 22.38 0 017.38 4.24 2.26 2.26 0 01.78 1.65 2.29 2.29 0 01-.78 1.69 2.54 2.54 0 01-1.77.74 2.42 2.42 0 01-1.53-.55 26.93 26.93 0 00-5.85-3.1 21.34 21.34 0 00-8-1.49q-6.21 0-9.85 2.53a7.78 7.78 0 00-3.65 6.69 7 7 0 002.2 5.46 19.57 19.57 0 007 3.57l10.28 3.37a41.12 41.12 0 015.44 2.18 19.64 19.64 0 014.14 2.81 10.63 10.63 0 012.88 4 14.19 14.19 0 011 5.46q0 7.65-5.44 11.73t-14.89 4.08q-11.21.02-18.34-6.92z"
+              />
+            </g>
+          </svg>
+          <span class="visually-hidden">TransitOPS (opens in a new tab)</span>
+        </a>
+      </div>
+    </footer>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

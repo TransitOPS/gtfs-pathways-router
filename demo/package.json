@@ -1,0 +1,40 @@
+{
+  "name": "gtfs-pathways-demo",
+  "version": "0.1.0",
+  "type": "module",
+  "bin": {
+    "gtfs-pathways-demo": "src/cli.js"
+  },
+  "files": [
+    "src/",
+    "dist/",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.13.0 <23 || >=24.0.0 <25 || >=26.0.0 <27"
+  },
+  "scripts": {
+    "test": "node --test --test-concurrency=1 'test/unit/*.test.js'",
+    "test:browser": "playwright test",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "typecheck": "tsc --noEmit",
+    "build": "node build.js",
+    "prepack": "node build.js",
+    "package:check": "node scripts/package-check.mjs"
+  },
+  "dependencies": {
+    "gtfs-pathways-router": "^0.1.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.62.0",
+    "@types/node": "^22.0.0",
+    "csv-parse": "^7.0.1",
+    "esbuild": "^0.25.0",
+    "eslint": "^10.8.0",
+    "prettier": "^3.9.6",
+    "typescript": "^7.0.2"
+  }
+}

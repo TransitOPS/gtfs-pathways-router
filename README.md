@@ -4,11 +4,59 @@ When a transit agency produces GTFS Pathways data, the team that made it wants t
 
 `gtfs-pathways-router` extracts OTP's in-station routing into small standalone libraries. Load three GTFS files, ask for a trip between any two station elements, get an itinerary with turn-by-turn signage steps.
 
+## Try the demo
+
+Once the packages are published, the demo is one command:
+
+```sh
+npx gtfs-pathways-demo
+```
+
+No project setup, and the download is cached, so it runs offline after the first use.
+
+Neither package is on the npm registry yet, so today you run it from a checkout of this repository — see [From a checkout](#from-a-checkout) below.
+
+Either way, open the printed `http://127.0.0.1:<port>` URL and drop in a GTFS `.zip`.
+
+![The demo showing SEPTA's Olney Transit Center: 77 of 77 entrance-to-platform routes reachable, each row giving time, distance, generalized cost, step-free availability, and expandable turn-by-turn signage steps.](GTFS-Pathways-Router-Screen.png)
+
+The demo reads `stops.txt`, `pathways.txt`, and `levels.txt` straight out of the archive and runs the JavaScript library's `load()` and `build()` over them. It reports three views of the feed:
+
+- **Stations** — every top-level station with pathway endpoints. Open one for its entrance-to-platform routes: time, distance, generalized cost, step-free availability, and the signage steps for each.
+- **Diagnostics** — parse and build diagnostics, grouped by the station they affect.
+- **Stats** — archive members, row counts, byte accounting, and per-stage timings.
+
+Requires a Node LTS line: 22.13+, 24, or 26. The feed is never uploaded — every byte is read in the browser.
+
+| Flag | Effect |
+| --- | --- |
+| `--port <n>` | Bind a specific port (default: ephemeral) |
+| `--no-open` | Print the URL without launching a browser |
+
+Tested against Chromium, Firefox, and WebKit. See `demo/README.md` for details.
+
+### From a checkout
+
+The demo bundles the JavaScript library at build time, so pack the library first and install that tarball into the demo. Installing `javascript/` as a folder is not enough: the bundler resolves the library's own dependencies through the install, and a linked folder does not carry them.
+
+```sh
+cd javascript
+npm pack --pack-destination ..
+
+cd ../demo
+npm install ../gtfs-pathways-router-0.1.0.tgz
+npm run build
+node src/cli.js
+```
+
+## Implementations
+
 | Language | Status | Reason |
 | --- | --- | --- |
 | Elixir | Implemented and release-gated | Integration into [Pathways Studio](https://transitops.co/initiatives/pathways-studio/), an Elixir GTFS Pathways editing tool |
 | Python | Implemented and release-gated | In-station planning for the transit-data community without a Java service |
 | JavaScript | Implemented and release-gated | Same, in the browser and in Node. See `javascript/README.md` |
+| Demo | Local package runner | Consumer of the JavaScript library; serves the bundled in-browser planner via `npx gtfs-pathways-demo`. Not an implementation of CONTRACT.md |
 
 Related documents in this folder:
 
