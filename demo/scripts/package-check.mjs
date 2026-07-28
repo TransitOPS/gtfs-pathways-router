@@ -128,6 +128,7 @@ try {
     );
 
     let buf = "";
+    let urlObserved = false;
     const timeout = setTimeout(() => {
       child.kill("SIGKILL");
       reject(new Error("timed out waiting for URL"));
@@ -137,6 +138,7 @@ try {
       buf += chunk.toString();
       const match = buf.match(/http:\/\/127\.0\.0\.1:\d+/);
       if (match) {
+        urlObserved = true;
         clearTimeout(timeout);
         check("npx prints loopback URL", () => {
           assertOk(match[0].startsWith("http://127.0.0.1:"), `bad URL: ${match[0]}`);
@@ -147,6 +149,10 @@ try {
 
     child.on("exit", (code) => {
       clearTimeout(timeout);
+      if (!urlObserved) {
+        reject(new Error(`exited ${code} without loopback URL, stdout: ${buf}`));
+        return;
+      }
       check("SIGTERM exits 0", () => {
         assertOk(code === 0, `exit code: ${code}`);
       });

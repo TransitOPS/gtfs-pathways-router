@@ -364,6 +364,13 @@ function initPage(doc) {
     dropTarget.setAttribute("aria-disabled", "true");
   }
 
+  function enablePicker() {
+    blocked = false;
+    chooseButton.disabled = false;
+    dropTarget.classList.remove("is-disabled");
+    dropTarget.setAttribute("aria-disabled", "false");
+  }
+
   /** @param {any} root */
   function focusHeading(root) {
     const heading = /** @type {HTMLElement | null} */ (
@@ -376,6 +383,7 @@ function initPage(doc) {
   function startLoad(file) {
     if (blocked) return;
     const gen = ++generation;
+    disablePicker();
 
     const root = el(doc, "div", "loading");
     const title = el(doc, "h2", "loading-title", `Loading ${file.name}`);
@@ -402,6 +410,7 @@ function initPage(doc) {
       })
       .then((summaryData) => {
         if (gen !== generation) return;
+        enablePicker();
         const previous = sessionId;
         sessionId = summaryData.sessionId;
         if (previous) client.release(previous).catch(() => {});
@@ -420,10 +429,12 @@ function initPage(doc) {
             ? /** @type {PipelineErrorPayload} */ (err)
             : { code: "internal_error", message: String(err), detail: null };
         if (payload.code === "pipeline_cancelled") {
+          enablePicker();
           clearState();
           announce("Load cancelled.");
           return;
         }
+        enablePicker();
         const node = renderProblem(doc, payload);
         setState(/** @type {any} */ (node));
         announce(

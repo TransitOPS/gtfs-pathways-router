@@ -4,8 +4,8 @@ import { readDirectory, readMember } from "../../web/src/zip.js";
 import { createBudget, LIMITS } from "../../web/src/limits.js";
 import { makeZip } from "../helpers/make-zip.js";
 
-function makeContext(claimedSpans = [], directorySpan = [0, 0], eocdSpan = [0, 0]) {
-  return { claimedSpans, directorySpan, eocdSpan };
+function makeContext(claimedSpans = [], directorySpan = [0, 0], eocdSpan = [0, 0], signal) {
+  return { claimedSpans, directorySpan, eocdSpan, signal };
 }
 
 test("stored member extracts byte-identically", async () => {
@@ -28,6 +28,20 @@ test("deflated member inflates correctly", async () => {
   const ctx = makeContext();
   const out = await readMember(blob, entry, budget, ctx);
   assert.deepEqual(out, data);
+});
+
+test("aborted deflated member throws pipeline_cancelled", async () => {
+  const blob = await makeZip([{ name: "cancel.txt", data: "cancel me", method: 8 }]);
+  const budget = createBudget();
+  const entries = await readDirectory(blob, budget);
+  const entry = entries.get("cancel.txt");
+  const controller = new AbortController();
+  controller.abort();
+
+  await assert.rejects(
+    () => readMember(blob, entry, budget, makeContext([], [0, 0], [0, 0], controller.signal)),
+    (err) => err.code === "pipeline_cancelled",
+  );
 });
 
 test("member with differing local and central extra length extracts correctly", async () => {

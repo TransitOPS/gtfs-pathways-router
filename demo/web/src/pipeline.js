@@ -38,13 +38,13 @@ export async function runPipeline(file, options = {}) {
   checkAbort();
   if (onProgress) onProgress(STAGES[0], 1, STAGES.length);
   let t0 = performance.now();
-  const directory = await readDirectory(file, budget);
+  const directory = await readDirectory(file, budget, signal);
   timings[STAGES[0]] = performance.now() - t0;
 
   checkAbort();
   if (onProgress) onProgress(STAGES[1], 2, STAGES.length);
   t0 = performance.now();
-  const { members, bytes } = await selectMembers(file, directory, budget, 0);
+  const { members, bytes } = await selectMembers(file, directory, budget, 0, signal);
   timings[STAGES[1]] = performance.now() - t0;
 
   checkAbort();

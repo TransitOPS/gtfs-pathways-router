@@ -167,6 +167,8 @@ test("cancel during ingestion returns to empty state", async ({ page }) => {
 
   await expect(page.locator("#state .loading")).toBeHidden({ timeout: 10000 });
   await expect(page.locator("#panel .panel")).not.toBeVisible();
+  await expect(page.locator("#choose-feed")).toBeEnabled();
+  await expect(page.locator("#drop-target")).toHaveAttribute("aria-disabled", "false");
   rmSync(tmpDir2, { recursive: true, force: true });
 });
 
@@ -176,6 +178,8 @@ test("error state and retry", async ({ page }) => {
 
   await expect(page.locator("#state .problem")).toBeVisible({ timeout: 15000 });
   await expect(page.locator(".problem-title")).toHaveText("Load failed");
+  await expect(page.locator("#choose-feed")).toBeEnabled();
+  await expect(page.locator("#drop-target")).toHaveAttribute("aria-disabled", "false");
 
   const stateText = await page.locator("#state").textContent();
   expect(stateText).not.toContain("    at ");

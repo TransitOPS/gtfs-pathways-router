@@ -74,7 +74,7 @@ async function extractNestedBlob(blob, entry, budget, context) {
   return new Blob([output]);
 }
 
-export async function selectMembers(blob, directory, budget, depth) {
+export async function selectMembers(blob, directory, budget, depth, signal) {
   if (depth > LIMITS.MAX_NESTING_DEPTH) {
     throw new PipelineError("zip_nesting_too_deep", "Nesting depth exceeded limit", {
       depth,
@@ -86,14 +86,19 @@ export async function selectMembers(blob, directory, budget, depth) {
 
   if (!matches.has("stops")) {
     if (zipEntries.length > 0) {
-      const context = { claimedSpans: [], directorySpan: [0, 0], eocdSpan: [0, 0] };
+      const context = {
+        claimedSpans: [],
+        directorySpan: directory.directorySpan,
+        eocdSpan: directory.eocdSpan,
+        signal,
+      };
       const results = [];
 
       for (const zipEntry of zipEntries) {
         const innerBlob = await extractNestedBlob(blob, zipEntry, budget, context);
-        const innerDir = await readDirectory(innerBlob, budget);
+        const innerDir = await readDirectory(innerBlob, budget, signal);
         try {
-          results.push(await selectMembers(innerBlob, innerDir, budget, depth + 1));
+          results.push(await selectMembers(innerBlob, innerDir, budget, depth + 1, signal));
         } catch (err) {
           if (err instanceof PipelineError && err.code === "feed_missing_stops") continue;
           throw err;
@@ -118,7 +123,12 @@ export async function selectMembers(blob, directory, budget, depth) {
     throw new PipelineError("feed_no_pathways", "Archive does not contain pathways.txt");
   }
 
-  const context = { claimedSpans: [], directorySpan: [0, 0], eocdSpan: [0, 0] };
+  const context = {
+    claimedSpans: [],
+    directorySpan: directory.directorySpan,
+    eocdSpan: directory.eocdSpan,
+    signal,
+  };
   const members = [];
   const bytes = { stops: null, pathways: null, levels: null };
 

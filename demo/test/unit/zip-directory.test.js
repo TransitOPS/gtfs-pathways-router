@@ -76,6 +76,27 @@ test("directory offset past the archive end throws zip_directory_out_of_bounds",
   );
 });
 
+test("directory extending into the EOCD throws zip_directory_out_of_bounds", async () => {
+  const blob = await makeZip([{ name: "eocd-overlap.txt", data: "x", method: 0 }]);
+  const bytes = new Uint8Array(await blob.bytes());
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const eocdOffset = bytes.length - 22;
+  const directorySize = view.getUint32(eocdOffset + 12, true);
+  view.setUint32(eocdOffset + 12, directorySize + 1, true);
+  const patched = new Blob([bytes]);
+  const budget = createBudget();
+
+  await assert.rejects(
+    () => readDirectory(patched, budget),
+    (err) => {
+      assert.ok(err instanceof PipelineError);
+      assert.strictEqual(err.code, "zip_directory_out_of_bounds");
+      assert.strictEqual(err.detail.eocdOffset, eocdOffset);
+      return true;
+    },
+  );
+});
+
 test("entryCountOverride disagreeing with records throws zip_directory_inconsistent", async () => {
   const blob = await makeZip([{ name: "f.txt", data: "x", method: 0 }], { entryCountOverride: 5 });
   const budget = createBudget();

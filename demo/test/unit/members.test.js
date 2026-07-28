@@ -23,6 +23,21 @@ async function select(blob) {
   return { result: await selectMembers(blob, dir, budget, 0), budget };
 }
 
+async function makeMemberOverlapDirectory(blob) {
+  const bytes = new Uint8Array(await blob.bytes());
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const eocdOffset = bytes.length - 22;
+  const directoryOffset = view.getUint32(eocdOffset + 16, true);
+  const localOffset = view.getUint32(directoryOffset + 42, true);
+  const localNameLength = view.getUint16(localOffset + 26, true);
+  const localExtraLength = view.getUint16(localOffset + 28, true);
+  const payloadStart = localOffset + 30 + localNameLength + localExtraLength;
+  const overlappingSize = directoryOffset - payloadStart + 1;
+  view.setUint32(directoryOffset + 20, overlappingSize, true);
+  view.setUint32(directoryOffset + 24, overlappingSize, true);
+  return new Blob([bytes]);
+}
+
 test("GTFS/Stops.TXT resolves as stops.txt (case-insensitive, prefix ignored)", async () => {
   const blob = await makeZip([
     { name: "GTFS/Stops.TXT", data: STOPS, method: 8 },
@@ -105,6 +120,20 @@ test("archive with no levels.txt returns bytes.levels === null", async () => {
   assert.deepEqual(result.bytes.pathways, new TextEncoder().encode(PATHWAYS));
 });
 
+test("member payload overlapping its central directory throws zip_overlapping_spans", async () => {
+  const blob = await makeMemberOverlapDirectory(await makeZip([
+    { name: "stops.txt", data: STOPS, method: 0 },
+    { name: "pathways.txt", data: PATHWAYS, method: 0 },
+  ]));
+  const budget = createBudget();
+  const dir = await readDirectory(blob, budget);
+
+  await assert.rejects(
+    () => selectMembers(blob, dir, budget, 0),
+    (err) => err.code === "zip_overlapping_spans",
+  );
+});
+
 test("stored nested archive resolves with budget.nestedInflated === 0", async () => {
   const inner = await makeZip(feedMembers());
   const innerBytes = new Uint8Array(await inner.bytes());
@@ -117,6 +146,23 @@ test("stored nested archive resolves with budget.nestedInflated === 0", async ()
   assert.equal(result.members.length, 3);
   assert.equal(budget.nestedInflated, 0);
   assert.deepEqual(result.bytes.stops, new TextEncoder().encode(STOPS));
+});
+
+test("nested member payload overlapping its central directory throws zip_overlapping_spans", async () => {
+  const inner = await makeMemberOverlapDirectory(await makeZip([
+    { name: "stops.txt", data: STOPS, method: 0 },
+    { name: "pathways.txt", data: PATHWAYS, method: 0 },
+  ]));
+  const outer = await makeZip([
+    { name: "feed.zip", data: new Uint8Array(await inner.bytes()), method: 0 },
+  ]);
+  const budget = createBudget();
+  const dir = await readDirectory(outer, budget);
+
+  await assert.rejects(
+    () => selectMembers(outer, dir, budget, 0),
+    (err) => err.code === "zip_overlapping_spans",
+  );
 });
 
 test("deflated nested archive resolves with budget.nestedInflated > 0", async () => {

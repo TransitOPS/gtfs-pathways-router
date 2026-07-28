@@ -16,6 +16,13 @@ import { createCrc32 } from "./crc32.js";
  */
 
 /**
+ * @typedef {Map<string, Entry> & Readonly<{
+ *   directorySpan: [number, number],
+ *   eocdSpan: [number, number],
+ * }>} Directory
+ */
+
+/**
  * @param {Blob} blob
  * @param {number} start
  * @param {number} end
@@ -37,9 +44,17 @@ export async function readRange(blob, start, end, budget) {
 /**
  * @param {Blob} blob
  * @param {{ chargeSlice(bytes: number): void, readonly sliced: number }} budget
- * @returns {Promise<Map<string, Entry>>}
+ * @param {AbortSignal} [signal]
+ * @returns {Promise<Directory>}
  */
-export async function readDirectory(blob, budget) {
+export async function readDirectory(blob, budget, signal) {
+  function checkAbort() {
+    if (signal?.aborted) {
+      throw new PipelineError("pipeline_cancelled", "Pipeline was cancelled");
+    }
+  }
+
+  checkAbort();
   if (blob.size > LIMITS.MAX_ARCHIVE_BYTES) {
     throw new PipelineError("budget_archive", "Archive exceeds maximum size", {
       size: blob.size,
@@ -49,6 +64,7 @@ export async function readDirectory(blob, budget) {
 
   const tailLen = Math.min(blob.size, LIMITS.EOCD_SEARCH_BYTES);
   const tail = await readRange(blob, blob.size - tailLen, blob.size, budget);
+  checkAbort();
   const view = new DataView(tail.buffer, tail.byteOffset, tail.byteLength);
 
   let eocd = null;
@@ -71,6 +87,7 @@ export async function readDirectory(blob, budget) {
     const entryCount = view.getUint16(i + 10, true);
     const cdSize = view.getUint32(i + 12, true);
     const cdOffset = view.getUint32(i + 16, true);
+    const eocdOffset = blob.size - tailLen + i;
 
     if (entryCount === 0xffff || cdSize === 0xffffffff || cdOffset === 0xffffffff) {
       throw new PipelineError("zip_zip64_unsupported", "Zip64 archives are not supported", {
@@ -80,15 +97,17 @@ export async function readDirectory(blob, budget) {
       });
     }
 
-    if (cdOffset + cdSize > blob.size) {
-      throw new PipelineError("zip_directory_out_of_bounds", "Central directory extends past archive end", {
+    if (cdOffset + cdSize > eocdOffset) {
+      throw new PipelineError("zip_directory_out_of_bounds", "Central directory overlaps end-of-central-directory record", {
         cdOffset,
         cdSize,
+        directoryEnd: cdOffset + cdSize,
+        eocdOffset,
         archiveSize: blob.size,
       });
     }
 
-    eocd = { entryCount, cdSize, cdOffset };
+    eocd = { entryCount, cdSize, cdOffset, eocdOffset };
     break;
   }
 
@@ -110,7 +129,9 @@ export async function readDirectory(blob, budget) {
     });
   }
 
+  checkAbort();
   const dirBytes = await readRange(blob, eocd.cdOffset, eocd.cdOffset + eocd.cdSize, budget);
+  checkAbort();
   const dirView = new DataView(dirBytes.buffer, dirBytes.byteOffset, dirBytes.byteLength);
 
   const entries = new Map();
@@ -169,7 +190,17 @@ export async function readDirectory(blob, budget) {
     });
   }
 
-  return entries;
+  Object.defineProperties(entries, {
+    directorySpan: {
+      value: /** @type {[number, number]} */ ([eocd.cdOffset, eocd.cdOffset + eocd.cdSize]),
+      enumerable: false,
+    },
+    eocdSpan: {
+      value: /** @type {[number, number]} */ ([eocd.eocdOffset, blob.size]),
+      enumerable: false,
+    },
+  });
+  return /** @type {Directory} */ (entries);
 }
 
 function spansOverlap(a, b) {
@@ -180,7 +211,7 @@ function spansOverlap(a, b) {
  * @param {Blob} blob
  * @param {Entry} entry
  * @param {{ chargeSlice(bytes: number): void, chargeOutput(bytes: number, memberTotal: number, compressedSize: number): void }} budget
- * @param {{ claimedSpans: Array<[number, number]>, directorySpan: [number, number], eocdSpan: [number, number] }} context
+ * @param {{ claimedSpans: Array<[number, number]>, directorySpan: [number, number], eocdSpan: [number, number], signal?: AbortSignal }} context
  * @returns {Promise<Uint8Array>}
  */
 export async function readMember(blob, entry, budget, context) {
@@ -232,7 +263,7 @@ export async function readMember(blob, entry, budget, context) {
     });
   }
 
-  const payloadSpan = [payloadStart, payloadEnd];
+  const payloadSpan = /** @type {[number, number]} */ ([payloadStart, payloadEnd]);
 
   for (const span of context.claimedSpans) {
     if (spansOverlap(payloadSpan, span)) {
@@ -270,8 +301,16 @@ export async function readMember(blob, entry, budget, context) {
 
     try {
       for (;;) {
+        if (context.signal?.aborted) {
+          await reader.cancel();
+          throw new PipelineError("pipeline_cancelled", "Pipeline was cancelled");
+        }
         const { done, value } = await reader.read();
         if (done) break;
+        if (context.signal?.aborted) {
+          await reader.cancel();
+          throw new PipelineError("pipeline_cancelled", "Pipeline was cancelled");
+        }
         runningTotal += value.length;
         budget.chargeOutput(value.length, runningTotal, entry.compressedSize);
         chunks.push(value);
