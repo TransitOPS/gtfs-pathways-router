@@ -4,7 +4,7 @@ import { deepCopyAndFreeze } from "./immutable.js";
 
 /**
  * @typedef {"error" | "warning"} DiagnosticSeverity
- * @typedef {"blank_pathway_id" | "invalid_endpoint_location_type" | "missing_endpoint" | "unknown_pathway_mode" | "invalid_wheelchair_boarding" | "missing_coordinate" | "unresolvable_level" | "orphan_boarding_area" | "ill_formed_id"} DiagnosticCode
+ * @typedef {"blank_pathway_id" | "invalid_endpoint_location_type" | "missing_endpoint" | "unknown_pathway_mode" | "invalid_wheelchair_boarding" | "missing_coordinate" | "unresolvable_level" | "orphan_boarding_area" | "ill_formed_id" | "invalid_boarding_area_parent"} DiagnosticCode
  * @typedef {{
  *   readonly severity: DiagnosticSeverity;
  *   readonly code: DiagnosticCode;

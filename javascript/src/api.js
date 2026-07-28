@@ -2,6 +2,7 @@
 
 import { InvalidHandleError } from "./errors.js";
 import { loadFeed, unwrapFeed } from "./feed.js";
+import { buildGraph } from "./graph.js";
 
 /**
  * @param {{
@@ -34,8 +35,9 @@ export function load(input) {
 
 /**
  * @param {unknown} feed
+ * @returns {{ graph: import("./graph.js").Graph, diagnostics: readonly object[] }}
  */
 export function build(feed) {
-  unwrapFeed(feed);
-  throw new Error("build is not yet implemented");
+  const feedRecord = unwrapFeed(feed);
+  return buildGraph(feedRecord);
 }
