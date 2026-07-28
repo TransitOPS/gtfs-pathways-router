@@ -247,6 +247,42 @@ function measureRow(doc, label, value) {
 
 /**
  * @param {DocLike} doc
+ * @param {ReadonlyArray<{ id: string, label: string, content: NodeLike }>} tabs
+ * @returns {NodeLike}
+ */
+function renderTabset(doc, tabs) {
+  const root = el(doc, "div", "tabset");
+  const list = el(doc, "div", "tabs");
+  list.setAttribute("role", "tablist");
+  list.setAttribute("aria-label", "Feed details");
+
+  for (const [index, tab] of tabs.entries()) {
+    const button = el(doc, "button", "tab", tab.label);
+    button.setAttribute("type", "button");
+    button.setAttribute("role", "tab");
+    button.setAttribute("id", `${tab.id}-tab`);
+    button.setAttribute("aria-controls", `${tab.id}-panel`);
+    button.setAttribute("aria-selected", String(index === 0));
+    button.setAttribute("tabindex", index === 0 ? "0" : "-1");
+    list.appendChild(button);
+  }
+  root.appendChild(list);
+
+  for (const [index, tab] of tabs.entries()) {
+    const panel = el(doc, "section", "tab-panel");
+    panel.setAttribute("role", "tabpanel");
+    panel.setAttribute("id", `${tab.id}-panel`);
+    panel.setAttribute("aria-labelledby", `${tab.id}-tab`);
+    if (index !== 0) panel.setAttribute("hidden", "");
+    panel.appendChild(tab.content);
+    root.appendChild(panel);
+  }
+
+  return root;
+}
+
+/**
+ * @param {DocLike} doc
  * @param {PipelineSummary["stations"]} stations
  * @returns {NodeLike}
  */
@@ -288,6 +324,46 @@ export function renderStations(doc, stations) {
   }
   table.appendChild(tbody);
   return table;
+}
+
+/** @param {HTMLElement} root */
+function initTabs(root) {
+  const tabs = Array.from(
+    root.querySelectorAll(/** @type {"button"} */ (".tab[role=tab]")),
+  );
+  const panels = Array.from(
+    root.querySelectorAll(/** @type {"section"} */ (".tab-panel[role=tabpanel]")),
+  );
+
+  /** @param {number} index @param {boolean} focus */
+  function selectTab(index, focus) {
+    tabs.forEach((tab, tabIndex) => {
+      const selected = tabIndex === index;
+      tab.setAttribute("aria-selected", String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+      if (panels[tabIndex]) panels[tabIndex].hidden = !selected;
+    });
+    if (focus) tabs[index]?.focus();
+  }
+
+  tabs.forEach((tab, index) => {
+    tab.addEventListener("click", () => selectTab(index, false));
+    tab.addEventListener("keydown", (event) => {
+      const nextIndex =
+        event.key === "ArrowRight"
+          ? (index + 1) % tabs.length
+          : event.key === "ArrowLeft"
+            ? (index + tabs.length - 1) % tabs.length
+            : event.key === "Home"
+              ? 0
+              : event.key === "End"
+                ? tabs.length - 1
+                : null;
+      if (nextIndex == null) return;
+      event.preventDefault();
+      selectTab(nextIndex, true);
+    });
+  });
 }
 
 /**
@@ -431,7 +507,6 @@ export function renderSummaryPanel(doc, summaryData, fileName) {
   numbersCol.appendChild(timingsBlock);
 
   grid.appendChild(numbersCol);
-  root.appendChild(grid);
 
   const stationsBlock = el(doc, "section", "panel-block");
   stationsBlock.appendChild(
@@ -440,12 +515,17 @@ export function renderSummaryPanel(doc, summaryData, fileName) {
   const stationsWrap = el(doc, "div", "table-wrap");
   stationsWrap.appendChild(renderStations(doc, summaryData.stations));
   stationsBlock.appendChild(stationsWrap);
-  root.appendChild(stationsBlock);
-
   const diagBlock = el(doc, "section", "panel-block panel-diag");
   diagBlock.appendChild(el(doc, "h3", "panel-col-title", "Diagnostics"));
   diagBlock.appendChild(renderDiagnostics(doc, summaryData.diagnostics));
-  root.appendChild(diagBlock);
+
+  root.appendChild(
+    renderTabset(doc, [
+      { id: "stations", label: "Stations", content: stationsBlock },
+      { id: "diagnostics", label: "Diagnostics", content: diagBlock },
+      { id: "stats", label: "Stats", content: grid },
+    ]),
+  );
 
   return root;
 }
@@ -561,6 +641,7 @@ function initPage(doc) {
         const panel = renderSummaryPanel(doc, summaryData, file.name);
         reset(panelRegion);
         panelRegion.appendChild(/** @type {any} */ (panel));
+        initTabs(/** @type {HTMLElement} */ (/** @type {unknown} */ (panel)));
         announce(`Loaded ${file.name}. Confirmation below.`);
         focusHeading(panel);
       })

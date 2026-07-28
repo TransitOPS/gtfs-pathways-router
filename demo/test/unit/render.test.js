@@ -252,7 +252,7 @@ test("the stepper marks prior stages done, the current stage active, in order", 
   assert.match(items[parsingIndex].textContent, /3 of 10/);
 });
 
-test("the summary panel renders members, rows, bytes, timings, and diagnostics text-safely", () => {
+test("the summary panel has Stations, Diagnostics, and Stats tabs in order", () => {
   const s = summary({
     members: [
       {
@@ -289,6 +289,23 @@ test("the summary panel renders members, rows, bytes, timings, and diagnostics t
   assert.match(el.textContent, /Entrance A/);
   assert.match(el.textContent, /Total/);
   assert.equal(findAll(el, "TABLE").length >= 5, true);
+
+  const tabs = findAll(el, "BUTTON").filter((node) => hasClass(node, "tab"));
+  assert.deepEqual(
+    tabs.map((tab) => tab.textContent),
+    ["Stations", "Diagnostics", "Stats"],
+  );
+  assert.equal(tabs[0].attributes["aria-selected"], "true");
+  assert.equal(tabs[1].attributes["aria-selected"], "false");
+  assert.equal(tabs[2].attributes["aria-selected"], "false");
+
+  const panels = findAll(el, "SECTION").filter((node) =>
+    hasClass(node, "tab-panel"),
+  );
+  assert.equal(panels.length, 3);
+  assert.equal(panels[0].attributes.hidden, undefined);
+  assert.equal(panels[1].attributes.hidden, "");
+  assert.equal(panels[2].attributes.hidden, "");
 });
 
 test("station names and identifiers render as literal text", () => {

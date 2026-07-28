@@ -85,10 +85,23 @@ test("file-input load renders confirmation panel", async ({ page }) => {
   await expect(page.locator("#panel .panel")).toBeVisible({ timeout: 15000 });
   await expect(page.locator(".panel-title")).toHaveText("Feed loaded");
   await expect(page.locator(".members tbody tr")).toHaveCount(3);
-  await expect(page.getByRole("heading", { name: "Stations with pathways" })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Stations" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await expect(
+    page.getByRole("tabpanel", { name: "Stations" }),
+  ).toBeVisible();
   await expect(page.locator(".stations tbody tr")).toHaveCount(7);
   await expect(page.locator(".stations")).toContainText("Ground");
+  await page.getByRole("tab", { name: "Diagnostics" }).click();
+  await expect(
+    page.getByRole("tabpanel", { name: "Diagnostics" }),
+  ).toBeVisible();
   await expect(page.locator(".panel-diag")).toBeVisible();
+  await page.getByRole("tab", { name: "Diagnostics" }).press("ArrowRight");
+  await expect(page.getByRole("tab", { name: "Stats" })).toBeFocused();
+  await expect(page.getByRole("tabpanel", { name: "Stats" })).toBeVisible();
 });
 
 test("drag-and-drop load renders confirmation panel", async ({ page }) => {
