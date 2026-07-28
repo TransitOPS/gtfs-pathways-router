@@ -8,7 +8,7 @@ import { makeGtfsZip, makeZip } from "../helpers/make-zip.js";
 const demoDir = resolve(import.meta.dirname, "../..");
 
 let router;
-let runPipeline, getSession, releaseSession;
+let runPipeline, getSession, releaseSession, collectStationsWithPathways;
 let plan;
 
 before(async () => {
@@ -21,6 +21,7 @@ before(async () => {
   runPipeline = mod.runPipeline;
   getSession = mod.getSession;
   releaseSession = mod.releaseSession;
+  collectStationsWithPathways = mod.collectStationsWithPathways;
   const routerMod = await import("gtfs-pathways-router");
   plan = routerMod.plan;
 });
@@ -36,6 +37,10 @@ test("well-formed archive returns summary with correct rowCounts and members", a
   assert.equal(summary.rowCounts.stops, 2);
   assert.equal(summary.rowCounts.pathways, 1);
   assert.equal(summary.rowCounts.levels, 0);
+  assert.deepEqual(summary.stations, [
+    { id: "A", name: "Entrance A", pathwayCount: 1 },
+    { id: "B", name: "Platform B", pathwayCount: 1 },
+  ]);
 
   assert.equal(summary.members.length, 3);
   const roles = summary.members.map((m) => m.role).sort();
@@ -50,6 +55,34 @@ test("well-formed archive returns summary with correct rowCounts and members", a
   }
 
   releaseSession(summary.sessionId);
+});
+
+test("station listing rolls child stops up to their top-level station", () => {
+  const stations = collectStationsWithPathways(
+    [
+      { stop_id: "STATION", stop_name: "Main Station", parent_station: "" },
+      { stop_id: "PLATFORM", stop_name: "Platform 1", parent_station: "STATION" },
+      { stop_id: "ENTRANCE", stop_name: "North entrance", parent_station: "STATION" },
+      { stop_id: "OTHER", stop_name: "Other", parent_station: "" },
+    ],
+    [
+      {
+        pathway_id: "INTERNAL",
+        from_stop_id: "PLATFORM",
+        to_stop_id: "ENTRANCE",
+      },
+      {
+        pathway_id: "TRANSFER",
+        from_stop_id: "PLATFORM",
+        to_stop_id: "OTHER",
+      },
+    ],
+  );
+
+  assert.deepEqual(stations, [
+    { id: "STATION", name: "Main Station", pathwayCount: 2 },
+    { id: "OTHER", name: "Other", pathwayCount: 1 },
+  ]);
 });
 
 test("structuredClone(summary) deep-equals the summary", async () => {

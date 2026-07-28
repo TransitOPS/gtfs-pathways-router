@@ -18,6 +18,58 @@ const STAGES = [
 const sessions = new Map();
 
 /**
+ * Returns each top-level station that has a pathway endpoint in its stop tree.
+ *
+ * @param {ReadonlyArray<Record<string, string>>} stops
+ * @param {ReadonlyArray<Record<string, string>>} pathways
+ * @returns {ReadonlyArray<import("./contracts.js").StationInfo>}
+ */
+export function collectStationsWithPathways(stops, pathways) {
+  const stopsById = new Map(
+    stops.filter((stop) => stop.stop_id).map((stop) => [stop.stop_id, stop]),
+  );
+
+  /** @param {string} stopId */
+  function stationForStop(stopId) {
+    let current = stopsById.get(stopId);
+    const visited = new Set();
+
+    while (current) {
+      if (visited.has(current.stop_id)) return null;
+      visited.add(current.stop_id);
+      if (!current.parent_station) return current;
+      current = stopsById.get(current.parent_station);
+    }
+
+    return null;
+  }
+
+  /** @type {Map<string, Set<string>>} */
+  const pathwayIdsByStation = new Map();
+  for (const pathway of pathways) {
+    for (const stopId of [pathway.from_stop_id, pathway.to_stop_id]) {
+      if (!stopId) continue;
+      const station = stationForStop(stopId);
+      if (!station) continue;
+      const pathwayIds = pathwayIdsByStation.get(station.stop_id) ?? new Set();
+      pathwayIds.add(pathway.pathway_id);
+      pathwayIdsByStation.set(station.stop_id, pathwayIds);
+    }
+  }
+
+  return Object.freeze(
+    [...pathwayIdsByStation].map(([id, pathwayIds]) => {
+      const station = stopsById.get(id);
+      return Object.freeze({
+        id,
+        name: station?.stop_name || id,
+        pathwayCount: pathwayIds.size,
+      });
+    }).sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id)),
+  );
+}
+
+/**
  * @param {Blob} file
  * @param {{ onProgress?: (stage: string, done: number, total: number) => void, signal?: AbortSignal }} [options]
  * @returns {Promise<import("./contracts.js").PipelineSummary>}
@@ -88,6 +140,7 @@ export async function runPipeline(file, options = {}) {
 
   const diagnostics = [...loadResult.diagnostics, ...buildResult.diagnostics];
   const sessionId = crypto.randomUUID();
+  const stations = collectStationsWithPathways(stops, pathways);
 
   sessions.set(sessionId, {
     feed: loadResult.feed,
@@ -104,6 +157,7 @@ export async function runPipeline(file, options = {}) {
       pathways: pathways.length,
       levels: levels.length,
     }),
+    stations,
     diagnostics,
     timings: Object.freeze(timings),
     bytes: Object.freeze(budget.snapshot()),

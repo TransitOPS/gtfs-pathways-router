@@ -21,10 +21,17 @@
  * }>} Diagnostic
  *
  * @typedef {Readonly<{
+ *   id: string,
+ *   name: string,
+ *   pathwayCount: number,
+ * }>} StationInfo
+ *
+ * @typedef {Readonly<{
  *   sessionId: string,
  *   archiveBytes: number,
  *   members: ReadonlyArray<MemberInfo>,
  *   rowCounts: Readonly<{ stops: number, pathways: number, levels: number }>,
+ *   stations: ReadonlyArray<StationInfo>,
  *   diagnostics: ReadonlyArray<Diagnostic>,
  *   timings: Readonly<Record<PipelineStage | "total", number>>,
  *   bytes: Readonly<{

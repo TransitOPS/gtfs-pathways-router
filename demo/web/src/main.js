@@ -247,6 +247,51 @@ function measureRow(doc, label, value) {
 
 /**
  * @param {DocLike} doc
+ * @param {PipelineSummary["stations"]} stations
+ * @returns {NodeLike}
+ */
+export function renderStations(doc, stations) {
+  if (stations.length === 0) {
+    return el(
+      doc,
+      "p",
+      "empty-note",
+      "No top-level stations have pathway endpoints.",
+    );
+  }
+
+  const labels = ["Station", "ID", "Pathways"];
+  const table = el(doc, "table", "table stations");
+  const headRow = el(doc, "tr");
+  for (const label of labels) {
+    const header = el(doc, "th", label === "Pathways" ? "num" : null, label);
+    header.setAttribute("scope", "col");
+    headRow.appendChild(header);
+  }
+  const thead = el(doc, "thead");
+  thead.appendChild(headRow);
+  table.appendChild(thead);
+
+  const tbody = el(doc, "tbody");
+  for (const station of stations) {
+    const row = el(doc, "tr");
+    const cells = [
+      el(doc, "td", null, station.name),
+      el(doc, "td", "cell-code", station.id),
+      el(doc, "td", "num", COUNT_FORMAT.format(station.pathwayCount)),
+    ];
+    cells.forEach((cell, i) => {
+      cell.setAttribute("data-label", labels[i]);
+      row.appendChild(cell);
+    });
+    tbody.appendChild(row);
+  }
+  table.appendChild(tbody);
+  return table;
+}
+
+/**
+ * @param {DocLike} doc
  * @param {PipelineSummary} summaryData
  * @param {string} fileName
  * @returns {NodeLike}
@@ -387,6 +432,15 @@ export function renderSummaryPanel(doc, summaryData, fileName) {
 
   grid.appendChild(numbersCol);
   root.appendChild(grid);
+
+  const stationsBlock = el(doc, "section", "panel-block");
+  stationsBlock.appendChild(
+    el(doc, "h3", "panel-col-title", "Stations with pathways"),
+  );
+  const stationsWrap = el(doc, "div", "table-wrap");
+  stationsWrap.appendChild(renderStations(doc, summaryData.stations));
+  stationsBlock.appendChild(stationsWrap);
+  root.appendChild(stationsBlock);
 
   const diagBlock = el(doc, "section", "panel-block panel-diag");
   diagBlock.appendChild(el(doc, "h3", "panel-col-title", "Diagnostics"));

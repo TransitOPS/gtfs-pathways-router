@@ -7,6 +7,7 @@ import {
   renderDiagnostics,
   renderProblem,
   renderStepper,
+  renderStations,
   renderSummaryPanel,
   renderUnsupported,
 } from "../../web/src/main.js";
@@ -129,6 +130,7 @@ function summary(overrides = {}) {
       },
     ],
     rowCounts: { stops: 2, pathways: 1, levels: 0 },
+    stations: [{ id: "A", name: "Entrance A", pathwayCount: 1 }],
     diagnostics: [],
     timings: {
       "reading-directory": 1.2,
@@ -283,8 +285,28 @@ test("the summary panel renders members, rows, bytes, timings, and diagnostics t
   assert.match(el.textContent, /stops/);
   assert.match(el.textContent, /pathways/);
   assert.match(el.textContent, /levels/);
+  assert.match(el.textContent, /Stations with pathways/);
+  assert.match(el.textContent, /Entrance A/);
   assert.match(el.textContent, /Total/);
-  assert.equal(findAll(el, "TABLE").length >= 4, true);
+  assert.equal(findAll(el, "TABLE").length >= 5, true);
+});
+
+test("station names and identifiers render as literal text", () => {
+  const payload = "<script>station</script>";
+  const el = renderStations(makeDoc(), [
+    { id: "<id>", name: payload, pathwayCount: 3 },
+  ]);
+
+  assert.equal(findAll(el, "SCRIPT").length, 0);
+  assert.ok(findFirst(el, (n) => n.textContent === payload));
+  assert.ok(findFirst(el, (n) => n.textContent === "<id>"));
+  assert.match(el.textContent, /3/);
+});
+
+test("an empty station list explains why no table is shown", () => {
+  const el = renderStations(makeDoc(), []);
+  assert.equal(findAll(el, "TABLE").length, 0);
+  assert.match(el.textContent, /no top-level stations/i);
 });
 
 test("the unsupported state names minimum browser versions", () => {
