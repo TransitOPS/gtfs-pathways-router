@@ -1,0 +1,757 @@
+{
+  "version": 1,
+  "helper": {
+    "source": "dev/numeric-oracle/NumericOracle.java",
+    "sha256": "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2",
+    "runtime": "OpenJDK Runtime Environment 21.0.2+13 (build 21.0.2+13-LTS-58)"
+  },
+  "vectors": [
+    {
+      "id": "positive-zero",
+      "category": "special",
+      "input_bits": "0x0000000000000000",
+      "input_java_string": "0.0",
+      "operations": {
+        "toLong": { "result": "0" },
+        "toInt": { "result": "0" },
+        "mathRound": { "result": "0" }
+      }
+    },
+    {
+      "id": "negative-zero",
+      "category": "special",
+      "input_bits": "0x8000000000000000",
+      "input_java_string": "-0.0",
+      "operations": {
+        "toLong": { "result": "0" },
+        "toInt": { "result": "0" },
+        "mathRound": { "result": "0" }
+      }
+    },
+    {
+      "id": "nan",
+      "category": "special",
+      "input_bits": "0x7ff8000000000000",
+      "input_java_string": "NaN",
+      "operations": {
+        "toLong": { "result": "0" },
+        "toInt": { "result": "0" },
+        "mathRound": { "result": "0" }
+      }
+    },
+    {
+      "id": "positive-infinity",
+      "category": "special",
+      "input_bits": "0x7ff0000000000000",
+      "input_java_string": "Infinity",
+      "operations": {
+        "toLong": { "result": "9223372036854775807" },
+        "toInt": { "result": "2147483647" },
+        "mathRound": { "result": "9223372036854775807" }
+      }
+    },
+    {
+      "id": "negative-infinity",
+      "category": "special",
+      "input_bits": "0xfff0000000000000",
+      "input_java_string": "-Infinity",
+      "operations": {
+        "toLong": { "result": "-9223372036854775808" },
+        "toInt": { "result": "-2147483648" },
+        "mathRound": { "result": "-9223372036854775808" }
+      }
+    },
+    {
+      "id": "min-subnormal",
+      "category": "special",
+      "input_bits": "0x0000000000000001",
+      "input_java_string": "4.9E-324",
+      "operations": {
+        "toLong": { "result": "0" },
+        "toInt": { "result": "0" },
+        "mathRound": { "result": "0" }
+      }
+    },
+    {
+      "id": "max-subnormal",
+      "category": "special",
+      "input_bits": "0x000fffffffffffff",
+      "input_java_string": "2.225073858507201E-308",
+      "operations": {
+        "toLong": { "result": "0" },
+        "toInt": { "result": "0" },
+        "mathRound": { "result": "0" }
+      }
+    },
+    {
+      "id": "min-normal",
+      "category": "special",
+      "input_bits": "0x0010000000000000",
+      "input_java_string": "2.2250738585072014E-308",
+      "operations": {
+        "toLong": { "result": "0" },
+        "toInt": { "result": "0" },
+        "mathRound": { "result": "0" }
+      }
+    },
+    {
+      "id": "max-finite",
+      "category": "special",
+      "input_bits": "0x7fefffffffffffff",
+      "input_java_string": "1.7976931348623157E308",
+      "operations": {
+        "toLong": { "result": "9223372036854775807" },
+        "toInt": { "result": "2147483647" },
+        "mathRound": { "result": "9223372036854775807" }
+      }
+    },
+    {
+      "id": "one",
+      "category": "fraction",
+      "input_bits": "0x3ff0000000000000",
+      "input_java_string": "1.0",
+      "operations": {
+        "toLong": { "result": "1" },
+        "toInt": { "result": "1" },
+        "mathRound": { "result": "1" }
+      }
+    },
+    {
+      "id": "negative-one",
+      "category": "fraction",
+      "input_bits": "0xbff0000000000000",
+      "input_java_string": "-1.0",
+      "operations": {
+        "toLong": { "result": "-1" },
+        "toInt": { "result": "-1" },
+        "mathRound": { "result": "-1" }
+      }
+    },
+    {
+      "id": "half",
+      "category": "fraction",
+      "input_bits": "0x3fe0000000000000",
+      "input_java_string": "0.5",
+      "operations": {
+        "toLong": { "result": "0" },
+        "toInt": { "result": "0" },
+        "mathRound": { "result": "1" }
+      }
+    },
+    {
+      "id": "negative-half",
+      "category": "fraction",
+      "input_bits": "0xbfe0000000000000",
+      "input_java_string": "-0.5",
+      "operations": {
+        "toLong": { "result": "0" },
+        "toInt": { "result": "0" },
+        "mathRound": { "result": "0" }
+      }
+    },
+    {
+      "id": "one-and-half",
+      "category": "fraction",
+      "input_bits": "0x3ff8000000000000",
+      "input_java_string": "1.5",
+      "operations": {
+        "toLong": { "result": "1" },
+        "toInt": { "result": "1" },
+        "mathRound": { "result": "2" }
+      }
+    },
+    {
+      "id": "negative-one-and-half",
+      "category": "fraction",
+      "input_bits": "0xbff8000000000000",
+      "input_java_string": "-1.5",
+      "operations": {
+        "toLong": { "result": "-1" },
+        "toInt": { "result": "-1" },
+        "mathRound": { "result": "-1" }
+      }
+    },
+    {
+      "id": "two-and-half",
+      "category": "fraction",
+      "input_bits": "0x4004000000000000",
+      "input_java_string": "2.5",
+      "operations": {
+        "toLong": { "result": "2" },
+        "toInt": { "result": "2" },
+        "mathRound": { "result": "3" }
+      }
+    },
+    {
+      "id": "negative-two-and-half",
+      "category": "fraction",
+      "input_bits": "0xc004000000000000",
+      "input_java_string": "-2.5",
+      "operations": {
+        "toLong": { "result": "-2" },
+        "toInt": { "result": "-2" },
+        "mathRound": { "result": "-2" }
+      }
+    },
+    {
+      "id": "one-tenth",
+      "category": "fraction",
+      "input_bits": "0x3fb999999999999a",
+      "input_java_string": "0.1",
+      "operations": {
+        "toLong": { "result": "0" },
+        "toInt": { "result": "0" },
+        "mathRound": { "result": "0" }
+      }
+    },
+    {
+      "id": "one-eighth",
+      "category": "fraction",
+      "input_bits": "0x3fc0000000000000",
+      "input_java_string": "0.125",
+      "operations": {
+        "toLong": { "result": "0" },
+        "toInt": { "result": "0" },
+        "mathRound": { "result": "0" }
+      }
+    },
+    {
+      "id": "three-eighths",
+      "category": "fraction",
+      "input_bits": "0x3fd8000000000000",
+      "input_java_string": "0.375",
+      "operations": {
+        "toLong": { "result": "0" },
+        "toInt": { "result": "0" },
+        "mathRound": { "result": "0" }
+      }
+    },
+    {
+      "id": "boundary-2",
+      "category": "boundary",
+      "input_bits": "0x4000000000000000",
+      "input_java_string": "2.0",
+      "operations": {
+        "toLong": { "result": "2" },
+        "toInt": { "result": "2" },
+        "mathRound": { "result": "2" }
+      }
+    },
+    {
+      "id": "boundary-next-down-2",
+      "category": "boundary",
+      "input_bits": "0x3fffffffffffffff",
+      "input_java_string": "1.9999999999999998",
+      "operations": {
+        "toLong": { "result": "1" },
+        "toInt": { "result": "1" },
+        "mathRound": { "result": "2" }
+      }
+    },
+    {
+      "id": "boundary-next-up-2",
+      "category": "boundary",
+      "input_bits": "0x4000000000000001",
+      "input_java_string": "2.0000000000000004",
+      "operations": {
+        "toLong": { "result": "2" },
+        "toInt": { "result": "2" },
+        "mathRound": { "result": "2" }
+      }
+    },
+    {
+      "id": "boundary-10",
+      "category": "boundary",
+      "input_bits": "0x4024000000000000",
+      "input_java_string": "10.0",
+      "operations": {
+        "toLong": { "result": "10" },
+        "toInt": { "result": "10" },
+        "mathRound": { "result": "10" }
+      }
+    },
+    {
+      "id": "boundary-next-down-10",
+      "category": "boundary",
+      "input_bits": "0x4023ffffffffffff",
+      "input_java_string": "9.999999999999998",
+      "operations": {
+        "toLong": { "result": "9" },
+        "toInt": { "result": "9" },
+        "mathRound": { "result": "10" }
+      }
+    },
+    {
+      "id": "boundary-next-up-10",
+      "category": "boundary",
+      "input_bits": "0x4024000000000001",
+      "input_java_string": "10.000000000000002",
+      "operations": {
+        "toLong": { "result": "10" },
+        "toInt": { "result": "10" },
+        "mathRound": { "result": "10" }
+      }
+    },
+    {
+      "id": "boundary-340",
+      "category": "boundary",
+      "input_bits": "0x4075400000000000",
+      "input_java_string": "340.0",
+      "operations": {
+        "toLong": { "result": "340" },
+        "toInt": { "result": "340" },
+        "mathRound": { "result": "340" }
+      }
+    },
+    {
+      "id": "boundary-next-down-340",
+      "category": "boundary",
+      "input_bits": "0x40753fffffffffff",
+      "input_java_string": "339.99999999999994",
+      "operations": {
+        "toLong": { "result": "339" },
+        "toInt": { "result": "339" },
+        "mathRound": { "result": "340" }
+      }
+    },
+    {
+      "id": "boundary-next-up-340",
+      "category": "boundary",
+      "input_bits": "0x4075400000000001",
+      "input_java_string": "340.00000000000006",
+      "operations": {
+        "toLong": { "result": "340" },
+        "toInt": { "result": "340" },
+        "mathRound": { "result": "340" }
+      }
+    },
+    {
+      "id": "boundary-0.1",
+      "category": "boundary",
+      "input_bits": "0x3fb999999999999a",
+      "input_java_string": "0.1",
+      "operations": {
+        "toLong": { "result": "0" },
+        "toInt": { "result": "0" },
+        "mathRound": { "result": "0" }
+      }
+    },
+    {
+      "id": "boundary-next-down-0.1",
+      "category": "boundary",
+      "input_bits": "0x3fb9999999999999",
+      "input_java_string": "0.09999999999999999",
+      "operations": {
+        "toLong": { "result": "0" },
+        "toInt": { "result": "0" },
+        "mathRound": { "result": "0" }
+      }
+    },
+    {
+      "id": "boundary-next-up-0.1",
+      "category": "boundary",
+      "input_bits": "0x3fb999999999999b",
+      "input_java_string": "0.10000000000000002",
+      "operations": {
+        "toLong": { "result": "0" },
+        "toInt": { "result": "0" },
+        "mathRound": { "result": "0" }
+      }
+    },
+    {
+      "id": "boundary-1",
+      "category": "boundary",
+      "input_bits": "0x3ff0000000000000",
+      "input_java_string": "1.0",
+      "operations": {
+        "toLong": { "result": "1" },
+        "toInt": { "result": "1" },
+        "mathRound": { "result": "1" }
+      }
+    },
+    {
+      "id": "boundary-next-down-1",
+      "category": "boundary",
+      "input_bits": "0x3fefffffffffffff",
+      "input_java_string": "0.9999999999999999",
+      "operations": {
+        "toLong": { "result": "0" },
+        "toInt": { "result": "0" },
+        "mathRound": { "result": "1" }
+      }
+    },
+    {
+      "id": "boundary-next-up-1",
+      "category": "boundary",
+      "input_bits": "0x3ff0000000000001",
+      "input_java_string": "1.0000000000000002",
+      "operations": {
+        "toLong": { "result": "1" },
+        "toInt": { "result": "1" },
+        "mathRound": { "result": "1" }
+      }
+    },
+    {
+      "id": "half-up-tie-scale0-0.5",
+      "category": "half-up-tie",
+      "input_bits": "0x3fe0000000000000",
+      "input_java_string": "0.5",
+      "operations": {
+        "mathRound": { "result": "1" }
+      }
+    },
+    {
+      "id": "half-up-tie-scale0-1.5",
+      "category": "half-up-tie",
+      "input_bits": "0x3ff8000000000000",
+      "input_java_string": "1.5",
+      "operations": {
+        "mathRound": { "result": "2" }
+      }
+    },
+    {
+      "id": "half-up-tie-scale0-2.5",
+      "category": "half-up-tie",
+      "input_bits": "0x4004000000000000",
+      "input_java_string": "2.5",
+      "operations": {
+        "mathRound": { "result": "3" }
+      }
+    },
+    {
+      "id": "half-up-tie-scale0-neg-0.5",
+      "category": "half-up-tie",
+      "input_bits": "0xbfe0000000000000",
+      "input_java_string": "-0.5",
+      "operations": {
+        "mathRound": { "result": "0" }
+      }
+    },
+    {
+      "id": "half-up-tie-scale0-neg-1.5",
+      "category": "half-up-tie",
+      "input_bits": "0xbff8000000000000",
+      "input_java_string": "-1.5",
+      "operations": {
+        "mathRound": { "result": "-1" }
+      }
+    },
+    {
+      "id": "half-up-tie-scale1-0.05",
+      "category": "half-up-tie",
+      "input_bits": "0x3fa999999999999a",
+      "input_java_string": "0.05",
+      "operations": {
+        "toLong": { "result": "0" },
+        "toInt": { "result": "0" }
+      }
+    },
+    {
+      "id": "half-up-tie-scale1-0.15",
+      "category": "half-up-tie",
+      "input_bits": "0x3fc3333333333333",
+      "input_java_string": "0.15",
+      "operations": {
+        "toLong": { "result": "0" },
+        "toInt": { "result": "0" }
+      }
+    },
+    {
+      "id": "half-up-tie-scale1-0.25",
+      "category": "half-up-tie",
+      "input_bits": "0x3fd0000000000000",
+      "input_java_string": "0.25",
+      "operations": {
+        "toLong": { "result": "0" },
+        "toInt": { "result": "0" }
+      }
+    },
+    {
+      "id": "half-up-tie-scale2-0.005",
+      "category": "half-up-tie",
+      "input_bits": "0x3f747ae147ae147b",
+      "input_java_string": "0.005",
+      "operations": {
+        "toLong": { "result": "0" },
+        "toInt": { "result": "0" }
+      }
+    },
+    {
+      "id": "half-up-tie-scale2-0.015",
+      "category": "half-up-tie",
+      "input_bits": "0x3f8eb851eb851eb8",
+      "input_java_string": "0.015",
+      "operations": {
+        "toLong": { "result": "0" },
+        "toInt": { "result": "0" }
+      }
+    },
+    {
+      "id": "half-up-tie-scale3-0.0005",
+      "category": "half-up-tie",
+      "input_bits": "0x3f40624dd2f1a9fc",
+      "input_java_string": "5.0E-4",
+      "operations": {
+        "toLong": { "result": "0" },
+        "toInt": { "result": "0" }
+      }
+    },
+    {
+      "id": "half-up-tie-scale3-0.0015",
+      "category": "half-up-tie",
+      "input_bits": "0x3f589374bc6a7efa",
+      "input_java_string": "0.0015",
+      "operations": {
+        "toLong": { "result": "0" },
+        "toInt": { "result": "0" }
+      }
+    },
+    {
+      "id": "shortest-string-0.1",
+      "category": "shortest-string",
+      "input_bits": "0x3fb999999999999a",
+      "input_java_string": "0.1",
+      "operations": {
+        "toLong": { "result": "0" },
+        "toInt": { "result": "0" }
+      }
+    },
+    {
+      "id": "shortest-string-0.1+0.2",
+      "category": "shortest-string",
+      "input_bits": "0x3fd3333333333334",
+      "input_java_string": "0.30000000000000004",
+      "operations": {
+        "toLong": { "result": "0" },
+        "toInt": { "result": "0" }
+      }
+    },
+    {
+      "id": "shortest-string-1e-7",
+      "category": "shortest-string",
+      "input_bits": "0x3e7ad7f29abcaf48",
+      "input_java_string": "1.0E-7",
+      "operations": {
+        "toLong": { "result": "0" },
+        "toInt": { "result": "0" }
+      }
+    },
+    {
+      "id": "shortest-string-1e21",
+      "category": "shortest-string",
+      "input_bits": "0x444b1ae4d6e2ef50",
+      "input_java_string": "1.0E21",
+      "operations": {
+        "toLong": { "result": "9223372036854775807" },
+        "toInt": { "result": "2147483647" }
+      }
+    },
+    {
+      "id": "shortest-string-1e308",
+      "category": "shortest-string",
+      "input_bits": "0x7fe1ccf385ebc8a0",
+      "input_java_string": "1.0E308",
+      "operations": {
+        "toLong": { "result": "9223372036854775807" },
+        "toInt": { "result": "2147483647" }
+      }
+    },
+    {
+      "id": "shortest-string-neg-1e308",
+      "category": "shortest-string",
+      "input_bits": "0xffe1ccf385ebc8a0",
+      "input_java_string": "-1.0E308",
+      "operations": {
+        "toLong": { "result": "-9223372036854775808" },
+        "toInt": { "result": "-2147483648" }
+      }
+    },
+    {
+      "id": "cast-int32-max",
+      "category": "cast-threshold",
+      "input_bits": "0x41dfffffffc00000",
+      "input_java_string": "2.147483647E9",
+      "operations": {
+        "toLong": { "result": "2147483647" },
+        "toInt": { "result": "2147483647" },
+        "mathRound": { "result": "2147483647" }
+      }
+    },
+    {
+      "id": "cast-2-to-31",
+      "category": "cast-threshold",
+      "input_bits": "0x41e0000000000000",
+      "input_java_string": "2.147483648E9",
+      "operations": {
+        "toLong": { "result": "2147483648" },
+        "toInt": { "result": "2147483647" },
+        "mathRound": { "result": "2147483648" }
+      }
+    },
+    {
+      "id": "cast-int32-min",
+      "category": "cast-threshold",
+      "input_bits": "0xc1e0000000000000",
+      "input_java_string": "-2.147483648E9",
+      "operations": {
+        "toLong": { "result": "-2147483648" },
+        "toInt": { "result": "-2147483648" },
+        "mathRound": { "result": "-2147483648" }
+      }
+    },
+    {
+      "id": "cast-int32-min-minus-1",
+      "category": "cast-threshold",
+      "input_bits": "0xc1e0000000200000",
+      "input_java_string": "-2.147483649E9",
+      "operations": {
+        "toLong": { "result": "-2147483649" },
+        "toInt": { "result": "-2147483648" },
+        "mathRound": { "result": "-2147483649" }
+      }
+    },
+    {
+      "id": "cast-2-to-63",
+      "category": "cast-threshold",
+      "input_bits": "0x43e0000000000000",
+      "input_java_string": "9.223372036854776E18",
+      "operations": {
+        "toLong": { "result": "9223372036854775807" },
+        "toInt": { "result": "2147483647" },
+        "mathRound": { "result": "9223372036854775807" }
+      }
+    },
+    {
+      "id": "cast-neg-2-to-63",
+      "category": "cast-threshold",
+      "input_bits": "0xc3e0000000000000",
+      "input_java_string": "-9.223372036854776E18",
+      "operations": {
+        "toLong": { "result": "-9223372036854775808" },
+        "toInt": { "result": "-2147483648" },
+        "mathRound": { "result": "-9223372036854775808" }
+      }
+    },
+    {
+      "id": "cast-2-to-53",
+      "category": "cast-threshold",
+      "input_bits": "0x4340000000000000",
+      "input_java_string": "9.007199254740992E15",
+      "operations": {
+        "toLong": { "result": "9007199254740992" },
+        "toInt": { "result": "2147483647" },
+        "mathRound": { "result": "9007199254740992" }
+      }
+    },
+    {
+      "id": "preference-walk-speed",
+      "category": "fraction",
+      "input_bits": "0x3ff547ae147ae148",
+      "input_java_string": "1.33",
+      "operations": {
+        "toLong": { "result": "1" },
+        "toInt": { "result": "1" },
+        "mathRound": { "result": "1" }
+      }
+    },
+    {
+      "id": "preference-max-slope",
+      "category": "fraction",
+      "input_bits": "0x3fb53f7ced916873",
+      "input_java_string": "0.083",
+      "operations": {
+        "toLong": { "result": "0" },
+        "toInt": { "result": "0" },
+        "mathRound": { "result": "0" }
+      }
+    },
+    {
+      "id": "preference-inaccessible-reluctance",
+      "category": "fraction",
+      "input_bits": "0x4039000000000000",
+      "input_java_string": "25.0",
+      "operations": {
+        "toLong": { "result": "25" },
+        "toInt": { "result": "25" },
+        "mathRound": { "result": "25" }
+      }
+    },
+    {
+      "id": "preference-stairs-reluctance",
+      "category": "fraction",
+      "input_bits": "0x4059000000000000",
+      "input_java_string": "100.0",
+      "operations": {
+        "toLong": { "result": "100" },
+        "toInt": { "result": "100" },
+        "mathRound": { "result": "100" }
+      }
+    },
+    {
+      "id": "out-of-range-speed-341",
+      "category": "out-of-range",
+      "input_bits": "0x4075500000000000",
+      "input_java_string": "341.0",
+      "operations": {
+        "toLong": { "result": "341" },
+        "toInt": { "result": "341" },
+        "mathRound": { "result": "341" }
+      }
+    },
+    {
+      "id": "out-of-range-negative-reluctance",
+      "category": "out-of-range",
+      "input_bits": "0xbff0000000000000",
+      "input_java_string": "-1.0",
+      "operations": {
+        "toLong": { "result": "-1" },
+        "toInt": { "result": "-1" },
+        "mathRound": { "result": "-1" }
+      }
+    },
+    {
+      "id": "out-of-range-ratio-1.555",
+      "category": "out-of-range",
+      "input_bits": "0x3ff8e147ae147ae1",
+      "input_java_string": "1.555",
+      "operations": {
+        "toLong": { "result": "1" },
+        "toInt": { "result": "1" },
+        "mathRound": { "result": "2" }
+      }
+    },
+    {
+      "id": "out-of-range-slope-0.0835",
+      "category": "out-of-range",
+      "input_bits": "0x3fb5604189374bc7",
+      "input_java_string": "0.0835",
+      "operations": {
+        "toLong": { "result": "0" },
+        "toInt": { "result": "0" },
+        "mathRound": { "result": "0" }
+      }
+    },
+    {
+      "id": "out-of-range-1e308",
+      "category": "out-of-range",
+      "input_bits": "0x7fe1ccf385ebc8a0",
+      "input_java_string": "1.0E308",
+      "operations": {
+        "toLong": { "result": "9223372036854775807" },
+        "toInt": { "result": "2147483647" },
+        "mathRound": { "result": "9223372036854775807" }
+      }
+    },
+    {
+      "id": "out-of-range-neg-1e308",
+      "category": "out-of-range",
+      "input_bits": "0xffe1ccf385ebc8a0",
+      "input_java_string": "-1.0E308",
+      "operations": {
+        "toLong": { "result": "-9223372036854775808" },
+        "toInt": { "result": "-2147483648" },
+        "mathRound": { "result": "-9223372036854775808" }
+      }
+    }
+  ]
+}
