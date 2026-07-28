@@ -2,6 +2,9 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 
 import { distance, directionAngle } from "../../src/geometry.js";
+import { contract } from "../helpers/contract.js";
+
+contract(["C30", "C31", "C32"], "geometry.test.js");
 
 const TOLERANCE = 1.0e-9;
 

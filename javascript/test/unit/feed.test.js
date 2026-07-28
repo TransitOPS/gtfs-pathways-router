@@ -9,6 +9,9 @@ import {
   RowShapeError,
 } from "../../src/errors.js";
 import { stopRow, pathwayRow, levelRow, minimalFeed, nullProtoRow } from "../helpers/feed-builder.js";
+import { contract } from "../helpers/contract.js";
+
+contract(["C1", "C3", "C4", "C6", "C7", "C9", "C10", "C11", "C12", "C14"], "feed.test.js");
 
 describe("load", () => {
   it("returns a feed handle and frozen diagnostics array", () => {

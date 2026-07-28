@@ -6,6 +6,9 @@ import { distance, directionAngle } from "../../src/geometry.js";
 import { compareBytes } from "../../src/ordering.js";
 import { projectGraph, projectVertices, projectAdjacency, projectEdges, bytesToHex } from "../helpers/projections.js";
 import { stopRow, pathwayRow, levelRow } from "../helpers/feed-builder.js";
+import { contract } from "../helpers/contract.js";
+
+contract(["C16", "C17", "C18", "C21", "C22", "C28", "C29", "C33", "C34", "C35", "C36", "C37", "C38", "C39", "C40", "C41", "C43", "C46", "C47", "C48"], "graph-builder.test.js");
 
 function buildSimple() {
   const { feed } = load({

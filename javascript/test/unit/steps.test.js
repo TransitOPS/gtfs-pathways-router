@@ -2,6 +2,9 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 
 import { buildSteps } from "../../src/steps.js";
+import { contract } from "../helpers/contract.js";
+
+contract(["C136", "C137", "C138", "C139", "C140", "C143", "C144"], "steps.test.js");
 
 function makeEdge(kind, overrides = {}) {
   return {

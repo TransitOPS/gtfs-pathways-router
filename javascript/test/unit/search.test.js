@@ -6,6 +6,9 @@ import { load, build } from "../../src/index.js";
 import { DEFAULT_PREFERENCES } from "../../src/preferences.js";
 import { unwrapGraph } from "../../src/graph.js";
 import { compareBytes, encodeVertexKey } from "../../src/ordering.js";
+import { contract } from "../helpers/contract.js";
+
+contract(["C92", "C93", "C94", "C132", "C134"], "search.test.js");
 import { stopRow, pathwayRow } from "../helpers/feed-builder.js";
 import { bytesToHex } from "../helpers/projections.js";
 

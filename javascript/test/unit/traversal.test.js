@@ -4,6 +4,9 @@ import assert from "node:assert/strict";
 import { traverseEdge } from "../../src/traversal.js";
 import { createPreferences, DEFAULT_PREFERENCES } from "../../src/preferences.js";
 import { NumericOverflowError } from "../../src/errors.js";
+import { contract } from "../helpers/contract.js";
+
+contract(["C58", "C60", "C62", "C63", "C65", "C66", "C67", "C68", "C69", "C71", "C73", "C74", "C75", "C76", "C77", "C78", "C79", "C81", "C82", "C84", "C87", "C88"], "traversal.test.js");
 
 function makeState(weight = 0.0, elapsedMs = 0n) {
   return { weight, elapsedMs };

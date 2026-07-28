@@ -14,6 +14,9 @@ import {
 } from "../../src/java-numbers.js";
 
 import { NumericOverflowError, UnsafeIntegerError } from "../../src/errors.js";
+import { contract } from "../helpers/contract.js";
+
+contract(["C88", "C106", "C107", "C108"], "java-numbers.test.js");
 
 describe("javaDoubleToLong", () => {
   it("returns 0n for NaN", () => {

@@ -2,6 +2,9 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 
 import { DEFAULT_PREFERENCES, createPreferences } from "../../src/preferences.js";
+import { contract } from "../helpers/contract.js";
+
+contract(["C95", "C97", "C98", "C99", "C100", "C101", "C102", "C103", "C104", "C105"], "preferences.test.js");
 
 describe("DEFAULT_PREFERENCES", () => {
   it("contains exact raw literals", () => {

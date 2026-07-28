@@ -2,6 +2,9 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 
 import { buildItinerary } from "../../src/itinerary.js";
+import { contract } from "../helpers/contract.js";
+
+contract(["C89", "C136"], "itinerary.test.js");
 
 function makeState(edge, weight, elapsedMs) {
   return { vertex: {}, edge, weight, elapsedMs };
