@@ -1,0 +1,186 @@
+import { test, expect } from "@playwright/test";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { packAndInstallRouter } from "../helpers/packed-router.js";
+import { makeGtfsZip, makeZip } from "../helpers/make-zip.js";
+import { build } from "../../build.js";
+import { startServer } from "../../src/server.js";
+
+const DEMO_ROOT = resolve(import.meta.dirname, "../..");
+const DIST_DIR = join(DEMO_ROOT, "dist");
+
+let packed;
+let server;
+let baseUrl;
+let fixturePath;
+let largeFixturePath;
+let corruptFixturePath;
+
+test.beforeAll(async () => {
+  packed = packAndInstallRouter();
+
+  execFileSync(
+    "npm",
+    ["install", "--no-save", "--ignore-scripts", "--no-package-lock", packed.tarballPath],
+    { cwd: DEMO_ROOT, stdio: "pipe" },
+  );
+
+  await build();
+
+  server = await startServer({ root: DIST_DIR });
+  baseUrl = server.url;
+
+  const tmpDir = mkdtempSync(join(tmpdir(), "pw-fixture-"));
+
+  const blob = await makeGtfsZip("elevators");
+  fixturePath = join(tmpDir, "elevators.zip");
+  writeFileSync(fixturePath, Buffer.from(await blob.arrayBuffer()));
+
+  const largeBlob = await makeGtfsZip("boundaries");
+  largeFixturePath = join(tmpDir, "boundaries.zip");
+  writeFileSync(largeFixturePath, Buffer.from(await largeBlob.arrayBuffer()));
+
+  const corruptBlob = await makeZip([
+    { name: "stops.txt", data: "stop_id,stop_name\nS1,Stop One\n", method: 8, crcOverride: 0xdeadbeef },
+    { name: "pathways.txt", data: "pathway_id,from_stop_id,to_stop_id,pathway_mode\nP1,S1,S2,1\n", method: 8, crcOverride: 0xdeadbeef },
+  ]);
+  corruptFixturePath = join(tmpDir, "corrupt.zip");
+  writeFileSync(corruptFixturePath, Buffer.from(await corruptBlob.arrayBuffer()));
+});
+
+test.afterAll(async () => {
+  if (server) await server.close();
+  if (packed) packed.cleanup();
+});
+
+test("file-input load renders confirmation panel", async ({ page }) => {
+  await page.goto(`${baseUrl}/index.html`);
+  await page.setInputFiles("#feed-file", fixturePath);
+  await expect(page.locator("#panel .panel")).toBeVisible({ timeout: 15000 });
+  await expect(page.locator(".panel-title")).toHaveText("Feed loaded");
+  await expect(page.locator(".members tbody tr")).toHaveCount(3);
+  await expect(page.locator(".panel-diag")).toBeVisible();
+});
+
+test("drag-and-drop load renders confirmation panel", async ({ page }) => {
+  await page.goto(`${baseUrl}/index.html`);
+
+  const fileBuffer = await import("node:fs").then((fs) => fs.readFileSync(fixturePath));
+  const base64 = fileBuffer.toString("base64");
+
+  await page.evaluate(
+    ([b64, name]) => {
+      const binary = atob(b64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      const file = new File([bytes], name, { type: "application/zip" });
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      const target = document.getElementById("drop-target");
+      const event = new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer: dt });
+      target.dispatchEvent(event);
+    },
+    [base64, "elevators.zip"],
+  );
+
+  await expect(page.locator("#panel .panel")).toBeVisible({ timeout: 15000 });
+  await expect(page.locator(".panel-title")).toHaveText("Feed loaded");
+  await expect(page.locator(".members tbody tr")).toHaveCount(3);
+});
+
+test("request allowlist", async ({ page }) => {
+  const requests = [];
+  page.on("request", (req) => requests.push(req));
+
+  await page.goto(`${baseUrl}/index.html`);
+  await page.setInputFiles("#feed-file", fixturePath);
+  await expect(page.locator("#panel .panel")).toBeVisible({ timeout: 15000 });
+
+  const allowedPaths = new Set(["/", "/index.html", "/styles.css", "/main.js", "/worker.js", "/favicon.ico"]);
+  const origin = new URL(baseUrl).origin;
+
+  const appRequests = requests.filter((req) => !req.url().startsWith("blob:"));
+
+  expect(appRequests.length).toBeGreaterThan(0);
+  for (const req of appRequests) {
+    const url = new URL(req.url());
+    expect(url.origin).toBe(origin);
+    expect(allowedPaths.has(url.pathname)).toBe(true);
+    expect(req.method()).toBe("GET");
+  }
+});
+
+test("long-task budget", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "Long Tasks API is Chromium-only");
+
+  await page.goto(`${baseUrl}/index.html`);
+
+  await page.evaluate(() => {
+    window.__longTasks = [];
+    const observer = new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) {
+        window.__longTasks.push(entry.duration);
+      }
+    });
+    observer.observe({ type: "longtask", buffered: true });
+  });
+
+  await page.setInputFiles("#feed-file", largeFixturePath);
+  await expect(page.locator("#panel .panel")).toBeVisible({ timeout: 15000 });
+
+  const longTasks = await page.evaluate(() => window.__longTasks);
+  for (const duration of longTasks) {
+    expect(duration).toBeLessThanOrEqual(200);
+  }
+});
+
+test("cancel during ingestion returns to empty state", async ({ page }) => {
+  await page.goto(`${baseUrl}/index.html`);
+
+  const bigStops = ["stop_id,stop_name,stop_lat,stop_lon"];
+  const bigPathways = ["pathway_id,from_stop_id,to_stop_id,pathway_mode"];
+  for (let i = 0; i < 5000; i++) {
+    bigStops.push(`S${i},Stop ${i},40.7128,-74.006`);
+  }
+  for (let i = 0; i < 4999; i++) {
+    bigPathways.push(`P${i},S${i},S${i + 1},1`);
+  }
+
+  const bigBlob = await makeZip([
+    { name: "stops.txt", data: bigStops.join("\n"), method: 8 },
+    { name: "pathways.txt", data: bigPathways.join("\n"), method: 8 },
+  ]);
+  const tmpDir2 = mkdtempSync(join(tmpdir(), "pw-cancel-"));
+  const bigPath = join(tmpDir2, "big.zip");
+  writeFileSync(bigPath, Buffer.from(await bigBlob.arrayBuffer()));
+
+  await page.setInputFiles("#feed-file", bigPath);
+
+  const cancelBtn = page.locator("#state .btn-secondary");
+  await cancelBtn.waitFor({ state: "visible", timeout: 5000 });
+  await page.evaluate(() => {
+    const btn = document.querySelector("#state .btn-secondary");
+    if (btn) btn.click();
+  });
+
+  await expect(page.locator("#state .loading")).toBeHidden({ timeout: 10000 });
+  await expect(page.locator("#panel .panel")).not.toBeVisible();
+  rmSync(tmpDir2, { recursive: true, force: true });
+});
+
+test("error state and retry", async ({ page }) => {
+  await page.goto(`${baseUrl}/index.html`);
+  await page.setInputFiles("#feed-file", corruptFixturePath);
+
+  await expect(page.locator("#state .problem")).toBeVisible({ timeout: 15000 });
+  await expect(page.locator(".problem-title")).toHaveText("Load failed");
+
+  const stateText = await page.locator("#state").textContent();
+  expect(stateText).not.toContain("    at ");
+
+  await page.setInputFiles("#feed-file", fixturePath);
+  await expect(page.locator("#panel .panel")).toBeVisible({ timeout: 15000 });
+  await expect(page.locator(".panel-title")).toHaveText("Feed loaded");
+});
