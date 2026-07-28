@@ -221,6 +221,8 @@ try {
         rmSync(distPath, { recursive: true, force: true });
         execFileSync("cp", ["-R", join(backup, "dist"), distPath]);
         rmSync(backup, { recursive: true, force: true });
+      } else {
+        rmSync(distPath, { recursive: true, force: true });
       }
     }
   });

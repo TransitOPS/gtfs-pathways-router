@@ -20,17 +20,18 @@ const FORBIDDEN_INPUTS = ["node:", "csv-parse", "node-csv"];
 const REMOTE_PATTERN = /https?:\/\//;
 
 /**
- * @param {{ outdir?: string, entries?: string[] }} [options]
+ * @param {{ outdir?: string, entries?: string[], webDir?: string }} [options]
  * @returns {Promise<{ metafiles: object[], written: string[] }>}
  */
 export async function build(options) {
   const outdir = options?.outdir ?? DEFAULT_OUTDIR;
   const tmpDir = `${outdir}.tmp.${randomBytes(6).toString("hex")}`;
   const useDefaultEntries = !options?.entries;
+  const webDir = options?.webDir ?? WEB_DIR;
 
   const entries = options?.entries ?? [
-    join(WEB_DIR, "src", "main.js"),
-    join(WEB_DIR, "src", "worker.js"),
+    join(webDir, "src", "main.js"),
+    join(webDir, "src", "worker.js"),
   ];
 
   mkdirSync(tmpDir, { recursive: true });
@@ -52,8 +53,8 @@ export async function build(options) {
     }
 
     if (useDefaultEntries) {
-      copyFileSync(join(WEB_DIR, "index.html"), join(tmpDir, "index.html"));
-      copyFileSync(join(WEB_DIR, "styles.css"), join(tmpDir, "styles.css"));
+      copyFileSync(join(webDir, "index.html"), join(tmpDir, "index.html"));
+      copyFileSync(join(webDir, "styles.css"), join(tmpDir, "styles.css"));
     }
 
     for (const meta of metafiles) {

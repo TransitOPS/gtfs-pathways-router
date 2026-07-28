@@ -1,6 +1,6 @@
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync, execSync, spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import {
   existsSync,
   mkdtempSync,
@@ -168,7 +168,7 @@ describe("package-check", () => {
     let distBackup;
     if (hadDist) {
       distBackup = mkdtempSync(join(tmpdir(), "demo-pkgcheck-distbak-"));
-      execSync(`cp -R "${distPath}" "${distBackup}/dist"`);
+      execFileSync("cp", ["-R", distPath, join(distBackup, "dist")]);
       rmSync(distPath, { recursive: true, force: true });
     }
     const noDistPackDir = mkdtempSync(join(tmpdir(), "demo-pkgcheck-nodist-"));
@@ -188,7 +188,7 @@ describe("package-check", () => {
     } finally {
       rmSync(noDistPackDir, { recursive: true, force: true });
       if (hadDist && distBackup) {
-        execSync(`cp -R "${distBackup}/dist" "${distPath}"`);
+        execFileSync("cp", ["-R", join(distBackup, "dist"), distPath]);
         rmSync(distBackup, { recursive: true, force: true });
       }
     }
@@ -200,7 +200,7 @@ describe("package-check", () => {
     let distBackup;
     if (hadDist) {
       distBackup = mkdtempSync(join(tmpdir(), "demo-pkgcheck-distbak2-"));
-      execSync(`cp -R "${distPath}" "${distBackup}/dist"`);
+      execFileSync("cp", ["-R", distPath, join(distBackup, "dist")]);
       rmSync(distPath, { recursive: true, force: true });
     }
     const regenPackDir = mkdtempSync(join(tmpdir(), "demo-pkgcheck-regen-"));
@@ -218,8 +218,10 @@ describe("package-check", () => {
       rmSync(regenPackDir, { recursive: true, force: true });
       if (hadDist && distBackup) {
         rmSync(distPath, { recursive: true, force: true });
-        execSync(`cp -R "${distBackup}/dist" "${distPath}"`);
+        execFileSync("cp", ["-R", join(distBackup, "dist"), distPath]);
         rmSync(distBackup, { recursive: true, force: true });
+      } else {
+        rmSync(distPath, { recursive: true, force: true });
       }
     }
   });

@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { cpSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { packAndInstallRouter } from "../helpers/packed-router.js";
@@ -9,50 +9,55 @@ import { build } from "../../build.js";
 import { startServer } from "../../src/server.js";
 
 const DEMO_ROOT = resolve(import.meta.dirname, "../..");
-const DIST_DIR = join(DEMO_ROOT, "dist");
-
 let packed;
 let server;
 let baseUrl;
+let testRoot;
+let fixtureDir;
 let fixturePath;
 let largeFixturePath;
 let corruptFixturePath;
 
 test.beforeAll(async () => {
   packed = packAndInstallRouter();
+  testRoot = mkdtempSync(join(tmpdir(), "pw-demo-"));
+  cpSync(join(DEMO_ROOT, "web"), join(testRoot, "web"), { recursive: true });
 
   execFileSync(
     "npm",
     ["install", "--no-save", "--ignore-scripts", "--no-package-lock", packed.tarballPath],
-    { cwd: DEMO_ROOT, stdio: "pipe" },
+    { cwd: testRoot, stdio: "pipe" },
   );
 
-  await build();
+  const distDir = join(testRoot, "dist");
+  await build({ outdir: distDir, webDir: join(testRoot, "web") });
 
-  server = await startServer({ root: DIST_DIR });
+  server = await startServer({ root: distDir });
   baseUrl = server.url;
 
-  const tmpDir = mkdtempSync(join(tmpdir(), "pw-fixture-"));
+  fixtureDir = mkdtempSync(join(tmpdir(), "pw-fixture-"));
 
   const blob = await makeGtfsZip("elevators");
-  fixturePath = join(tmpDir, "elevators.zip");
+  fixturePath = join(fixtureDir, "elevators.zip");
   writeFileSync(fixturePath, Buffer.from(await blob.arrayBuffer()));
 
   const largeBlob = await makeGtfsZip("boundaries");
-  largeFixturePath = join(tmpDir, "boundaries.zip");
+  largeFixturePath = join(fixtureDir, "boundaries.zip");
   writeFileSync(largeFixturePath, Buffer.from(await largeBlob.arrayBuffer()));
 
   const corruptBlob = await makeZip([
     { name: "stops.txt", data: "stop_id,stop_name\nS1,Stop One\n", method: 8, crcOverride: 0xdeadbeef },
     { name: "pathways.txt", data: "pathway_id,from_stop_id,to_stop_id,pathway_mode\nP1,S1,S2,1\n", method: 8, crcOverride: 0xdeadbeef },
   ]);
-  corruptFixturePath = join(tmpDir, "corrupt.zip");
+  corruptFixturePath = join(fixtureDir, "corrupt.zip");
   writeFileSync(corruptFixturePath, Buffer.from(await corruptBlob.arrayBuffer()));
 });
 
 test.afterAll(async () => {
   if (server) await server.close();
   if (packed) packed.cleanup();
+  if (fixtureDir) rmSync(fixtureDir, { recursive: true, force: true });
+  if (testRoot) rmSync(testRoot, { recursive: true, force: true });
 });
 
 test("file-input load renders confirmation panel", async ({ page }) => {
@@ -156,20 +161,23 @@ test("cancel during ingestion returns to empty state", async ({ page }) => {
   const bigPath = join(tmpDir2, "big.zip");
   writeFileSync(bigPath, Buffer.from(await bigBlob.arrayBuffer()));
 
-  await page.setInputFiles("#feed-file", bigPath);
+  try {
+    await page.setInputFiles("#feed-file", bigPath);
 
-  const cancelBtn = page.locator("#state .btn-secondary");
-  await cancelBtn.waitFor({ state: "visible", timeout: 5000 });
-  await page.evaluate(() => {
-    const btn = document.querySelector("#state .btn-secondary");
-    if (btn) btn.click();
-  });
+    const cancelBtn = page.locator("#state .btn-secondary");
+    await cancelBtn.waitFor({ state: "visible", timeout: 5000 });
+    await page.evaluate(() => {
+      const btn = document.querySelector("#state .btn-secondary");
+      if (btn) btn.click();
+    });
 
-  await expect(page.locator("#state .loading")).toBeHidden({ timeout: 10000 });
-  await expect(page.locator("#panel .panel")).not.toBeVisible();
-  await expect(page.locator("#choose-feed")).toBeEnabled();
-  await expect(page.locator("#drop-target")).toHaveAttribute("aria-disabled", "false");
-  rmSync(tmpDir2, { recursive: true, force: true });
+    await expect(page.locator("#state .loading")).toBeHidden({ timeout: 10000 });
+    await expect(page.locator("#panel .panel")).not.toBeVisible();
+    await expect(page.locator("#choose-feed")).toBeEnabled();
+    await expect(page.locator("#drop-target")).toHaveAttribute("aria-disabled", "false");
+  } finally {
+    rmSync(tmpDir2, { recursive: true, force: true });
+  }
 });
 
 test("error state and retry", async ({ page }) => {

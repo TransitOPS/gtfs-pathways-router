@@ -97,9 +97,14 @@ export function startServer(options) {
       return;
     }
 
-    const body = readFileSync(realCandidate);
-    res.writeHead(200, headers);
-    res.end(body);
+    try {
+      const body = readFileSync(realCandidate);
+      res.writeHead(200, headers);
+      res.end(body);
+    } catch {
+      res.writeHead(404, { "Content-Type": "text/plain" });
+      res.end("Not Found");
+    }
   });
 
   return new Promise((resolvePromise, rejectPromise) => {
