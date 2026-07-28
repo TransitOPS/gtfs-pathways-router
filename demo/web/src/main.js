@@ -4,6 +4,7 @@ import { createPipelineClient } from "./client.js";
 /** @typedef {import("./contracts.js").Diagnostic} Diagnostic */
 /** @typedef {import("./contracts.js").PipelineErrorPayload} PipelineErrorPayload */
 /** @typedef {import("./contracts.js").PipelineStage} PipelineStage */
+/** @typedef {import("./contracts.js").StationReport} StationReport */
 
 /** @typedef {{ tagName: string, className: string, children: unknown[], appendChild(child: unknown): unknown, setAttribute(name: string, value: string): void, textContent: string }} NodeLike */
 /** @typedef {{ createElement(tag: string): NodeLike }} DocLike */
@@ -29,6 +30,22 @@ export const STAGE_LABELS =
 
 const COUNT_FORMAT = new Intl.NumberFormat("en-US");
 const MS_FORMAT = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
+
+/** @param {number} seconds */
+function formatDuration(seconds) {
+  const wholeSeconds = Math.round(seconds);
+  const minutes = Math.floor(wholeSeconds / 60);
+  const remainder = wholeSeconds % 60;
+  return minutes > 0 ? `${minutes}m ${remainder}s` : `${remainder}s`;
+}
+
+/** @param {string} direction */
+function formatDirection(direction) {
+  return direction
+    .replace(/([a-z])([A-Z])/g, "$1 $2")
+    .replaceAll("_", " ")
+    .toLowerCase();
+}
 
 /**
  * @param {DocLike} doc
@@ -311,11 +328,14 @@ export function renderStations(doc, stations) {
   const tbody = el(doc, "tbody");
   for (const station of stations) {
     const row = el(doc, "tr");
+    const name = el(doc, "a", "station-link", station.name);
+    name.setAttribute("href", `#station=${encodeURIComponent(station.id)}`);
     const cells = [
-      el(doc, "td", null, station.name),
+      el(doc, "td", null),
       el(doc, "td", "cell-code", station.id),
       el(doc, "td", "num", COUNT_FORMAT.format(station.pathwayCount)),
     ];
+    cells[0].appendChild(name);
     cells.forEach((cell, i) => {
       cell.setAttribute("data-label", labels[i]);
       row.appendChild(cell);
@@ -324,6 +344,161 @@ export function renderStations(doc, stations) {
   }
   table.appendChild(tbody);
   return table;
+}
+
+/**
+ * @param {DocLike} doc
+ * @param {StationReport} report
+ * @returns {NodeLike}
+ */
+export function renderStationDetail(doc, report) {
+  const root = el(doc, "section", "panel station-detail");
+  const back = el(doc, "a", "back-link", "All stations");
+  back.setAttribute("href", "#stations");
+  root.appendChild(back);
+
+  const head = el(doc, "div", "panel-head");
+  const title = el(doc, "h2", "panel-title", report.station.name);
+  title.setAttribute("tabindex", "-1");
+  head.appendChild(title);
+  head.appendChild(el(doc, "p", "panel-meta", report.station.id));
+  root.appendChild(head);
+
+  const summary = el(doc, "p", "station-route-summary");
+  summary.appendChild(
+    el(
+      doc,
+      "span",
+      "num",
+      `${COUNT_FORMAT.format(report.reachableRouteCount)} of ${COUNT_FORMAT.format(report.routeCount)}`,
+    ),
+  );
+  summary.appendChild(el(doc, "span", null, " entrance-to-platform routes reachable"));
+  summary.appendChild(el(doc, "span", "panel-meta-sep", "·"));
+  summary.appendChild(
+    el(
+      doc,
+      "span",
+      "num",
+      `${COUNT_FORMAT.format(report.stepFreeRouteCount)} step-free`,
+    ),
+  );
+  root.appendChild(summary);
+
+  if (report.entranceCount === 0) {
+    root.appendChild(
+      el(doc, "p", "empty-note", "This station has no entrance stops."),
+    );
+    return root;
+  }
+  if (report.platformCount === 0) {
+    root.appendChild(
+      el(doc, "p", "empty-note", "This station has no platform stops."),
+    );
+    return root;
+  }
+
+  for (const entrance of report.entrances) {
+    const group = el(doc, "section", "station-route-group");
+    const heading = el(doc, "h3", "station-route-title", entrance.name);
+    group.appendChild(heading);
+    group.appendChild(el(doc, "p", "station-route-id cell-code", entrance.id));
+
+    const labels = [
+      "Platform",
+      "Status",
+      "Time",
+      "Distance",
+      "Cost",
+      "Step-free",
+      "Instructions",
+    ];
+    const table = el(doc, "table", "table routes");
+    const headRow = el(doc, "tr");
+    for (const label of labels) {
+      const header = el(
+        doc,
+        "th",
+        ["Time", "Distance", "Cost"].includes(label) ? "num" : null,
+        label,
+      );
+      header.setAttribute("scope", "col");
+      headRow.appendChild(header);
+    }
+    const thead = el(doc, "thead");
+    thead.appendChild(headRow);
+    table.appendChild(thead);
+
+    const body = el(doc, "tbody");
+    for (const route of entrance.platformRoutes) {
+      const row = el(doc, "tr", `route-${route.status}`);
+      const reachable = route.status === "reachable" && route.itinerary;
+      const cells = [
+        el(doc, "td", null, route.platform.name),
+        el(doc, "td", reachable ? "route-status status-pass" : "route-status status-fail", reachable ? "Reachable" : "No path"),
+        el(doc, "td", "num", reachable ? formatDuration(route.itinerary.durationSeconds) : "—"),
+        el(doc, "td", "num", reachable ? `${MS_FORMAT.format(route.itinerary.distanceMeters)} m` : "—"),
+        el(doc, "td", "num", reachable ? MS_FORMAT.format(route.itinerary.generalizedCost) : "—"),
+        el(doc, "td", route.stepFreeItinerary ? "status-pass" : "status-fail", reachable ? route.stepFreeItinerary ? "Available" : "Unavailable" : "—"),
+        el(doc, "td", null),
+      ];
+      if (reachable) {
+        const details = el(doc, "details", "route-details");
+        details.appendChild(
+          el(
+            doc,
+            "summary",
+            null,
+            `${COUNT_FORMAT.format(route.itinerary.steps.length)} instructions`,
+          ),
+        );
+        const steps = el(doc, "ol", "route-steps");
+        for (const step of route.itinerary.steps) {
+          const item = el(doc, "li", null);
+          item.appendChild(el(doc, "span", "route-direction", formatDirection(step.relativeDirection)));
+          item.appendChild(el(doc, "span", null, step.streetName));
+          item.appendChild(
+            el(doc, "span", "num route-step-distance", `${MS_FORMAT.format(step.distanceMeters)} m`),
+          );
+          steps.appendChild(item);
+        }
+        details.appendChild(steps);
+        cells[6].appendChild(details);
+      } else {
+        cells[6].appendChild(el(doc, "span", "empty-note", "—"));
+      }
+      cells.forEach((cell, index) => {
+        cell.setAttribute("data-label", labels[index]);
+        row.appendChild(cell);
+      });
+      body.appendChild(row);
+    }
+    table.appendChild(body);
+    const tableWrap = el(doc, "div", "table-wrap");
+    tableWrap.appendChild(table);
+    group.appendChild(tableWrap);
+    root.appendChild(group);
+  }
+
+  return root;
+}
+
+/** @param {DocLike} doc @param {string} stationName */
+export function renderStationLoading(doc, stationName) {
+  const root = el(doc, "section", "panel station-detail");
+  const back = el(doc, "a", "back-link", "All stations");
+  back.setAttribute("href", "#stations");
+  root.appendChild(back);
+  root.appendChild(el(doc, "h2", "panel-title", stationName));
+  root.appendChild(
+    el(
+      doc,
+      "p",
+      "empty-note",
+      "Building entrance-to-platform routes…",
+    ),
+  );
+  return root;
 }
 
 /** @param {HTMLElement} root */
@@ -559,6 +734,12 @@ function initPage(doc) {
   let generation = 0;
   let sessionId = /** @type {string | null} */ (null);
   let blocked = false;
+  /** @type {PipelineSummary | null} */
+  let loadedSummary = null;
+  let loadedFileName = "";
+  /** @type {Map<string, StationReport>} */
+  const stationReports = new Map();
+  let reportGeneration = 0;
 
   /** @param {string} message */
   function announce(message) {
@@ -574,6 +755,12 @@ function initPage(doc) {
 
   function clearState() {
     reset(stateRegion);
+  }
+
+  /** @param {NodeLike} panel */
+  function setPanel(panel) {
+    reset(panelRegion);
+    panelRegion.appendChild(/** @type {any} */ (panel));
   }
 
   function disablePicker() {
@@ -596,6 +783,75 @@ function initPage(doc) {
       root.querySelector(".panel-title, .problem-title")
     );
     if (heading) heading.focus();
+  }
+
+  function stationIdFromHash() {
+    const hash = window.location.hash.slice(1);
+    if (!hash.startsWith("station=")) return null;
+    try {
+      return decodeURIComponent(hash.slice("station=".length));
+    } catch {
+      return null;
+    }
+  }
+
+  function renderSummary() {
+    if (!loadedSummary) return;
+    const panel = renderSummaryPanel(doc, loadedSummary, loadedFileName);
+    setPanel(panel);
+    initTabs(/** @type {HTMLElement} */ (/** @type {unknown} */ (panel)));
+    focusHeading(panel);
+  }
+
+  /** @param {string} stationId */
+  function renderStation(stationId) {
+    if (!loadedSummary || !sessionId) return;
+    const station = loadedSummary.stations.find((item) => item.id === stationId);
+    if (!station) {
+      renderSummary();
+      return;
+    }
+
+    const cached = stationReports.get(stationId);
+    if (cached) {
+      const panel = renderStationDetail(doc, cached);
+      setPanel(panel);
+      focusHeading(panel);
+      return;
+    }
+
+    const token = ++reportGeneration;
+    const loading = renderStationLoading(doc, station.name);
+    setPanel(loading);
+    focusHeading(loading);
+    announce(`Building routes for ${station.name}.`);
+    client
+      .stationReport(sessionId, stationId)
+      .then((report) => {
+        if (token !== reportGeneration || stationIdFromHash() !== stationId) return;
+        stationReports.set(stationId, report);
+        const panel = renderStationDetail(doc, report);
+        setPanel(panel);
+        announce(`Showing entrance-to-platform routes for ${station.name}.`);
+        focusHeading(panel);
+      })
+      .catch((/** @type {unknown} */ err) => {
+        if (token !== reportGeneration || stationIdFromHash() !== stationId) return;
+        const message = err instanceof Error ? err.message : String(err);
+        const panel = renderStationLoading(doc, station.name);
+        panel.appendChild(
+          el(doc, "p", "problem-message", `Could not build routes: ${message}`),
+        );
+        setPanel(panel);
+        announce(`Could not build routes for ${station.name}.`);
+        focusHeading(panel);
+      });
+  }
+
+  function renderLocation() {
+    const stationId = stationIdFromHash();
+    if (stationId) renderStation(stationId);
+    else renderSummary();
   }
 
   /** @param {File} file */
@@ -637,13 +893,14 @@ function initPage(doc) {
         const previous = sessionId;
         sessionId = summaryData.sessionId;
         if (previous) client.release(previous).catch(() => {});
+        loadedSummary = summaryData;
+        loadedFileName = file.name;
+        stationReports.clear();
+        reportGeneration += 1;
         clearState();
-        const panel = renderSummaryPanel(doc, summaryData, file.name);
-        reset(panelRegion);
-        panelRegion.appendChild(/** @type {any} */ (panel));
-        initTabs(/** @type {HTMLElement} */ (/** @type {unknown} */ (panel)));
+        if (window.location.hash !== "#stations") window.location.hash = "stations";
+        else renderSummary();
         announce(`Loaded ${file.name}. Confirmation below.`);
-        focusHeading(panel);
       })
       .catch((/** @type {unknown} */ err) => {
         if (gen !== generation) return;
@@ -720,6 +977,8 @@ function initPage(doc) {
       dragEvent.dataTransfer.files[0];
     if (file) startLoad(file);
   });
+
+  window.addEventListener("hashchange", renderLocation);
 
   client
     .capabilities()

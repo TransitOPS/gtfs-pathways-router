@@ -6,6 +6,7 @@ import {
   renderBytes,
   renderDiagnostics,
   renderProblem,
+  renderStationDetail,
   renderStepper,
   renderStations,
   renderSummaryPanel,
@@ -318,6 +319,71 @@ test("station names and identifiers render as literal text", () => {
   assert.ok(findFirst(el, (n) => n.textContent === payload));
   assert.ok(findFirst(el, (n) => n.textContent === "<id>"));
   assert.match(el.textContent, /3/);
+});
+
+test("station list links to an individual station view", () => {
+  const el = renderStations(makeDoc(), [
+    { id: "S 1", name: "<station>", pathwayCount: 3 },
+  ]);
+  const link = findFirst(el, (node) => node.tagName === "A");
+  assert.ok(link);
+  assert.equal(link.textContent, "<station>");
+  assert.equal(link.attributes.href, "#station=S%201");
+});
+
+test("station detail groups routes by entrance and renders route evidence", () => {
+  const el = renderStationDetail(makeDoc(), {
+    station: { id: "STATION", name: "Test Station" },
+    entranceCount: 1,
+    platformCount: 1,
+    routeCount: 1,
+    reachableRouteCount: 1,
+    stepFreeRouteCount: 1,
+    entrances: [
+      {
+        id: "ENTRANCE",
+        name: "North Entrance",
+        platformRoutes: [
+          {
+            platform: { id: "PLATFORM", name: "Platform A" },
+            status: "reachable",
+            itinerary: {
+              arrivalStopId: "BOARDING",
+              durationSeconds: 75,
+              distanceMeters: 123.4,
+              generalizedCost: 98,
+              steps: [
+                {
+                  relativeDirection: "follow_signs",
+                  streetName: "<script>Platform A</script>",
+                  distanceMeters: 123.4,
+                  nameDerived: false,
+                },
+              ],
+            },
+            stepFreeItinerary: {
+              arrivalStopId: "BOARDING",
+              durationSeconds: 80,
+              distanceMeters: 130,
+              generalizedCost: 102,
+              steps: [],
+            },
+          },
+        ],
+      },
+    ],
+  });
+
+  assert.equal(findAll(el, "SCRIPT").length, 0);
+  assert.match(el.textContent, /All stations/);
+  assert.match(el.textContent, /North Entrance/);
+  assert.match(el.textContent, /Platform A/);
+  assert.match(el.textContent, /Reachable/);
+  assert.match(el.textContent, /1m 15s/);
+  assert.match(el.textContent, /123\.4 m/);
+  assert.match(el.textContent, /Available/);
+  assert.match(el.textContent, /follow signs/);
+  assert.ok(findFirst(el, (node) => node.tagName === "DETAILS"));
 });
 
 test("an empty station list explains why no table is shown", () => {

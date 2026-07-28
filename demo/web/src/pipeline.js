@@ -14,7 +14,19 @@ const STAGES = [
   "building",
 ];
 
-/** @type {Map<string, { feed: unknown, graph: unknown, rows: unknown }>} */
+/**
+ * @typedef {{
+ *   feed: unknown,
+ *   graph: unknown,
+ *   rows: {
+ *     stops: ReadonlyArray<Record<string, string>>,
+ *     pathways: ReadonlyArray<Record<string, string>>,
+ *     levels: ReadonlyArray<Record<string, string>>,
+ *   },
+ * }} PipelineSession
+ */
+
+/** @type {Map<string, PipelineSession>} */
 const sessions = new Map();
 
 /**
@@ -166,7 +178,7 @@ export async function runPipeline(file, options = {}) {
 
 /**
  * @param {string} sessionId
- * @returns {{ feed: unknown, graph: unknown, rows: unknown } | undefined}
+ * @returns {PipelineSession | undefined}
  */
 export function getSession(sessionId) {
   return sessions.get(sessionId);

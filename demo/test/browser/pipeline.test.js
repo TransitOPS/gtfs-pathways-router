@@ -43,8 +43,26 @@ test.beforeAll(async () => {
 
   fixtureDir = mkdtempSync(join(tmpdir(), "pw-fixture-"));
 
-  const blob = await makeGtfsZip("elevators");
-  fixturePath = join(fixtureDir, "elevators.zip");
+  const blob = await makeZip([
+    {
+      name: "stops.txt",
+      data:
+        "stop_id,stop_name,stop_lat,stop_lon,location_type,parent_station\nSTATION,Test Station,40.0,-75.0,1,\nENTRANCE,North Entrance,40.0,-75.0,2,STATION\nPLATFORM_A,Platform A,40.0,-75.0,0,STATION\nBOARDING_A,Platform A Boarding,40.0,-75.0,4,PLATFORM_A\nPLATFORM_B,Platform B,40.0,-75.0,0,STATION\n",
+      method: 8,
+    },
+    {
+      name: "pathways.txt",
+      data:
+        "pathway_id,from_stop_id,to_stop_id,pathway_mode,is_bidirectional,traversal_time,length\nTO_BOARDING,ENTRANCE,BOARDING_A,1,1,30,40\n",
+      method: 8,
+    },
+    {
+      name: "levels.txt",
+      data: "level_id,level_index,level_name\n",
+      method: 8,
+    },
+  ]);
+  fixturePath = join(fixtureDir, "station.zip");
   writeFileSync(fixturePath, Buffer.from(await blob.arrayBuffer()));
 
   const largeBlob = await makeGtfsZip("boundaries");
@@ -92,8 +110,8 @@ test("file-input load renders confirmation panel", async ({ page }) => {
   await expect(
     page.getByRole("tabpanel", { name: "Stations" }),
   ).toBeVisible();
-  await expect(page.locator(".stations tbody tr")).toHaveCount(7);
-  await expect(page.locator(".stations")).toContainText("Ground");
+  await expect(page.locator(".stations tbody tr")).toHaveCount(1);
+  await expect(page.locator(".stations")).toContainText("Test Station");
   await page.getByRole("tab", { name: "Diagnostics" }).click();
   await expect(
     page.getByRole("tabpanel", { name: "Diagnostics" }),
@@ -102,6 +120,17 @@ test("file-input load renders confirmation panel", async ({ page }) => {
   await page.getByRole("tab", { name: "Diagnostics" }).press("ArrowRight");
   await expect(page.getByRole("tab", { name: "Stats" })).toBeFocused();
   await expect(page.getByRole("tabpanel", { name: "Stats" })).toBeVisible();
+
+  await page.getByRole("tab", { name: "Stations" }).click();
+  await page.getByRole("link", { name: "Test Station" }).click();
+  await expect(page.locator(".station-detail")).toBeVisible({ timeout: 15000 });
+  await expect(page.locator(".station-route-group")).toContainText(
+    "North Entrance",
+  );
+  await expect(page.locator(".routes")).toContainText("Platform A");
+  await expect(page.locator(".routes")).toContainText("Reachable");
+  await expect(page.locator(".routes")).toContainText("No path");
+  await expect(page.getByText("1 instructions")).toBeVisible();
 });
 
 test("drag-and-drop load renders confirmation panel", async ({ page }) => {
@@ -128,7 +157,7 @@ test("drag-and-drop load renders confirmation panel", async ({ page }) => {
       });
       target.dispatchEvent(event);
     },
-    [base64, "elevators.zip"],
+    [base64, "station.zip"],
   );
 
   await expect(page.locator("#panel .panel")).toBeVisible({ timeout: 15000 });

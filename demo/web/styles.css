@@ -568,6 +568,115 @@ body {
   white-space: nowrap;
 }
 
+.station-link,
+.back-link {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.16em;
+}
+
+.station-link:hover,
+.back-link:hover {
+  color: var(--ink);
+}
+
+.station-link:focus-visible,
+.back-link:focus-visible,
+.route-details summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.station-detail {
+  gap: var(--space-5);
+}
+
+.back-link {
+  justify-self: start;
+  font-size: 14px;
+}
+
+.back-link::before {
+  content: "← ";
+}
+
+.station-route-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.station-route-group {
+  display: grid;
+  gap: var(--space-2);
+  padding-block-start: var(--space-5);
+  border-top: 1px solid var(--line);
+}
+
+.station-route-title {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.station-route-id {
+  margin: calc(-1 * var(--space-1)) 0 0;
+  color: var(--ink-faint);
+}
+
+.route-status,
+.status-pass,
+.status-fail {
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.status-pass {
+  color: var(--ok);
+}
+
+.status-fail {
+  color: var(--danger);
+}
+
+.route-details {
+  min-inline-size: 9rem;
+}
+
+.route-details summary {
+  color: var(--accent);
+  cursor: pointer;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.route-steps {
+  display: grid;
+  gap: var(--space-1);
+  margin: var(--space-3) 0 0;
+  padding-inline-start: var(--space-5);
+  min-inline-size: 15rem;
+}
+
+.route-steps li {
+  display: grid;
+  grid-template-columns: minmax(5rem, 0.7fr) minmax(8rem, 1.5fr) auto;
+  gap: var(--space-2);
+}
+
+.route-direction {
+  color: var(--ink-soft);
+}
+
+.route-step-distance {
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+
 .bytes .unit {
   margin-inline-start: 0.35ch;
   font-size: 12px;

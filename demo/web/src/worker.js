@@ -1,5 +1,6 @@
 import { PipelineError } from "./contracts.js";
-import { runPipeline, releaseSession } from "./pipeline.js";
+import { runPipeline, getSession, releaseSession } from "./pipeline.js";
+import { buildStationReport } from "./station-report.js";
 
 /** @type {Map<number, AbortController>} */
 const activeControllers = new Map();
@@ -89,6 +90,30 @@ function handleRelease(request) {
   }
 }
 
+/** @param {{ id: number, sessionId: string, stationId: string }} request */
+function handleStationReport(request) {
+  const session = getSession(request.sessionId);
+  if (!session) {
+    self.postMessage({
+      id: request.id,
+      ok: false,
+      error: {
+        code: "session_unknown",
+        message: "Unknown session",
+        detail: null,
+      },
+    });
+    return;
+  }
+
+  try {
+    const report = buildStationReport(session, request.stationId);
+    self.postMessage({ id: request.id, ok: true, result: report });
+  } catch (err) {
+    self.postMessage({ id: request.id, ok: false, error: toErrorPayload(err) });
+  }
+}
+
 /** @param {{ id: number }} request */
 function handleCapabilities(request) {
   let deflateRaw;
@@ -113,6 +138,9 @@ self.onmessage = (/** @type {MessageEvent} */ event) => {
       break;
     case "release":
       handleRelease(request);
+      break;
+    case "station-report":
+      handleStationReport(request);
       break;
     case "capabilities":
       handleCapabilities(request);

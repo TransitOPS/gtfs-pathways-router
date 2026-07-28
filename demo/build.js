@@ -48,6 +48,7 @@ export async function build(options) {
         metafile: true,
         outdir: tmpDir,
         entryNames: "[name]",
+        legalComments: "none",
       });
       metafiles.push(result.metafile);
     }

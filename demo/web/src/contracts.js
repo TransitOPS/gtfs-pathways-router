@@ -27,6 +27,42 @@
  * }>} StationInfo
  *
  * @typedef {Readonly<{
+ *   arrivalStopId: string,
+ *   durationSeconds: number,
+ *   distanceMeters: number,
+ *   generalizedCost: number,
+ *   steps: ReadonlyArray<Readonly<{
+ *     relativeDirection: string,
+ *     streetName: string,
+ *     distanceMeters: number,
+ *     nameDerived: boolean,
+ *   }>>,
+ * }>} StationItinerary
+ *
+ * @typedef {Readonly<{
+ *   platform: Readonly<{ id: string, name: string }>,
+ *   status: "reachable" | "no_path",
+ *   itinerary: StationItinerary | null,
+ *   stepFreeItinerary: StationItinerary | null,
+ * }>} PlatformRoute
+ *
+ * @typedef {Readonly<{
+ *   id: string,
+ *   name: string,
+ *   platformRoutes: ReadonlyArray<PlatformRoute>,
+ * }>} EntranceReport
+ *
+ * @typedef {Readonly<{
+ *   station: Readonly<{ id: string, name: string }>,
+ *   entrances: ReadonlyArray<EntranceReport>,
+ *   entranceCount: number,
+ *   platformCount: number,
+ *   routeCount: number,
+ *   reachableRouteCount: number,
+ *   stepFreeRouteCount: number,
+ * }>} StationReport
+ *
+ * @typedef {Readonly<{
  *   sessionId: string,
  *   archiveBytes: number,
  *   members: ReadonlyArray<MemberInfo>,
@@ -52,6 +88,8 @@
  * @typedef {Readonly<{ id: number, type: "load", file: File }>
  *   | Readonly<{ id: number, type: "cancel", sessionId: string }>
  *   | Readonly<{ id: number, type: "release", sessionId: string }>
+ *   | Readonly<{ id: number, type: "station-report", sessionId: string,
+ *                stationId: string }>
  *   | Readonly<{ id: number, type: "capabilities" }>} WorkerRequest
  *
  * @typedef {Readonly<{ id: number, ok: true, result: unknown }>

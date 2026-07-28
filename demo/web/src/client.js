@@ -139,6 +139,17 @@ export function createPipelineClient(workerUrl, createWorker) {
       );
     },
 
+    /**
+     * @param {string} sessionId
+     * @param {string} stationId
+     * @returns {Promise<import("./contracts.js").StationReport>}
+     */
+    stationReport(sessionId, stationId) {
+      return /** @type {Promise<import("./contracts.js").StationReport>} */ (
+        post({ type: "station-report", sessionId, stationId })
+      );
+    },
+
     /** @returns {Promise<{ deflateRaw: boolean }>} */
     capabilities() {
       return /** @type {Promise<{ deflateRaw: boolean }>} */ (

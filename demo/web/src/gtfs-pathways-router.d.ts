@@ -12,4 +12,19 @@ declare module "gtfs-pathways-router" {
     graph: unknown;
     diagnostics: Array<import("./contracts.js").Diagnostic>;
   };
+
+  export function plan(
+    graph: unknown,
+    request: { from: string; to: string; wheelchair?: boolean },
+  ): {
+    durationSeconds: number;
+    distanceMeters: number;
+    generalizedCost: number;
+    steps: Array<{
+      relativeDirection: string;
+      streetName: string;
+      distanceMeters: number;
+      nameDerived: boolean;
+    }>;
+  };
 }
