@@ -120,6 +120,7 @@ export async function selectMembers(blob, directory, budget, depth, signal) {
         signal,
       };
       const results = [];
+      let sawNoPathways = false;
 
       for (const zipEntry of zipEntries) {
         const innerBlob = await extractNestedBlob(
@@ -136,6 +137,10 @@ export async function selectMembers(blob, directory, budget, depth, signal) {
         } catch (err) {
           if (err instanceof PipelineError && err.code === "feed_missing_stops")
             continue;
+          if (err instanceof PipelineError && err.code === "feed_no_pathways") {
+            sawNoPathways = true;
+            continue;
+          }
           throw err;
         }
       }
@@ -152,6 +157,13 @@ export async function selectMembers(blob, directory, budget, depth, signal) {
 
       if (results.length === 1) {
         return results[0];
+      }
+
+      if (sawNoPathways) {
+        throw new PipelineError(
+          "feed_no_pathways",
+          "Archive does not contain pathways.txt",
+        );
       }
     }
 

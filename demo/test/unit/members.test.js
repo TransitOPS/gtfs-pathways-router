@@ -185,6 +185,32 @@ test("deflated nested archive resolves with budget.nestedInflated > 0", async ()
   assert.deepEqual(result.bytes.stops, new TextEncoder().encode(STOPS));
 });
 
+test("nested archives skip a stops-only sibling when another feed has pathways", async () => {
+  const withPathways = await makeZip(feedMembers());
+  const withoutPathways = await makeZip([
+    { name: "stops.txt", data: STOPS, method: 8 },
+  ]);
+  const outer = await makeZip([
+    {
+      name: "google_bus.zip",
+      data: new Uint8Array(await withPathways.bytes()),
+      method: 0,
+    },
+    {
+      name: "google_rail.zip",
+      data: new Uint8Array(await withoutPathways.bytes()),
+      method: 0,
+    },
+  ]);
+
+  const budget = createBudget();
+  const dir = await readDirectory(outer, budget);
+  const result = await selectMembers(outer, dir, budget, 0);
+
+  assert.equal(result.members.length, 3);
+  assert.deepEqual(result.bytes.pathways, new TextEncoder().encode(PATHWAYS));
+});
+
 test("three levels of nesting throw zip_nesting_too_deep", async () => {
   const innermost = await makeZip(feedMembers());
   const innermostBytes = new Uint8Array(await innermost.bytes());
