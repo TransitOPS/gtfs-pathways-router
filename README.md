@@ -9,6 +9,7 @@ When a transit agency produces GTFS Pathways data, the team that made it wants t
 Once the packages are published, the demo is one command:
 
 ```sh
+cd demo
 npx gtfs-pathways-demo
 ```
 
