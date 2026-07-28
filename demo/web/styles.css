@@ -5,23 +5,32 @@
   --font-mono:
     ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
 
-  --bg: #ffffff;
-  --bg-inset: #f5f6f8;
-  --bg-tint: #ecf2fc;
-  --ink: #171a20;
-  --ink-soft: #474e5b;
-  --ink-faint: #6d7583;
-  --line: #d8dce3;
-  --line-strong: #98a0ad;
+  /* Palette ported from the TransitOPS design system: the daisyUI `light`
+     theme plus the overrides in gtfs-planner's assets/css/app.css. Those are
+     authored in oklch(), which Chromium only understands from 111; this demo
+     supports Chromium 80, so each token is the sRGB conversion of the system
+     value. Contrast against --bg is noted where the system solves for it. */
+  --bg: #ffffff; /* base-100 */
+  --bg-inset: #f3f3f5; /* base-200 */
+  --bg-tint: #f0eefc; /* accent at 8% — drag-over fill */
+  --ink: #18181b; /* base-content       17.7:1 */
+  --ink-soft: #545457; /* base-content 70%    7.6:1 */
+  --ink-faint: #6a6a6d; /* base-content 60%    5.4:1 */
+  --line: #d4d4d7; /* base-300 — decorative hairline */
+  --line-strong: #818183; /* control-border      3.9:1, clears WCAG 1.4.11 */
 
-  --accent: #0b57d0;
-  --accent-soft: #d3e3fd;
-  --on-accent: #ffffff;
-  --danger: #a3271f;
-  --danger-line: #c5221f;
-  --warn: #6e4a00;
-  --warn-line: #b06000;
-  --ok: #1c6b34;
+  --accent: #422ad5; /* primary             8.3:1 */
+  --accent-soft: #e2ddf7;
+  --on-accent: #ffffff; /* primary-content */
+  --brand: #007e57; /* TransitOPS brand green */
+
+  /* The system solves every state color to ~5.2:1 on base-100 so one value
+     works as text and as a fill behind white. */
+  --danger: #ce2851; /* error   5.2:1 */
+  --danger-line: #ce2851;
+  --warn: #8c6803; /* warning 5.1:1 */
+  --warn-line: #8c6803;
+  --ok: #007c56; /* success 5.2:1 */
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -32,37 +41,23 @@
   --space-7: 3rem;
   --space-8: 4.5rem;
 
-  --radius: 4px;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #14161b;
-    --bg-inset: #1b1e25;
-    --bg-tint: #1d2534;
-    --ink: #e8eaef;
-    --ink-soft: #aab1be;
-    --ink-faint: #828a98;
-    --line: #343945;
-    --line-strong: #5a6170;
-
-    --accent: #8ab4f8;
-    --accent-soft: #20304d;
-    --on-accent: #10233f;
-    --danger: #f28b82;
-    --danger-line: #d95f57;
-    --warn: #fdd663;
-    --warn-line: #c58b00;
-    --ok: #81c995;
-  }
+  --radius: 0.25rem; /* radius-field */
+  --radius-box: 0.5rem;
 }
 
 * {
   box-sizing: border-box;
 }
 
+/* The UA rule for [hidden] is display: none, which any author `display` beats.
+   Several regions here are both laid out and toggled, so hiding is enforced. */
+[hidden] {
+  display: none !important;
+}
+
+/* The design system ships light only (`themes: light --default`). */
 html {
-  color-scheme: light dark;
+  color-scheme: light;
 }
 
 body {
@@ -110,14 +105,79 @@ body {
   }
 }
 
+.skip-link {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: var(--space-2);
+  inset-inline-start: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
 .masthead {
   border-bottom: 3px solid var(--ink);
 }
 
 .masthead-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-6);
+  padding-block: var(--space-6) var(--space-5);
+}
+
+.masthead-identity {
   display: grid;
   gap: var(--space-2);
-  padding-block: var(--space-6) var(--space-5);
+}
+
+.feed-context {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+}
+
+@media (min-width: 48em) {
+  .feed-context {
+    justify-items: end;
+    text-align: right;
+  }
+}
+
+.feed-context-label {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.feed-context-meta {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.feed-context-name {
+  font-weight: 600;
+  color: var(--ink);
+  overflow-wrap: anywhere;
 }
 
 .masthead-kicker {
@@ -193,9 +253,16 @@ body {
   background: var(--bg-tint);
 }
 
+/* Muted by token rather than opacity: an opacity fade drags the label text
+   below AA, and an unreadable control is harder to reason about than an
+   unavailable one. */
 .drop.is-disabled {
   cursor: not-allowed;
-  opacity: 0.55;
+  border-color: var(--line);
+}
+
+.drop.is-disabled .drop-title {
+  color: var(--ink-faint);
 }
 
 .drop-title {
@@ -209,6 +276,19 @@ body {
   margin: 0;
   font-size: 13px;
   color: var(--ink-faint);
+}
+
+/* Names what belongs here, so the empty state is not a bare invitation. */
+.drop-spec {
+  margin: 0;
+  max-width: 34rem;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.drop-spec code {
+  font-family: var(--font-mono);
+  font-size: 12px;
 }
 
 .btn {
@@ -242,14 +322,16 @@ body {
   opacity: 0.55;
 }
 
+/* btn-primary in the design system is the primary token with its paired
+   content token, and no shadow (the system sets `--depth: 0`). */
 .btn-primary {
-  background: var(--ink);
-  color: var(--bg);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--ink);
+  color: var(--bg);
 }
 
 .btn-secondary {
@@ -281,6 +363,28 @@ body {
 
 .state-partial {
   border-left-color: var(--warn-line);
+}
+
+.state-cancelled {
+  border-left-color: var(--line-strong);
+}
+
+/* Severity in words as well as in the rule color, so the distinction never
+   rests on color alone. */
+.problem-kicker {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.state-error .problem-kicker {
+  color: var(--danger);
+}
+
+.state-partial .problem-kicker {
+  color: var(--warn);
 }
 
 .problem-title {
@@ -388,11 +492,13 @@ body {
   color: var(--ink-soft);
 }
 
+/* No rule of its own. The masthead already closes with a 3px rule, and the
+   picker hides once a feed loads, so the panel is normally the first thing
+   under it — a second heavy rule read as a double border. The masthead is the
+   page's one structural divider. */
 .panel {
   display: grid;
   gap: var(--space-6);
-  border-top: 3px solid var(--ink);
-  padding-block-start: var(--space-5);
 }
 
 .panel-head {
@@ -458,11 +564,41 @@ body {
   align-content: start;
 }
 
+/* A group heading was 13px against 13.5px table text — smaller than the
+   content it introduced, which inverted the hierarchy. */
 .panel-col-title {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
-  color: var(--ink-soft);
+  color: var(--ink);
+}
+
+/* Stats tab: the members table on its own row, then the three measure lists
+   as small multiples — one repeated format, so the numbers compare across
+   groups instead of running down a single ragged column. */
+.stats {
+  display: grid;
+  gap: var(--space-6);
+  align-content: start;
+}
+
+/* Full width, matching the stations and diagnostics tables. */
+.stats-members {
+  min-inline-size: 0;
+}
+
+.stats-measures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: var(--space-5) var(--space-6);
+  align-items: start;
+}
+
+/* The total is the sum of the stages above it, not another stage. Weight says
+   so without adding a rule. */
+.table tbody tr.is-total th,
+.table tbody tr.is-total td {
+  font-weight: 700;
 }
 
 .tabset {
@@ -540,6 +676,17 @@ body {
 .table th:first-child,
 .table td:first-child {
   padding-inline-start: 0;
+}
+
+/* Row headers (the label column of the Rows/Bytes/Timings tables) are not
+   column headers: they read as body text and take the row rule, not the
+   heavier header rule. */
+.table tbody th {
+  border-bottom: 1px solid var(--line);
+  font-size: 13.5px;
+  font-weight: 400;
+  color: var(--ink);
+  white-space: normal;
 }
 
 .table td {
@@ -755,11 +902,19 @@ body {
 }
 
 .footer-inner {
-  display: grid;
-  gap: var(--space-1);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-4);
   padding-block: var(--space-5) var(--space-7);
   font-size: 13px;
   color: var(--ink-soft);
+}
+
+.footer-text {
+  display: grid;
+  gap: var(--space-1);
 }
 
 .footer-inner p {
@@ -770,8 +925,33 @@ body {
   color: var(--ink-faint);
 }
 
+.brandmark {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  /* The wordmark paths are filled with currentColor; this is the mark's own
+     navy, kept off the body ink so the brand stays itself. */
+  color: #211946;
+}
+
+.brandmark-art {
+  display: block;
+  block-size: auto;
+  max-inline-size: 100%;
+}
+
+.brandmark:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+/* Stack mode. Below 40em a multi-column table either shreds its longest cell
+   one character per line or hides itself behind a horizontal scrollbar, so
+   every wide table becomes a list of labeled records instead. Headers stay in
+   the DOM for assistive tech; each cell borrows its own data-label. Mirrors
+   the design system's .ds-stack-table. */
 @media (max-width: 40em) {
-  .diagnostics thead {
+  .stack-table thead {
     position: absolute;
     inline-size: 1px;
     block-size: 1px;
@@ -782,25 +962,31 @@ body {
     white-space: nowrap;
   }
 
-  .diagnostics,
-  .diagnostics tbody,
-  .diagnostics tr,
-  .diagnostics td {
+  .stack-table,
+  .stack-table tbody,
+  .stack-table tr,
+  .stack-table td {
     display: block;
     width: 100%;
   }
 
-  .diagnostics tr {
+  .stack-table tr {
     padding-block: var(--space-3);
     border-bottom: 1px solid var(--line);
   }
 
-  .diagnostics td {
+  /* .num is repeated so this ties `.table td.num` on specificity and wins on
+     order. Stacked records are a list, not a column: right-aligned digits
+     have nothing to line up against, and the label would drift with them. */
+  .stack-table td,
+  .stack-table td.num {
     padding: var(--space-1) 0;
     border-bottom: 0;
+    text-align: left;
+    white-space: normal;
   }
 
-  .diagnostics td::before {
+  .stack-table td::before {
     content: attr(data-label);
     display: block;
     font-size: 11.5px;

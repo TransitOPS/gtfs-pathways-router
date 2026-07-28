@@ -6,12 +6,15 @@ import {
   renderBytes,
   renderDiagnosticOverview,
   renderDiagnostics,
+  renderCancelled,
   renderProblem,
   renderStationDetail,
+  renderStationProblem,
   renderStepper,
   renderStations,
   renderSummaryPanel,
   renderUnsupported,
+  UNSUPPORTED_REASON_ID,
 } from "../../web/src/main.js";
 
 function makeDoc() {
@@ -165,6 +168,38 @@ function summary(overrides = {}) {
     bytes: { sliced: 896, decompressed: 2560, nestedInflated: 0 },
   };
   return { ...base, ...overrides };
+}
+
+/** An unreachable-by-default single-entrance report. */
+function stationReport() {
+  return {
+    station: { id: "STATION", name: "Union" },
+    entranceCount: 1,
+    platformCount: 1,
+    routeCount: 1,
+    reachableRouteCount: 0,
+    stepFreeRouteCount: 0,
+    entrances: [
+      {
+        id: "ENTRANCE",
+        name: "North Entrance",
+        platformRoutes: [
+          {
+            platform: { id: "PLATFORM", name: "Platform A" },
+            status: "reachable",
+            itinerary: {
+              arrivalStopId: "BOARDING",
+              durationSeconds: 75,
+              distanceMeters: 123.4,
+              generalizedCost: 98,
+              steps: [],
+            },
+            stepFreeItinerary: null,
+          },
+        ],
+      },
+    ],
+  };
 }
 
 test("zero diagnostics renders the empty-diagnostics message, not an empty table", () => {
@@ -325,14 +360,10 @@ test("the summary panel has Stations, Diagnostics, and Stats tabs in order", () 
     ],
     diagnostics: [diagnostic()],
   });
-  const el = renderSummaryPanel(makeDoc(), s, "<script>.zip");
+  const el = renderSummaryPanel(makeDoc(), s);
 
   assert.equal(findAll(el, "SCRIPT").length, 0);
   assert.equal(findAll(el, "B").length, 0);
-  assert.ok(
-    findFirst(el, (n) => n.textContent === "<script>.zip"),
-    "file name stays literal",
-  );
   assert.ok(
     findFirst(el, (n) => n.textContent === "<b>stops.txt</b>"),
     "member name stays literal",
@@ -341,9 +372,11 @@ test("the summary panel has Stations, Diagnostics, and Stats tabs in order", () 
   assert.match(el.textContent, /2,048/);
   assert.match(el.textContent, /896/);
   assert.match(el.textContent, /2,560/);
-  assert.match(el.textContent, /stops/);
-  assert.match(el.textContent, /pathways/);
-  assert.match(el.textContent, /levels/);
+  // The contract is that the panel names each entity type, not how it cases
+  // them: the row-count labels read as labels alongside Bytes and Timings.
+  assert.match(el.textContent, /stops/i);
+  assert.match(el.textContent, /pathways/i);
+  assert.match(el.textContent, /levels/i);
   assert.match(el.textContent, /Stations with pathways/);
   assert.match(el.textContent, /Entrance A/);
   assert.match(el.textContent, /Total/);
@@ -455,4 +488,100 @@ test("the unsupported state names minimum browser versions", () => {
   assert.match(el.textContent, /Chromium 80/);
   assert.match(el.textContent, /Firefox 113/);
   assert.match(el.textContent, /Safari 16\.4/);
+});
+
+test("cancelling names the file that was abandoned and offers the next step", () => {
+  const el = renderCancelled(makeDoc(), "big.zip");
+
+  assert.ok(hasClass(el, "state-cancelled"));
+  assert.match(el.textContent, /Load cancelled/);
+  assert.match(el.textContent, /big\.zip was not loaded/);
+  assert.match(el.textContent, /Choose a feed/);
+});
+
+test("the cancelled heading is focusable so focus survives the cancel button leaving", () => {
+  const el = renderCancelled(makeDoc(), "big.zip");
+
+  const title = findFirst(el, (n) => hasClass(n, "problem-title"));
+  assert.ok(title, "a problem title is rendered");
+  assert.equal(title.attributes["tabindex"], "-1");
+});
+
+test("severity is stated in words, not only in the rule color", () => {
+  const failed = renderProblem(makeDoc(), {
+    code: "zip_truncated",
+    message: "Bad",
+    detail: null,
+  });
+  const partial = renderProblem(makeDoc(), {
+    code: "feed_no_pathways",
+    message: "None",
+    detail: null,
+  });
+
+  assert.equal(
+    findFirst(failed, (n) => hasClass(n, "problem-kicker")).textContent,
+    "Error",
+  );
+  assert.equal(
+    findFirst(partial, (n) => hasClass(n, "problem-kicker")).textContent,
+    "Warning",
+  );
+});
+
+test("the unsupported reason carries the id the picker describes itself with", () => {
+  const el = renderUnsupported(makeDoc(), "worker");
+
+  const message = findFirst(el, (n) => hasClass(n, "problem-message"));
+  assert.ok(message, "a message is rendered");
+  assert.equal(message.attributes["id"], UNSUPPORTED_REASON_ID);
+});
+
+test("stage progress names its unit rather than reading as a row count", () => {
+  const el = renderStepper(makeDoc(), "parsing", 4, 6);
+
+  assert.match(el.textContent, /Step 4 of 6/);
+});
+
+test("member rows carry the labels the stacked layout needs below 40em", () => {
+  const el = renderSummaryPanel(makeDoc(), summary());
+
+  const table = findFirst(el, (n) => hasClass(n, "members"));
+  assert.ok(hasClass(table, "stack-table"), "members opts into stack mode");
+
+  const bodyRow = findAll(table, "TR").find((r) => findAll(r, "TD").length > 0);
+  const labels = findAll(bodyRow, "TD").map((c) => c.attributes["data-label"]);
+  assert.deepEqual(labels, ["File", "Role", "Compressed", "Uncompressed"]);
+});
+
+test("a failed station report replaces the loading copy instead of appending to it", () => {
+  const el = renderStationProblem(makeDoc(), "Union", "worker died");
+
+  assert.match(el.textContent, /Could not build routes: worker died/);
+  assert.equal(
+    /Building entrance-to-platform routes/.test(el.textContent),
+    false,
+    "the loading sentence must not survive alongside the error",
+  );
+});
+
+test("an unreachable platform leaves the step-free cell unstyled, not marked failed", () => {
+  const report = stationReport();
+  report.entrances[0].platformRoutes[0].status = "unreachable";
+  report.entrances[0].platformRoutes[0].itinerary = null;
+  report.entrances[0].platformRoutes[0].stepFreeItinerary = null;
+
+  const el = renderStationDetail(makeDoc(), report);
+
+  const stepFree = findFirst(
+    el,
+    (n) => n.attributes["data-label"] === "Step-free",
+  );
+  assert.ok(stepFree, "a step-free cell is rendered");
+  assert.equal(stepFree.textContent, "—");
+  assert.equal(
+    hasClass(stepFree, "status-fail"),
+    false,
+    "an absent answer is not a failed one",
+  );
 });

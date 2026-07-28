@@ -46,14 +46,12 @@ test.beforeAll(async () => {
   const blob = await makeZip([
     {
       name: "stops.txt",
-      data:
-        "stop_id,stop_name,stop_lat,stop_lon,location_type,parent_station\nSTATION,Test Station,40.0,-75.0,1,\nENTRANCE,North Entrance,40.0,-75.0,2,STATION\nPLATFORM_A,Platform A,40.0,-75.0,0,STATION\nBOARDING_A,Platform A Boarding,40.0,-75.0,4,PLATFORM_A\nPLATFORM_B,Platform B,40.0,-75.0,0,STATION\n",
+      data: "stop_id,stop_name,stop_lat,stop_lon,location_type,parent_station\nSTATION,Test Station,40.0,-75.0,1,\nENTRANCE,North Entrance,40.0,-75.0,2,STATION\nPLATFORM_A,Platform A,40.0,-75.0,0,STATION\nBOARDING_A,Platform A Boarding,40.0,-75.0,4,PLATFORM_A\nPLATFORM_B,Platform B,40.0,-75.0,0,STATION\n",
       method: 8,
     },
     {
       name: "pathways.txt",
-      data:
-        "pathway_id,from_stop_id,to_stop_id,pathway_mode,is_bidirectional,traversal_time,length\nTO_BOARDING,ENTRANCE,BOARDING_A,1,1,30,40\n",
+      data: "pathway_id,from_stop_id,to_stop_id,pathway_mode,is_bidirectional,traversal_time,length\nTO_BOARDING,ENTRANCE,BOARDING_A,1,1,30,40\n",
       method: 8,
     },
     {
@@ -101,15 +99,13 @@ test("file-input load renders confirmation panel", async ({ page }) => {
   await page.goto(`${baseUrl}/index.html`);
   await page.setInputFiles("#feed-file", fixturePath);
   await expect(page.locator("#panel .panel")).toBeVisible({ timeout: 15000 });
-  await expect(page.locator(".panel-title")).toHaveText("Feed loaded");
+  await expect(page.locator("#feed-context")).toBeVisible();
   await expect(page.locator(".members tbody tr")).toHaveCount(3);
   await expect(page.getByRole("tab", { name: "Stations" })).toHaveAttribute(
     "aria-selected",
     "true",
   );
-  await expect(
-    page.getByRole("tabpanel", { name: "Stations" }),
-  ).toBeVisible();
+  await expect(page.getByRole("tabpanel", { name: "Stations" })).toBeVisible();
   await expect(page.locator(".stations tbody tr")).toHaveCount(1);
   await expect(page.locator(".stations")).toContainText("Test Station");
   await page.getByRole("tab", { name: "Diagnostics" }).click();
@@ -166,7 +162,7 @@ test("drag-and-drop load renders confirmation panel", async ({ page }) => {
   );
 
   await expect(page.locator("#panel .panel")).toBeVisible({ timeout: 15000 });
-  await expect(page.locator(".panel-title")).toHaveText("Feed loaded");
+  await expect(page.locator("#feed-context")).toBeVisible();
   await expect(page.locator(".members tbody tr")).toHaveCount(3);
 });
 
@@ -284,5 +280,48 @@ test("error state and retry", async ({ page }) => {
 
   await page.setInputFiles("#feed-file", fixturePath);
   await expect(page.locator("#panel .panel")).toBeVisible({ timeout: 15000 });
-  await expect(page.locator(".panel-title")).toHaveText("Feed loaded");
+  await expect(page.locator("#feed-context")).toBeVisible();
+});
+
+test("the masthead carries the feed identity and keeps it when a station opens", async ({
+  page,
+}) => {
+  await page.goto(`${baseUrl}/index.html`);
+  await expect(page.locator("#feed-context")).toBeHidden();
+
+  await page.setInputFiles("#feed-file", fixturePath);
+  await expect(page.locator("#panel .panel")).toBeVisible({ timeout: 15000 });
+
+  await expect(page.locator("#feed-context-name")).toHaveText("station.zip");
+  await expect(page.locator("#reset-feed")).toBeVisible();
+  await expect(page.locator("#panel #reset-feed")).toHaveCount(0);
+
+  await page.locator(".station-link").first().click();
+  await expect(page.locator(".station-detail")).toBeVisible({ timeout: 15000 });
+
+  await expect(page.locator("#feed-context-name")).toHaveText("station.zip");
+});
+
+test("resetting from the masthead returns to the picker and clears the feed", async ({
+  page,
+}) => {
+  await page.goto(`${baseUrl}/index.html`);
+  await page.setInputFiles("#feed-file", fixturePath);
+  await expect(page.locator("#panel .panel")).toBeVisible({ timeout: 15000 });
+
+  await page.locator("#reset-feed").click();
+
+  await expect(page.locator("#feed-context")).toBeHidden();
+  await expect(page.locator("#picker")).toBeVisible();
+  await expect(page.locator("#panel .panel")).toHaveCount(0);
+});
+
+test("focus lands on the selected tab once the panel arrives", async ({
+  page,
+}) => {
+  await page.goto(`${baseUrl}/index.html`);
+  await page.setInputFiles("#feed-file", fixturePath);
+  await expect(page.locator("#panel .panel")).toBeVisible({ timeout: 15000 });
+
+  await expect(page.locator("#stations-tab")).toBeFocused();
 });

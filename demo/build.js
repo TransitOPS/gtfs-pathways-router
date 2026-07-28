@@ -20,6 +20,22 @@ const FORBIDDEN_INPUTS = ["node:", "csv-parse", "node-csv"];
 const REMOTE_PATTERN = /https?:\/\//;
 
 /**
+ * The gate exists to keep the bundle free of remote *subresources* — anything
+ * the page would fetch at runtime. A hyperlink is navigation the user chooses,
+ * not a load, so `<a href="https://…">` is stripped before the scan. Every
+ * other remote URL, including `<script src>` and `<link href>`, still fails.
+ *
+ * @param {string} content
+ * @returns {string}
+ */
+export function stripHyperlinkTargets(content) {
+  return content.replace(
+    /<a\b[^>]*?\shref\s*=\s*("[^"]*"|'[^']*')/gi,
+    (match, target) => match.slice(0, match.length - String(target).length),
+  );
+}
+
+/**
  * @param {{ outdir?: string, entries?: string[], webDir?: string }} [options]
  * @returns {Promise<{ metafiles: object[], written: string[] }>}
  */
@@ -72,7 +88,9 @@ export async function build(options) {
 
     const emitted = readdirSync(tmpDir);
     for (const file of emitted) {
-      const content = readFileSync(join(tmpDir, file), "utf8");
+      const content = stripHyperlinkTargets(
+        readFileSync(join(tmpDir, file), "utf8"),
+      );
       const match = content.match(REMOTE_PATTERN);
       if (match) {
         throw new Error(

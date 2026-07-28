@@ -11,7 +11,7 @@ import {
 import { join, dirname } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
-import { build } from "../../build.js";
+import { build, stripHyperlinkTargets } from "../../build.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const demoRoot = join(__dirname, "..", "..");
@@ -112,4 +112,44 @@ test("build throws for emitted asset containing https:// URL", async () => {
 test("demo/.gitignore contains dist/", () => {
   const gitignore = readFileSync(join(demoRoot, ".gitignore"), "utf8");
   assert.ok(gitignore.split("\n").some((line) => line.trim() === "dist/"));
+});
+
+test("hyperlink targets are navigation, not subresources, so they survive the scan", () => {
+  const markup =
+    '<a class="brandmark" href="https://transitops.co/">TransitOPS</a>';
+
+  const stripped = stripHyperlinkTargets(markup);
+
+  assert.equal(/https?:\/\//.test(stripped), false);
+  assert.match(stripped, /class="brandmark"/, "only the target is removed");
+});
+
+test("a remote subresource still fails the scan after hyperlink stripping", () => {
+  const cases = [
+    '<script src="https://cdn.example.com/x.js"></script>',
+    '<link rel="stylesheet" href="https://cdn.example.com/x.css" />',
+    '<img src="http://example.com/x.png" />',
+    'const url = "https://example.com/x.js";',
+  ];
+
+  for (const markup of cases) {
+    assert.match(
+      stripHyperlinkTargets(markup),
+      /https?:\/\//,
+      `remote reference must survive stripping: ${markup}`,
+    );
+  }
+});
+
+test("stripping is confined to the href value of an anchor", () => {
+  const markup =
+    '<a href="https://transitops.co/" data-x="https://evil.example">t</a>';
+
+  const stripped = stripHyperlinkTargets(markup);
+
+  assert.match(
+    stripped,
+    /https:\/\/evil\.example/,
+    "other attributes are untouched",
+  );
 });

@@ -28,6 +28,9 @@ export const STAGE_LABELS =
     building: "Building",
   });
 
+/** Id of the paragraph explaining why the picker is unavailable. */
+export const UNSUPPORTED_REASON_ID = "unsupported-reason";
+
 const COUNT_FORMAT = new Intl.NumberFormat("en-US");
 const MS_FORMAT = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
 
@@ -59,14 +62,6 @@ function el(doc, tag, className, text) {
   if (className) node.className = className;
   if (text != null) node.textContent = text;
   return node;
-}
-
-/** @param {DocLike} doc */
-function renderResetButton(doc) {
-  const button = el(doc, "button", "btn btn-secondary reset-feed", "Reset feed");
-  button.setAttribute("id", "reset-feed");
-  button.setAttribute("type", "button");
-  return button;
 }
 
 /** @param {PipelineErrorPayload} error */
@@ -115,9 +110,13 @@ export function renderDiagnostics(doc, diagnostics) {
   }
 
   const labels = ["Severity", "Code", "Entity", "Message"];
-  const table = el(doc, "table", "table diagnostics");
+  const table = el(doc, "table", "table stack-table diagnostics");
   const headRow = el(doc, "tr");
-  for (const label of labels) headRow.appendChild(el(doc, "th", null, label));
+  for (const label of labels) {
+    const header = el(doc, "th", null, label);
+    header.setAttribute("scope", "col");
+    headRow.appendChild(header);
+  }
   const thead = el(doc, "thead");
   thead.appendChild(headRow);
   table.appendChild(thead);
@@ -202,11 +201,16 @@ export function renderDiagnosticOverview(doc, summary) {
 
   if (summary.stationCount === 0) {
     root.appendChild(
-      el(doc, "p", "empty-note", "No pathway stations are available to summarize."),
+      el(
+        doc,
+        "p",
+        "empty-note",
+        "No pathway stations are available to summarize.",
+      ),
     );
   } else {
     const labels = ["Station", "Errors", "Warnings", "Status"];
-    const table = el(doc, "table", "table diagnostic-stations");
+    const table = el(doc, "table", "table stack-table diagnostic-stations");
     const headRow = el(doc, "tr");
     for (const label of labels) {
       const header = el(
@@ -287,7 +291,9 @@ export function renderDiagnosticOverview(doc, summary) {
 
   if (summary.unassignedDiagnostics.length > 0) {
     const group = el(doc, "section", "diagnostic-group diagnostic-unassigned");
-    group.appendChild(el(doc, "h4", "diagnostic-group-title", "Feed-level diagnostics"));
+    group.appendChild(
+      el(doc, "h4", "diagnostic-group-title", "Feed-level diagnostics"),
+    );
     group.appendChild(
       el(
         doc,
@@ -311,6 +317,12 @@ export function renderDiagnosticOverview(doc, summary) {
 export function renderProblem(doc, error) {
   const outcome = classifyOutcome(error);
   const root = el(doc, "div", `problem state-${outcome}`);
+
+  // Severity is spelled out as well as encoded in the rule color, so the two
+  // states do not differ by color alone.
+  root.appendChild(
+    el(doc, "p", "problem-kicker", outcome === "partial" ? "Warning" : "Error"),
+  );
 
   const title = el(
     doc,
@@ -342,19 +354,23 @@ export function renderProblem(doc, error) {
  */
 export function renderUnsupported(doc, reason) {
   const root = el(doc, "div", "problem state-unsupported");
+  root.appendChild(el(doc, "p", "problem-kicker", "Unavailable"));
   const title = el(doc, "h2", "problem-title", "Browser not supported");
   title.setAttribute("tabindex", "-1");
   root.appendChild(title);
-  root.appendChild(
-    el(
-      doc,
-      "p",
-      "problem-message",
-      reason === "worker"
-        ? "Web workers are unavailable in this browser, so the feed cannot be processed."
-        : "This browser cannot decompress GTFS archives.",
-    ),
+  const message = el(
+    doc,
+    "p",
+    "problem-message",
+    reason === "worker"
+      ? "Web workers are unavailable in this browser, so the feed cannot be processed."
+      : "This browser cannot decompress GTFS archives.",
   );
+  // The picker is permanently unavailable in this state. The choose button
+  // points here through aria-describedby so the reason is announced rather
+  // than leaving a control that does nothing and never says why.
+  message.setAttribute("id", UNSUPPORTED_REASON_ID);
+  root.appendChild(message);
   root.appendChild(
     el(
       doc,
@@ -362,6 +378,29 @@ export function renderUnsupported(doc, reason) {
       "problem-recovery",
       "Requires Chromium 80+, Firefox 113+, or Safari 16.4+ (DecompressionStream with deflate-raw).",
     ),
+  );
+  return root;
+}
+
+/**
+ * Cancelling used to clear the screen and say nothing, leaving no trace that
+ * the action took effect.
+ *
+ * @param {DocLike} doc
+ * @param {string} fileName
+ * @returns {NodeLike}
+ */
+export function renderCancelled(doc, fileName) {
+  const root = el(doc, "div", "problem state-cancelled");
+  root.appendChild(el(doc, "p", "problem-kicker", "Cancelled"));
+  const title = el(doc, "h2", "problem-title", "Load cancelled");
+  title.setAttribute("tabindex", "-1");
+  root.appendChild(title);
+  root.appendChild(
+    el(doc, "p", "problem-message", `${fileName} was not loaded.`),
+  );
+  root.appendChild(
+    el(doc, "p", "problem-recovery", "Choose a feed to start again."),
   );
   return root;
 }
@@ -375,6 +414,7 @@ export function renderUnsupported(doc, reason) {
  */
 export function renderStepper(doc, currentStage, done, total) {
   const list = el(doc, "ol", "stepper");
+  list.setAttribute("aria-label", "Pipeline stages");
   const activeIndex =
     currentStage == null ? STAGES.length : STAGES.indexOf(currentStage);
 
@@ -391,12 +431,14 @@ export function renderStepper(doc, currentStage, done, total) {
     item.appendChild(marker);
     item.appendChild(el(doc, "span", "stepper-label", STAGE_LABELS[stage]));
     if (i === activeIndex && total != null) {
+      // A bare "2 of 6" beside a stage name reads as a row count. The progress
+      // is over pipeline stages, so the unit is named.
       item.appendChild(
         el(
           doc,
           "span",
           "stepper-count num",
-          `${COUNT_FORMAT.format(done ?? 0)} of ${COUNT_FORMAT.format(total)}`,
+          `Step ${COUNT_FORMAT.format(done ?? 0)} of ${COUNT_FORMAT.format(total)}`,
         ),
       );
     }
@@ -409,11 +451,14 @@ export function renderStepper(doc, currentStage, done, total) {
  * @param {DocLike} doc
  * @param {string} label
  * @param {NodeLike} value
+ * @param {string} [className] modifier for the row
  * @returns {NodeLike}
  */
-function measureRow(doc, label, value) {
-  const row = el(doc, "tr");
-  row.appendChild(el(doc, "td", null, label));
+function measureRow(doc, label, value, className) {
+  const row = el(doc, "tr", className);
+  const head = el(doc, "th", "measure-label", label);
+  head.setAttribute("scope", "row");
+  row.appendChild(head);
   const cell = el(doc, "td", "num");
   cell.appendChild(value);
   row.appendChild(cell);
@@ -472,7 +517,7 @@ export function renderStations(doc, stations) {
   }
 
   const labels = ["Station", "ID", "Pathways"];
-  const table = el(doc, "table", "table stations");
+  const table = el(doc, "table", "table stack-table stations");
   const headRow = el(doc, "tr");
   for (const label of labels) {
     const header = el(doc, "th", label === "Pathways" ? "num" : null, label);
@@ -514,7 +559,6 @@ export function renderStationDetail(doc, report) {
   const back = el(doc, "a", "back-link", "All stations");
   back.setAttribute("href", "#stations");
   root.appendChild(back);
-  root.appendChild(renderResetButton(doc));
 
   const head = el(doc, "div", "panel-head");
   const title = el(doc, "h2", "panel-title", report.station.name);
@@ -532,7 +576,9 @@ export function renderStationDetail(doc, report) {
       `${COUNT_FORMAT.format(report.reachableRouteCount)} of ${COUNT_FORMAT.format(report.routeCount)}`,
     ),
   );
-  summary.appendChild(el(doc, "span", null, " entrance-to-platform routes reachable"));
+  summary.appendChild(
+    el(doc, "span", null, " entrance-to-platform routes reachable"),
+  );
   summary.appendChild(el(doc, "span", "panel-meta-sep", "·"));
   summary.appendChild(
     el(
@@ -572,7 +618,7 @@ export function renderStationDetail(doc, report) {
       "Step-free",
       "Instructions",
     ];
-    const table = el(doc, "table", "table routes");
+    const table = el(doc, "table", "table stack-table routes");
     const headRow = el(doc, "tr");
     for (const label of labels) {
       const header = el(
@@ -594,11 +640,48 @@ export function renderStationDetail(doc, report) {
       const reachable = route.status === "reachable" && route.itinerary;
       const cells = [
         el(doc, "td", null, route.platform.name),
-        el(doc, "td", reachable ? "route-status status-pass" : "route-status status-fail", reachable ? "Reachable" : "No path"),
-        el(doc, "td", "num", reachable ? formatDuration(route.itinerary.durationSeconds) : "—"),
-        el(doc, "td", "num", reachable ? `${MS_FORMAT.format(route.itinerary.distanceMeters)} m` : "—"),
-        el(doc, "td", "num", reachable ? MS_FORMAT.format(route.itinerary.generalizedCost) : "—"),
-        el(doc, "td", route.stepFreeItinerary ? "status-pass" : "status-fail", reachable ? route.stepFreeItinerary ? "Available" : "Unavailable" : "—"),
+        el(
+          doc,
+          "td",
+          reachable ? "route-status status-pass" : "route-status status-fail",
+          reachable ? "Reachable" : "No path",
+        ),
+        el(
+          doc,
+          "td",
+          "num",
+          reachable ? formatDuration(route.itinerary.durationSeconds) : "—",
+        ),
+        el(
+          doc,
+          "td",
+          "num",
+          reachable
+            ? `${MS_FORMAT.format(route.itinerary.distanceMeters)} m`
+            : "—",
+        ),
+        el(
+          doc,
+          "td",
+          "num",
+          reachable ? MS_FORMAT.format(route.itinerary.generalizedCost) : "—",
+        ),
+        // Unreachable platforms have no step-free answer to give, so the em
+        // dash stays unstyled rather than being painted as a failure.
+        el(
+          doc,
+          "td",
+          reachable
+            ? route.stepFreeItinerary
+              ? "status-pass"
+              : "status-fail"
+            : null,
+          reachable
+            ? route.stepFreeItinerary
+              ? "Available"
+              : "Unavailable"
+            : "—",
+        ),
         el(doc, "td", null),
       ];
       if (reachable) {
@@ -614,10 +697,22 @@ export function renderStationDetail(doc, report) {
         const steps = el(doc, "ol", "route-steps");
         for (const step of route.itinerary.steps) {
           const item = el(doc, "li", null);
-          item.appendChild(el(doc, "span", "route-direction", formatDirection(step.relativeDirection)));
+          item.appendChild(
+            el(
+              doc,
+              "span",
+              "route-direction",
+              formatDirection(step.relativeDirection),
+            ),
+          );
           item.appendChild(el(doc, "span", null, step.streetName));
           item.appendChild(
-            el(doc, "span", "num route-step-distance", `${MS_FORMAT.format(step.distanceMeters)} m`),
+            el(
+              doc,
+              "span",
+              "num route-step-distance",
+              `${MS_FORMAT.format(step.distanceMeters)} m`,
+            ),
           );
           steps.appendChild(item);
         }
@@ -642,22 +737,61 @@ export function renderStationDetail(doc, report) {
   return root;
 }
 
-/** @param {DocLike} doc @param {string} stationName */
-export function renderStationLoading(doc, stationName) {
+/**
+ * Shell shared by the station loading, error, and detail states: back link,
+ * reset control, and the focusable station heading.
+ *
+ * @param {DocLike} doc
+ * @param {string} stationName
+ * @returns {NodeLike}
+ */
+function stationShell(doc, stationName) {
   const root = el(doc, "section", "panel station-detail");
   const back = el(doc, "a", "back-link", "All stations");
   back.setAttribute("href", "#stations");
   root.appendChild(back);
-  root.appendChild(renderResetButton(doc));
-  root.appendChild(el(doc, "h2", "panel-title", stationName));
+  const title = el(doc, "h2", "panel-title", stationName);
+  // focusHeading() targets .panel-title; without this the call silently does
+  // nothing and focus falls to the body on every station navigation.
+  title.setAttribute("tabindex", "-1");
+  root.appendChild(title);
+  return root;
+}
+
+/** @param {DocLike} doc @param {string} stationName */
+export function renderStationLoading(doc, stationName) {
+  const root = stationShell(doc, stationName);
   root.appendChild(
+    el(doc, "p", "empty-note", "Building entrance-to-platform routes…"),
+  );
+  return root;
+}
+
+/**
+ * The failed report used to re-render the loading shell and append the error
+ * beneath it, leaving "Building…" and "Could not build" on screen together.
+ *
+ * @param {DocLike} doc
+ * @param {string} stationName
+ * @param {string} message
+ * @returns {NodeLike}
+ */
+export function renderStationProblem(doc, stationName, message) {
+  const root = stationShell(doc, stationName);
+  const problem = el(doc, "div", "problem state-error");
+  problem.appendChild(el(doc, "p", "problem-kicker", "Error"));
+  problem.appendChild(
+    el(doc, "p", "problem-message", `Could not build routes: ${message}`),
+  );
+  problem.appendChild(
     el(
       doc,
       "p",
-      "empty-note",
-      "Building entrance-to-platform routes…",
+      "problem-recovery",
+      "Return to all stations, or reset the feed and load it again.",
     ),
   );
+  root.appendChild(problem);
   return root;
 }
 
@@ -667,7 +801,9 @@ function initTabs(root) {
     root.querySelectorAll(/** @type {"button"} */ (".tab[role=tab]")),
   );
   const panels = Array.from(
-    root.querySelectorAll(/** @type {"section"} */ (".tab-panel[role=tabpanel]")),
+    root.querySelectorAll(
+      /** @type {"section"} */ (".tab-panel[role=tabpanel]"),
+    ),
   );
 
   /** @param {number} index @param {boolean} focus */
@@ -704,48 +840,51 @@ function initTabs(root) {
 /**
  * @param {DocLike} doc
  * @param {PipelineSummary} summaryData
- * @param {string} fileName
  * @returns {NodeLike}
  */
-export function renderSummaryPanel(doc, summaryData, fileName) {
+export function renderSummaryPanel(doc, summaryData) {
   const root = el(doc, "section", "panel");
 
-  const head = el(doc, "div", "panel-head");
-  const title = el(doc, "h2", "panel-title", "Feed loaded");
-  title.setAttribute("tabindex", "-1");
-  head.appendChild(title);
-  const meta = el(doc, "p", "panel-meta");
-  meta.appendChild(el(doc, "span", "panel-file", fileName));
-  meta.appendChild(el(doc, "span", "panel-meta-sep", "·"));
-  meta.appendChild(renderBytes(doc, summaryData.archiveBytes));
-  head.appendChild(meta);
-  head.appendChild(renderResetButton(doc));
-  root.appendChild(head);
+  // No panel head: the feed's name, size, and reset control are in the
+  // masthead, where they stay put when a station replaces this panel.
 
-  const grid = el(doc, "div", "panel-grid");
+  // Members is a real table; Rows/Bytes/Timings are three lists of the same
+  // shape. Splitting them 7fr/5fr gave the shortest block the widest column
+  // and left a column of dead space beside a run of stacked measures. The
+  // table gets its own row, and the three measure lists become small
+  // multiples in one uniform grid.
+  const grid = el(doc, "div", "stats");
 
-  const membersCol = el(doc, "section", "panel-col");
+  const membersCol = el(doc, "section", "panel-block stats-members");
   membersCol.appendChild(el(doc, "h3", "panel-col-title", "Members"));
-  const membersTable = el(doc, "table", "table members");
+  const memberLabels = ["File", "Role", "Compressed", "Uncompressed"];
+  const membersTable = el(doc, "table", "table stack-table members");
   const membersHead = el(doc, "tr");
-  membersHead.appendChild(el(doc, "th", null, "File"));
-  membersHead.appendChild(el(doc, "th", null, "Role"));
-  membersHead.appendChild(el(doc, "th", "num", "Compressed"));
-  membersHead.appendChild(el(doc, "th", "num", "Uncompressed"));
+  memberLabels.forEach((label, index) => {
+    const header = el(doc, "th", index >= 2 ? "num" : null, label);
+    header.setAttribute("scope", "col");
+    membersHead.appendChild(header);
+  });
   const membersHeadWrap = el(doc, "thead");
   membersHeadWrap.appendChild(membersHead);
   membersTable.appendChild(membersHeadWrap);
   const membersBody = el(doc, "tbody");
   for (const member of summaryData.members) {
     const row = el(doc, "tr");
-    row.appendChild(el(doc, "td", "cell-file", member.name));
-    row.appendChild(el(doc, "td", null, member.role));
     const compressed = el(doc, "td", "num");
     compressed.appendChild(renderBytes(doc, member.compressedBytes));
-    row.appendChild(compressed);
     const uncompressed = el(doc, "td", "num");
     uncompressed.appendChild(renderBytes(doc, member.uncompressedBytes));
-    row.appendChild(uncompressed);
+    const cells = [
+      el(doc, "td", "cell-file", member.name),
+      el(doc, "td", null, member.role),
+      compressed,
+      uncompressed,
+    ];
+    cells.forEach((cell, index) => {
+      cell.setAttribute("data-label", memberLabels[index]);
+      row.appendChild(cell);
+    });
     membersBody.appendChild(row);
   }
   membersTable.appendChild(membersBody);
@@ -754,7 +893,7 @@ export function renderSummaryPanel(doc, summaryData, fileName) {
   membersCol.appendChild(membersWrap);
   grid.appendChild(membersCol);
 
-  const numbersCol = el(doc, "section", "panel-col");
+  const numbersCol = el(doc, "div", "stats-measures");
 
   const rowsBlock = el(doc, "section", "panel-block");
   rowsBlock.appendChild(el(doc, "h3", "panel-col-title", "Rows"));
@@ -763,14 +902,14 @@ export function renderSummaryPanel(doc, summaryData, fileName) {
   rowsBody.appendChild(
     measureRow(
       doc,
-      "stops",
+      "Stops",
       el(doc, "span", "num", COUNT_FORMAT.format(summaryData.rowCounts.stops)),
     ),
   );
   rowsBody.appendChild(
     measureRow(
       doc,
-      "pathways",
+      "Pathways",
       el(
         doc,
         "span",
@@ -782,7 +921,7 @@ export function renderSummaryPanel(doc, summaryData, fileName) {
   rowsBody.appendChild(
     measureRow(
       doc,
-      "levels",
+      "Levels",
       el(doc, "span", "num", COUNT_FORMAT.format(summaryData.rowCounts.levels)),
     ),
   );
@@ -832,10 +971,12 @@ export function renderSummaryPanel(doc, summaryData, fileName) {
     );
   }
   timingsBody.appendChild(
+    // The sum of the six stages above, not a seventh stage.
     measureRow(
       doc,
       "Total",
       renderMeasure(doc, summaryData.timings.total, "ms"),
+      "is-total",
     ),
   );
   timingsTable.appendChild(timingsBody);
@@ -894,13 +1035,24 @@ function initPage(doc) {
   const chooseButton = /** @type {HTMLButtonElement} */ (
     doc.getElementById("choose-feed")
   );
+  const feedContext = /** @type {HTMLElement} */ (
+    doc.getElementById("feed-context")
+  );
+  const feedContextName = /** @type {HTMLElement} */ (
+    doc.getElementById("feed-context-name")
+  );
+  const feedContextSize = /** @type {HTMLElement} */ (
+    doc.getElementById("feed-context-size")
+  );
+  const resetButton = /** @type {HTMLButtonElement} */ (
+    doc.getElementById("reset-feed")
+  );
 
   let generation = 0;
   let sessionId = /** @type {string | null} */ (null);
   let blocked = false;
   /** @type {PipelineSummary | null} */
   let loadedSummary = null;
-  let loadedFileName = "";
   /** @type {Map<string, StationReport>} */
   const stationReports = new Map();
   let reportGeneration = 0;
@@ -932,9 +1084,22 @@ function initPage(doc) {
     panelRegion.appendChild(/** @type {any} */ (panel));
   }
 
-  function disablePicker() {
+  /**
+   * @param {string} [reasonId] id of the element saying why the picker is
+   *   unavailable. When given the button keeps its place in the tab order and
+   *   carries aria-disabled, so the reason is announced instead of the control
+   *   dropping out of the accessibility tree. A load in flight passes nothing
+   *   and uses the real `disabled` property: that block is transient and the
+   *   cancel control beside it explains itself.
+   */
+  function disablePicker(reasonId) {
     blocked = true;
-    chooseButton.disabled = true;
+    if (reasonId) {
+      chooseButton.setAttribute("aria-disabled", "true");
+      chooseButton.setAttribute("aria-describedby", `drop-spec ${reasonId}`);
+    } else {
+      chooseButton.disabled = true;
+    }
     dropTarget.classList.add("is-disabled");
     dropTarget.setAttribute("aria-disabled", "true");
   }
@@ -942,6 +1107,8 @@ function initPage(doc) {
   function enablePicker() {
     blocked = false;
     chooseButton.disabled = false;
+    chooseButton.removeAttribute("aria-disabled");
+    chooseButton.setAttribute("aria-describedby", "drop-spec");
     dropTarget.classList.remove("is-disabled");
     dropTarget.setAttribute("aria-disabled", "false");
   }
@@ -958,24 +1125,38 @@ function initPage(doc) {
     const previous = sessionId;
     sessionId = null;
     loadedSummary = null;
-    loadedFileName = "";
     stationReports.clear();
     reportGeneration += 1;
     if (previous) client.release(previous).catch(() => {});
     reset(panelRegion);
+    clearState();
+    setFeedContext(null);
     setPickerVisible(true);
     if (window.location.hash) window.location.hash = "";
     announce("Feed reset. Choose a GTFS .zip.");
-    dropTarget.focus();
+    // The drop zone is no longer a focusable widget — the choose button is the
+    // picker's keyboard entry point.
+    chooseButton.focus();
   }
 
-  /** @param {NodeLike} panel */
-  function initPanelActions(panel) {
-    const root = /** @type {HTMLElement} */ (/** @type {unknown} */ (panel));
-    const resetButton = /** @type {HTMLButtonElement | null} */ (
-      root.querySelector("#reset-feed")
+  /**
+   * @param {string | null} fileName
+   * @param {number} [archiveBytes]
+   */
+  function setFeedContext(fileName, archiveBytes) {
+    if (fileName == null) {
+      feedContext.hidden = true;
+      feedContextName.textContent = "";
+      feedContextSize.textContent = "";
+      return;
+    }
+    // textContent, never markup: the name comes from a user-chosen file.
+    feedContextName.textContent = fileName;
+    reset(feedContextSize);
+    feedContextSize.appendChild(
+      /** @type {any} */ (renderBytes(doc, archiveBytes ?? 0)),
     );
-    if (resetButton) resetButton.addEventListener("click", resetFeed);
+    feedContext.hidden = false;
   }
 
   function stationIdFromHash() {
@@ -990,17 +1171,25 @@ function initPage(doc) {
 
   function renderSummary() {
     if (!loadedSummary) return;
-    const panel = renderSummaryPanel(doc, loadedSummary, loadedFileName);
+    const panel = renderSummaryPanel(doc, loadedSummary);
     setPanel(panel);
-    initTabs(/** @type {HTMLElement} */ (/** @type {unknown} */ (panel)));
-    initPanelActions(panel);
-    focusHeading(panel);
+    const root = /** @type {HTMLElement} */ (/** @type {unknown} */ (panel));
+    initTabs(root);
+    // The panel no longer opens with a heading, so focus lands on the selected
+    // tab — the control for the content that just arrived. The feed's name is
+    // carried by the live-region announcement and by the masthead.
+    const selected = /** @type {HTMLElement | null} */ (
+      root.querySelector('.tab[aria-selected="true"]')
+    );
+    if (selected) selected.focus();
   }
 
   /** @param {string} stationId */
   function renderStation(stationId) {
     if (!loadedSummary || !sessionId) return;
-    const station = loadedSummary.stations.find((item) => item.id === stationId);
+    const station = loadedSummary.stations.find(
+      (item) => item.id === stationId,
+    );
     if (!station) {
       renderSummary();
       return;
@@ -1010,7 +1199,6 @@ function initPage(doc) {
     if (cached) {
       const panel = renderStationDetail(doc, cached);
       setPanel(panel);
-      initPanelActions(panel);
       focusHeading(panel);
       return;
     }
@@ -1018,29 +1206,25 @@ function initPage(doc) {
     const token = ++reportGeneration;
     const loading = renderStationLoading(doc, station.name);
     setPanel(loading);
-    initPanelActions(loading);
     focusHeading(loading);
     announce(`Building routes for ${station.name}.`);
     client
       .stationReport(sessionId, stationId)
       .then((report) => {
-        if (token !== reportGeneration || stationIdFromHash() !== stationId) return;
+        if (token !== reportGeneration || stationIdFromHash() !== stationId)
+          return;
         stationReports.set(stationId, report);
         const panel = renderStationDetail(doc, report);
         setPanel(panel);
-        initPanelActions(panel);
         announce(`Showing entrance-to-platform routes for ${station.name}.`);
         focusHeading(panel);
       })
       .catch((/** @type {unknown} */ err) => {
-        if (token !== reportGeneration || stationIdFromHash() !== stationId) return;
+        if (token !== reportGeneration || stationIdFromHash() !== stationId)
+          return;
         const message = err instanceof Error ? err.message : String(err);
-        const panel = renderStationLoading(doc, station.name);
-        panel.appendChild(
-          el(doc, "p", "problem-message", `Could not build routes: ${message}`),
-        );
+        const panel = renderStationProblem(doc, station.name, message);
         setPanel(panel);
-        initPanelActions(panel);
         announce(`Could not build routes for ${station.name}.`);
         focusHeading(panel);
       });
@@ -1068,6 +1252,9 @@ function initPage(doc) {
     cancelButton.setAttribute("type", "button");
     cancelButton.addEventListener("click", () => {
       announce("Cancelling load.");
+      // Acknowledge the click in the label, not only by going inert, so the
+      // press does not read as having been ignored.
+      cancelButton.textContent = "Cancelling…";
       cancelButton.setAttribute("disabled", "");
       client.cancel(sessionId ?? "").catch(() => {});
     });
@@ -1075,6 +1262,7 @@ function initPage(doc) {
     root.appendChild(stepperHost);
     root.appendChild(cancelButton);
     setState(/** @type {any} */ (root));
+    stateRegion.setAttribute("aria-busy", "true");
     announce(`Loading ${file.name}.`);
 
     client
@@ -1087,22 +1275,25 @@ function initPage(doc) {
       })
       .then((summaryData) => {
         if (gen !== generation) return;
+        stateRegion.setAttribute("aria-busy", "false");
         enablePicker();
         const previous = sessionId;
         sessionId = summaryData.sessionId;
         if (previous) client.release(previous).catch(() => {});
         loadedSummary = summaryData;
-        loadedFileName = file.name;
+        setFeedContext(file.name, summaryData.archiveBytes);
         stationReports.clear();
         reportGeneration += 1;
         clearState();
         setPickerVisible(false);
-        if (window.location.hash !== "#stations") window.location.hash = "stations";
+        if (window.location.hash !== "#stations")
+          window.location.hash = "stations";
         else renderSummary();
         announce(`Loaded ${file.name}. Confirmation below.`);
       })
       .catch((/** @type {unknown} */ err) => {
         if (gen !== generation) return;
+        stateRegion.setAttribute("aria-busy", "false");
         /** @type {PipelineErrorPayload} */
         const payload =
           err && typeof err === "object" && "code" in err
@@ -1110,8 +1301,12 @@ function initPage(doc) {
             : { code: "internal_error", message: String(err), detail: null };
         if (payload.code === "pipeline_cancelled") {
           enablePicker();
-          clearState();
+          // Cancelling used to blank the region and move focus nowhere, so the
+          // only evidence the button worked was the stepper disappearing.
+          const cancelled = renderCancelled(doc, file.name);
+          setState(/** @type {any} */ (cancelled));
           announce("Load cancelled.");
+          focusHeading(cancelled);
           return;
         }
         enablePicker();
@@ -1141,18 +1336,15 @@ function initPage(doc) {
     if (file) startLoad(file);
   });
 
+  // Click-anywhere is a pointer convenience only. The zone is no longer
+  // role="button" with a tabindex: that nested a real <button> inside a
+  // widget, which is invalid, produced two tab stops for one action, and made
+  // the zone announce itself as "Drop a GTFS .zip here or". Keyboard users
+  // reach the picker through #choose-feed.
   dropTarget.addEventListener("click", (event) => {
     const target = /** @type {Element | null} */ (event.target);
     if (target && target.closest("button")) return;
     pickFile();
-  });
-
-  dropTarget.addEventListener("keydown", (event) => {
-    const key = /** @type {KeyboardEvent} */ (event).key;
-    if (key === "Enter" || key === " ") {
-      event.preventDefault();
-      pickFile();
-    }
   });
 
   for (const type of ["dragenter", "dragover"]) {
@@ -1177,6 +1369,8 @@ function initPage(doc) {
     if (file) startLoad(file);
   });
 
+  resetButton.addEventListener("click", resetFeed);
+
   window.addEventListener("hashchange", renderLocation);
 
   client
@@ -1192,7 +1386,7 @@ function initPage(doc) {
     .catch(() => {
       const node = renderUnsupported(doc, "worker");
       setState(/** @type {any} */ (node));
-      disablePicker();
+      disablePicker(UNSUPPORTED_REASON_ID);
       announce("This browser is not supported.");
     });
 }
