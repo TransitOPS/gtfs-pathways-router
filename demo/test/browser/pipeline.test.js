@@ -117,6 +117,7 @@ test("file-input load renders confirmation panel", async ({ page }) => {
     page.getByRole("tabpanel", { name: "Diagnostics" }),
   ).toBeVisible();
   await expect(page.locator(".panel-diag")).toBeVisible();
+  await expect(page.locator(".diagnostic-counts")).toContainText("1 clean");
   await page.getByRole("tab", { name: "Diagnostics" }).press("ArrowRight");
   await expect(page.getByRole("tab", { name: "Stats" })).toBeFocused();
   await expect(page.getByRole("tabpanel", { name: "Stats" })).toBeVisible();
@@ -131,6 +132,10 @@ test("file-input load renders confirmation panel", async ({ page }) => {
   await expect(page.locator(".routes")).toContainText("Reachable");
   await expect(page.locator(".routes")).toContainText("No path");
   await expect(page.getByText("1 instructions")).toBeVisible();
+
+  await page.getByRole("button", { name: "Reset feed" }).click();
+  await expect(page.locator("#picker")).toBeVisible();
+  await expect(page.locator("#panel .panel")).toHaveCount(0);
 });
 
 test("drag-and-drop load renders confirmation panel", async ({ page }) => {

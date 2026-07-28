@@ -41,6 +41,9 @@ test("well-formed archive returns summary with correct rowCounts and members", a
     { id: "A", name: "Entrance A", pathwayCount: 1 },
     { id: "B", name: "Platform B", pathwayCount: 1 },
   ]);
+  assert.equal(summary.diagnosticSummary.cleanStationCount, 2);
+  assert.equal(summary.diagnosticSummary.errorStationCount, 0);
+  assert.equal(summary.diagnosticSummary.warningStationCount, 0);
 
   assert.equal(summary.members.length, 3);
   const roles = summary.members.map((m) => m.role).sort();

@@ -62,12 +62,30 @@
  *   stepFreeRouteCount: number,
  * }>} StationReport
  *
+ * @typedef {Readonly<StationInfo & {
+ *   errorCount: number,
+ *   warningCount: number,
+ *   diagnostics: ReadonlyArray<Diagnostic>,
+ * }>} StationDiagnosticSummary
+ *
+ * @typedef {Readonly<{
+ *   stationCount: number,
+ *   cleanStationCount: number,
+ *   warningStationCount: number,
+ *   errorStationCount: number,
+ *   unassignedErrorCount: number,
+ *   unassignedWarningCount: number,
+ *   stations: ReadonlyArray<StationDiagnosticSummary>,
+ *   unassignedDiagnostics: ReadonlyArray<Diagnostic>,
+ * }>} DiagnosticSummary
+ *
  * @typedef {Readonly<{
  *   sessionId: string,
  *   archiveBytes: number,
  *   members: ReadonlyArray<MemberInfo>,
  *   rowCounts: Readonly<{ stops: number, pathways: number, levels: number }>,
  *   stations: ReadonlyArray<StationInfo>,
+ *   diagnosticSummary: DiagnosticSummary,
  *   diagnostics: ReadonlyArray<Diagnostic>,
  *   timings: Readonly<Record<PipelineStage | "total", number>>,
  *   bytes: Readonly<{

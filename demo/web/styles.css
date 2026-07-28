@@ -429,6 +429,11 @@ body {
   overflow-wrap: anywhere;
 }
 
+.reset-feed {
+  justify-self: start;
+  margin-block-start: var(--space-2);
+}
+
 .panel-grid {
   display: grid;
   gap: var(--space-6);
@@ -641,6 +646,48 @@ body {
 
 .status-fail {
   color: var(--danger);
+}
+
+.status-warning {
+  color: var(--warn);
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.diagnostic-overview,
+.diagnostic-groups,
+.diagnostic-group {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.diagnostic-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: 14px;
+}
+
+.diagnostic-groups {
+  padding-block-start: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+.diagnostic-group {
+  padding-block-start: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+.diagnostic-group-title {
+  margin: 0;
+  font-size: 15px;
+}
+
+.diagnostic-group-meta {
+  margin: calc(-1 * var(--space-2)) 0 0;
+  color: var(--ink-soft);
+  font-size: 13px;
 }
 
 .route-details {

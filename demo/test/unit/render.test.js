@@ -4,6 +4,7 @@ import {
   STAGES,
   classifyOutcome,
   renderBytes,
+  renderDiagnosticOverview,
   renderDiagnostics,
   renderProblem,
   renderStationDetail,
@@ -132,6 +133,25 @@ function summary(overrides = {}) {
     ],
     rowCounts: { stops: 2, pathways: 1, levels: 0 },
     stations: [{ id: "A", name: "Entrance A", pathwayCount: 1 }],
+    diagnosticSummary: {
+      stationCount: 1,
+      cleanStationCount: 1,
+      warningStationCount: 0,
+      errorStationCount: 0,
+      unassignedErrorCount: 0,
+      unassignedWarningCount: 0,
+      stations: [
+        {
+          id: "A",
+          name: "Entrance A",
+          pathwayCount: 1,
+          errorCount: 0,
+          warningCount: 0,
+          diagnostics: [],
+        },
+      ],
+      unassignedDiagnostics: [],
+    },
     diagnostics: [],
     timings: {
       "reading-directory": 1.2,
@@ -151,6 +171,44 @@ test("zero diagnostics renders the empty-diagnostics message, not an empty table
   const el = renderDiagnostics(makeDoc(), []);
   assert.equal(findAll(el, "TABLE").length, 0);
   assert.match(el.textContent, /no diagnostics/i);
+});
+
+test("diagnostics overview shows station status first, then station groups", () => {
+  const el = renderDiagnosticOverview(makeDoc(), {
+    stationCount: 2,
+    cleanStationCount: 1,
+    warningStationCount: 0,
+    errorStationCount: 1,
+    unassignedErrorCount: 0,
+    unassignedWarningCount: 1,
+    stations: [
+      {
+        id: "A",
+        name: "Affected <station>",
+        pathwayCount: 1,
+        errorCount: 1,
+        warningCount: 1,
+        diagnostics: [diagnostic(), diagnostic({ severity: "warning" })],
+      },
+      {
+        id: "B",
+        name: "Clean station",
+        pathwayCount: 1,
+        errorCount: 0,
+        warningCount: 0,
+        diagnostics: [],
+      },
+    ],
+    unassignedDiagnostics: [diagnostic({ entityType: "feed", entityId: null })],
+  });
+
+  assert.equal(findAll(el, "SCRIPT").length, 0);
+  assert.match(el.textContent, /1 clean/);
+  assert.match(el.textContent, /1 with errors/);
+  assert.match(el.textContent, /Affected <station>/);
+  assert.match(el.textContent, /Diagnostics by station/);
+  assert.match(el.textContent, /Feed-level diagnostics/);
+  assert.equal(findAll(el, "TABLE").length, 3);
 });
 
 test("a diagnostic message containing <script> stays literal text and creates no element", () => {

@@ -61,6 +61,14 @@ function el(doc, tag, className, text) {
   return node;
 }
 
+/** @param {DocLike} doc */
+function renderResetButton(doc) {
+  const button = el(doc, "button", "btn btn-secondary reset-feed", "Reset feed");
+  button.setAttribute("id", "reset-feed");
+  button.setAttribute("type", "button");
+  return button;
+}
+
 /** @param {PipelineErrorPayload} error */
 export function classifyOutcome(error) {
   return error.code === "feed_no_pathways" ? "partial" : "error";
@@ -143,6 +151,156 @@ export function renderDiagnostics(doc, diagnostics) {
   }
   table.appendChild(tbody);
   return table;
+}
+
+/**
+ * @param {DocLike} doc
+ * @param {import("./contracts.js").DiagnosticSummary} summary
+ * @returns {NodeLike}
+ */
+export function renderDiagnosticOverview(doc, summary) {
+  const root = el(doc, "div", "diagnostic-overview");
+  const counts = el(doc, "p", "diagnostic-counts");
+  counts.appendChild(
+    el(
+      doc,
+      "span",
+      "status-pass",
+      `${COUNT_FORMAT.format(summary.cleanStationCount)} clean`,
+    ),
+  );
+  counts.appendChild(el(doc, "span", "panel-meta-sep", "·"));
+  counts.appendChild(
+    el(
+      doc,
+      "span",
+      "status-warning",
+      `${COUNT_FORMAT.format(summary.warningStationCount)} warnings only`,
+    ),
+  );
+  counts.appendChild(el(doc, "span", "panel-meta-sep", "·"));
+  counts.appendChild(
+    el(
+      doc,
+      "span",
+      "status-fail",
+      `${COUNT_FORMAT.format(summary.errorStationCount)} with errors`,
+    ),
+  );
+  if (summary.unassignedDiagnostics.length > 0) {
+    counts.appendChild(el(doc, "span", "panel-meta-sep", "·"));
+    counts.appendChild(
+      el(
+        doc,
+        "span",
+        null,
+        `${COUNT_FORMAT.format(summary.unassignedDiagnostics.length)} feed-level`,
+      ),
+    );
+  }
+  root.appendChild(counts);
+
+  if (summary.stationCount === 0) {
+    root.appendChild(
+      el(doc, "p", "empty-note", "No pathway stations are available to summarize."),
+    );
+  } else {
+    const labels = ["Station", "Errors", "Warnings", "Status"];
+    const table = el(doc, "table", "table diagnostic-stations");
+    const headRow = el(doc, "tr");
+    for (const label of labels) {
+      const header = el(
+        doc,
+        "th",
+        ["Errors", "Warnings"].includes(label) ? "num" : null,
+        label,
+      );
+      header.setAttribute("scope", "col");
+      headRow.appendChild(header);
+    }
+    const thead = el(doc, "thead");
+    thead.appendChild(headRow);
+    table.appendChild(thead);
+    const tbody = el(doc, "tbody");
+    for (const station of summary.stations) {
+      const row = el(doc, "tr");
+      const link = el(doc, "a", "station-link", station.name);
+      link.setAttribute("href", `#station=${encodeURIComponent(station.id)}`);
+      const status =
+        station.errorCount > 0
+          ? { className: "status-fail", label: "Errors" }
+          : station.warningCount > 0
+            ? { className: "status-warning", label: "Warnings" }
+            : { className: "status-pass", label: "Clean" };
+      const stationCell = el(doc, "td", null);
+      stationCell.appendChild(link);
+      const cells = [
+        stationCell,
+        el(doc, "td", "num", COUNT_FORMAT.format(station.errorCount)),
+        el(doc, "td", "num", COUNT_FORMAT.format(station.warningCount)),
+        el(doc, "td", status.className, status.label),
+      ];
+      cells.forEach((cell, index) => {
+        cell.setAttribute("data-label", labels[index]);
+        row.appendChild(cell);
+      });
+      tbody.appendChild(row);
+    }
+    table.appendChild(tbody);
+    const wrap = el(doc, "div", "table-wrap");
+    wrap.appendChild(table);
+    root.appendChild(wrap);
+  }
+
+  const affectedStations = summary.stations.filter(
+    (station) => station.errorCount > 0 || station.warningCount > 0,
+  );
+  if (affectedStations.length === 0) {
+    root.appendChild(
+      el(doc, "p", "empty-note", "No station-level diagnostics."),
+    );
+  } else {
+    const groups = el(doc, "div", "diagnostic-groups");
+    groups.appendChild(
+      el(doc, "h4", "panel-col-title", "Diagnostics by station"),
+    );
+    for (const station of affectedStations) {
+      const group = el(doc, "section", "diagnostic-group");
+      const title = el(doc, "h5", "diagnostic-group-title");
+      const link = el(doc, "a", "station-link", station.name);
+      link.setAttribute("href", `#station=${encodeURIComponent(station.id)}`);
+      title.appendChild(link);
+      group.appendChild(title);
+      group.appendChild(
+        el(
+          doc,
+          "p",
+          "diagnostic-group-meta",
+          `${COUNT_FORMAT.format(station.errorCount)} errors · ${COUNT_FORMAT.format(station.warningCount)} warnings`,
+        ),
+      );
+      group.appendChild(renderDiagnostics(doc, station.diagnostics));
+      groups.appendChild(group);
+    }
+    root.appendChild(groups);
+  }
+
+  if (summary.unassignedDiagnostics.length > 0) {
+    const group = el(doc, "section", "diagnostic-group diagnostic-unassigned");
+    group.appendChild(el(doc, "h4", "diagnostic-group-title", "Feed-level diagnostics"));
+    group.appendChild(
+      el(
+        doc,
+        "p",
+        "diagnostic-group-meta",
+        `${COUNT_FORMAT.format(summary.unassignedErrorCount)} errors · ${COUNT_FORMAT.format(summary.unassignedWarningCount)} warnings`,
+      ),
+    );
+    group.appendChild(renderDiagnostics(doc, summary.unassignedDiagnostics));
+    root.appendChild(group);
+  }
+
+  return root;
 }
 
 /**
@@ -356,6 +514,7 @@ export function renderStationDetail(doc, report) {
   const back = el(doc, "a", "back-link", "All stations");
   back.setAttribute("href", "#stations");
   root.appendChild(back);
+  root.appendChild(renderResetButton(doc));
 
   const head = el(doc, "div", "panel-head");
   const title = el(doc, "h2", "panel-title", report.station.name);
@@ -489,6 +648,7 @@ export function renderStationLoading(doc, stationName) {
   const back = el(doc, "a", "back-link", "All stations");
   back.setAttribute("href", "#stations");
   root.appendChild(back);
+  root.appendChild(renderResetButton(doc));
   root.appendChild(el(doc, "h2", "panel-title", stationName));
   root.appendChild(
     el(
@@ -559,6 +719,7 @@ export function renderSummaryPanel(doc, summaryData, fileName) {
   meta.appendChild(el(doc, "span", "panel-meta-sep", "·"));
   meta.appendChild(renderBytes(doc, summaryData.archiveBytes));
   head.appendChild(meta);
+  head.appendChild(renderResetButton(doc));
   root.appendChild(head);
 
   const grid = el(doc, "div", "panel-grid");
@@ -692,7 +853,9 @@ export function renderSummaryPanel(doc, summaryData, fileName) {
   stationsBlock.appendChild(stationsWrap);
   const diagBlock = el(doc, "section", "panel-block panel-diag");
   diagBlock.appendChild(el(doc, "h3", "panel-col-title", "Diagnostics"));
-  diagBlock.appendChild(renderDiagnostics(doc, summaryData.diagnostics));
+  diagBlock.appendChild(
+    renderDiagnosticOverview(doc, summaryData.diagnosticSummary),
+  );
 
   root.appendChild(
     renderTabset(doc, [
@@ -721,6 +884,7 @@ function initPage(doc) {
     doc.getElementById("status")
   );
   const panelRegion = /** @type {HTMLElement} */ (doc.getElementById("panel"));
+  const picker = /** @type {HTMLElement} */ (doc.getElementById("picker"));
   const dropTarget = /** @type {HTMLElement} */ (
     doc.getElementById("drop-target")
   );
@@ -757,6 +921,11 @@ function initPage(doc) {
     reset(stateRegion);
   }
 
+  /** @param {boolean} visible */
+  function setPickerVisible(visible) {
+    picker.hidden = !visible;
+  }
+
   /** @param {NodeLike} panel */
   function setPanel(panel) {
     reset(panelRegion);
@@ -785,6 +954,30 @@ function initPage(doc) {
     if (heading) heading.focus();
   }
 
+  function resetFeed() {
+    const previous = sessionId;
+    sessionId = null;
+    loadedSummary = null;
+    loadedFileName = "";
+    stationReports.clear();
+    reportGeneration += 1;
+    if (previous) client.release(previous).catch(() => {});
+    reset(panelRegion);
+    setPickerVisible(true);
+    if (window.location.hash) window.location.hash = "";
+    announce("Feed reset. Choose a GTFS .zip.");
+    dropTarget.focus();
+  }
+
+  /** @param {NodeLike} panel */
+  function initPanelActions(panel) {
+    const root = /** @type {HTMLElement} */ (/** @type {unknown} */ (panel));
+    const resetButton = /** @type {HTMLButtonElement | null} */ (
+      root.querySelector("#reset-feed")
+    );
+    if (resetButton) resetButton.addEventListener("click", resetFeed);
+  }
+
   function stationIdFromHash() {
     const hash = window.location.hash.slice(1);
     if (!hash.startsWith("station=")) return null;
@@ -800,6 +993,7 @@ function initPage(doc) {
     const panel = renderSummaryPanel(doc, loadedSummary, loadedFileName);
     setPanel(panel);
     initTabs(/** @type {HTMLElement} */ (/** @type {unknown} */ (panel)));
+    initPanelActions(panel);
     focusHeading(panel);
   }
 
@@ -816,6 +1010,7 @@ function initPage(doc) {
     if (cached) {
       const panel = renderStationDetail(doc, cached);
       setPanel(panel);
+      initPanelActions(panel);
       focusHeading(panel);
       return;
     }
@@ -823,6 +1018,7 @@ function initPage(doc) {
     const token = ++reportGeneration;
     const loading = renderStationLoading(doc, station.name);
     setPanel(loading);
+    initPanelActions(loading);
     focusHeading(loading);
     announce(`Building routes for ${station.name}.`);
     client
@@ -832,6 +1028,7 @@ function initPage(doc) {
         stationReports.set(stationId, report);
         const panel = renderStationDetail(doc, report);
         setPanel(panel);
+        initPanelActions(panel);
         announce(`Showing entrance-to-platform routes for ${station.name}.`);
         focusHeading(panel);
       })
@@ -843,6 +1040,7 @@ function initPage(doc) {
           el(doc, "p", "problem-message", `Could not build routes: ${message}`),
         );
         setPanel(panel);
+        initPanelActions(panel);
         announce(`Could not build routes for ${station.name}.`);
         focusHeading(panel);
       });
@@ -898,6 +1096,7 @@ function initPage(doc) {
         stationReports.clear();
         reportGeneration += 1;
         clearState();
+        setPickerVisible(false);
         if (window.location.hash !== "#stations") window.location.hash = "stations";
         else renderSummary();
         announce(`Loaded ${file.name}. Confirmation below.`);

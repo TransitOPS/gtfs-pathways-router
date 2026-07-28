@@ -3,6 +3,7 @@ import { createBudget } from "./limits.js";
 import { readDirectory } from "./zip.js";
 import { selectMembers } from "./members.js";
 import { decodeUtf8Strict, parseCsv } from "./csv.js";
+import { summarizeDiagnostics } from "./diagnostic-summary.js";
 import { load, build } from "gtfs-pathways-router";
 
 const STAGES = [
@@ -153,6 +154,12 @@ export async function runPipeline(file, options = {}) {
   const diagnostics = [...loadResult.diagnostics, ...buildResult.diagnostics];
   const sessionId = crypto.randomUUID();
   const stations = collectStationsWithPathways(stops, pathways);
+  const diagnosticSummary = summarizeDiagnostics(
+    stops,
+    pathways,
+    stations,
+    diagnostics,
+  );
 
   sessions.set(sessionId, {
     feed: loadResult.feed,
@@ -170,6 +177,7 @@ export async function runPipeline(file, options = {}) {
       levels: levels.length,
     }),
     stations,
+    diagnosticSummary,
     diagnostics,
     timings: Object.freeze(timings),
     bytes: Object.freeze(budget.snapshot()),
