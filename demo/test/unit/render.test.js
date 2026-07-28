@@ -1,0 +1,238 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  STAGES,
+  classifyOutcome,
+  renderBytes,
+  renderDiagnostics,
+  renderProblem,
+  renderStepper,
+  renderSummaryPanel,
+  renderUnsupported,
+} from "../../web/src/main.js";
+
+function makeDoc() {
+  return {
+    createElement(/** @type {string} */ tagName) {
+      /** @type {any} */
+      const node = {
+        tagName: tagName.toUpperCase(),
+        className: "",
+        attributes: {},
+        children: [],
+        _text: "",
+        appendChild(/** @type {any} */ child) {
+          this.children.push(child);
+          return child;
+        },
+        setAttribute(/** @type {string} */ name, /** @type {string} */ value) {
+          this.attributes[name] = String(value);
+        },
+        get textContent() {
+          return this._text + this.children.map((/** @type {any} */ c) => c.textContent).join("");
+        },
+        set textContent(value) {
+          this._text = String(value);
+          this.children.length = 0;
+        },
+      };
+      return node;
+    },
+  };
+}
+
+/**
+ * @param {any} root
+ * @returns {Generator<any, void, unknown>}
+ */
+function* walk(root) {
+  for (const child of root.children) {
+    yield child;
+    yield* walk(child);
+  }
+}
+
+/**
+ * @param {any} root
+ * @param {string} tag
+ */
+function findAll(root, tag) {
+  return [...walk(root)].filter((n) => n.tagName === tag);
+}
+
+/**
+ * @param {any} root
+ * @param {(node: any) => boolean} predicate
+ */
+function findFirst(root, predicate) {
+  for (const node of walk(root)) {
+    if (predicate(node)) return node;
+  }
+  return null;
+}
+
+/**
+ * @param {any} node
+ * @param {string} name
+ */
+function hasClass(node, name) {
+  return String(node.className).split(/\s+/).includes(name);
+}
+
+/** @param {Partial<import("../../web/src/contracts.js").Diagnostic>} [overrides] */
+function diagnostic(overrides = {}) {
+  /** @type {import("../../web/src/contracts.js").Diagnostic} */
+  const base = {
+    severity: "error",
+    code: "diag_code",
+    entityType: "stops",
+    entityId: "A",
+    message: "Something is wrong",
+    detail: null,
+  };
+  return { ...base, ...overrides };
+}
+
+/** @param {Partial<import("../../web/src/contracts.js").PipelineSummary>} [overrides] */
+function summary(overrides = {}) {
+  /** @type {import("../../web/src/contracts.js").PipelineSummary} */
+  const base = {
+    sessionId: "s1",
+    archiveBytes: 2048,
+    members: [
+      { name: "stops.txt", role: "stops", compressedBytes: 512, uncompressedBytes: 1536, method: 8, depth: 0 },
+      { name: "pathways.txt", role: "pathways", compressedBytes: 256, uncompressedBytes: 768, method: 8, depth: 0 },
+      { name: "levels.txt", role: "levels", compressedBytes: 128, uncompressedBytes: 256, method: 8, depth: 0 },
+    ],
+    rowCounts: { stops: 2, pathways: 1, levels: 0 },
+    diagnostics: [],
+    timings: {
+      "reading-directory": 1.2,
+      validating: 2.3,
+      decompressing: 3.4,
+      parsing: 4.5,
+      loading: 5.6,
+      building: 6.7,
+      total: 23.7,
+    },
+    bytes: { sliced: 896, decompressed: 2560, nestedInflated: 0 },
+  };
+  return { ...base, ...overrides };
+}
+
+test("zero diagnostics renders the empty-diagnostics message, not an empty table", () => {
+  const el = renderDiagnostics(makeDoc(), []);
+  assert.equal(findAll(el, "TABLE").length, 0);
+  assert.match(el.textContent, /no diagnostics/i);
+});
+
+test("a diagnostic message containing <script> stays literal text and creates no element", () => {
+  const payload = "<script>alert(1)</script>";
+  const el = renderDiagnostics(makeDoc(), [diagnostic({ message: payload })]);
+
+  assert.equal(findAll(el, "SCRIPT").length, 0);
+  const cell = findFirst(el, (n) => n.tagName === "TD" && n.textContent.includes(payload));
+  assert.ok(cell, "a cell carries the literal markup as text");
+  assert.equal(cell.textContent, payload);
+});
+
+test("severity is rendered as text as well as a class", () => {
+  const el = renderDiagnostics(makeDoc(), [
+    diagnostic({ severity: "error" }),
+    diagnostic({ severity: "warning" }),
+  ]);
+
+  const rows = findAll(el, "TR").filter((r) => findAll(r, "TD").length > 0);
+  assert.equal(rows.length, 2);
+
+  const errorCell = findFirst(rows[0], (n) => hasClass(n, "sev-error"));
+  assert.ok(errorCell, "error row carries the severity class");
+  assert.equal(errorCell.textContent, "Error");
+
+  const warningCell = findFirst(rows[1], (n) => hasClass(n, "sev-warning"));
+  assert.ok(warningCell, "warning row carries the severity class");
+  assert.equal(warningCell.textContent, "Warning");
+});
+
+test("feed_no_pathways maps to the partial state, not the error state", () => {
+  const err = { code: "feed_no_pathways", message: "No pathways member", detail: null };
+  assert.equal(classifyOutcome(err), "partial");
+
+  const el = renderProblem(makeDoc(), err);
+  assert.ok(hasClass(el, "state-partial"));
+  assert.equal(hasClass(el, "state-error"), false);
+  assert.match(el.textContent, /no pathways/i);
+
+  const failed = renderProblem(makeDoc(), { code: "zip_truncated", message: "Bad", detail: null });
+  assert.ok(hasClass(failed, "state-error"));
+  assert.equal(classifyOutcome({ code: "zip_truncated", message: "Bad", detail: null }), "error");
+});
+
+test("byte counts render with tabular formatting and the unit label", () => {
+  const el = renderBytes(makeDoc(), 1234567);
+  assert.match(el.textContent, /1,234,567/);
+  assert.match(el.textContent, /bytes/);
+  const num = findFirst(el, (n) => hasClass(n, "num"));
+  assert.ok(num, "the number carries the tabular-nums class");
+  assert.equal(num.textContent, "1,234,567");
+});
+
+test("problem messages with markup stay literal text", () => {
+  const el = renderProblem(makeDoc(), {
+    code: "csv_error",
+    message: 'bad <img src=x onerror="alert(1)"> row',
+    detail: null,
+  });
+  assert.equal(findAll(el, "IMG").length, 0);
+  assert.ok(findFirst(el, (n) => n.textContent.includes('<img src=x onerror="alert(1)">')));
+});
+
+test("the stepper marks prior stages done, the current stage active, in order", () => {
+  const el = renderStepper(makeDoc(), "parsing", 3, 10);
+  const items = findAll(el, "LI");
+  assert.equal(items.length, STAGES.length);
+
+  const parsingIndex = STAGES.indexOf("parsing");
+  items.forEach((item, i) => {
+    if (i < parsingIndex) assert.ok(hasClass(item, "is-done"), `stage ${i} done`);
+    else if (i === parsingIndex) assert.ok(hasClass(item, "is-active"), "current active");
+    else {
+      assert.equal(hasClass(item, "is-done"), false);
+      assert.equal(hasClass(item, "is-active"), false);
+    }
+  });
+
+  assert.equal(items[parsingIndex].attributes["aria-current"], "step");
+  assert.match(items[parsingIndex].textContent, /3 of 10/);
+});
+
+test("the summary panel renders members, rows, bytes, timings, and diagnostics text-safely", () => {
+  const s = summary({
+    members: [
+      { name: "<b>stops.txt</b>", role: "stops", compressedBytes: 512, uncompressedBytes: 1536, method: 8, depth: 0 },
+    ],
+    diagnostics: [diagnostic()],
+  });
+  const el = renderSummaryPanel(makeDoc(), s, "<script>.zip");
+
+  assert.equal(findAll(el, "SCRIPT").length, 0);
+  assert.equal(findAll(el, "B").length, 0);
+  assert.ok(findFirst(el, (n) => n.textContent === "<script>.zip"), "file name stays literal");
+  assert.ok(findFirst(el, (n) => n.textContent === "<b>stops.txt</b>"), "member name stays literal");
+
+  assert.match(el.textContent, /2,048/);
+  assert.match(el.textContent, /896/);
+  assert.match(el.textContent, /2,560/);
+  assert.match(el.textContent, /stops/);
+  assert.match(el.textContent, /pathways/);
+  assert.match(el.textContent, /levels/);
+  assert.match(el.textContent, /Total/);
+  assert.equal(findAll(el, "TABLE").length >= 4, true);
+});
+
+test("the unsupported state names minimum browser versions", () => {
+  const el = renderUnsupported(makeDoc(), "deflate");
+  assert.match(el.textContent, /Chromium 80/);
+  assert.match(el.textContent, /Firefox 113/);
+  assert.match(el.textContent, /Safari 16\.4/);
+});

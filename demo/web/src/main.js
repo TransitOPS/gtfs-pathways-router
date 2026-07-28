@@ -1,0 +1,510 @@
+import { createPipelineClient } from "./client.js";
+
+/** @typedef {import("./contracts.js").PipelineSummary} PipelineSummary */
+/** @typedef {import("./contracts.js").Diagnostic} Diagnostic */
+/** @typedef {import("./contracts.js").PipelineErrorPayload} PipelineErrorPayload */
+/** @typedef {import("./contracts.js").PipelineStage} PipelineStage */
+
+/** @typedef {{ tagName: string, className: string, children: unknown[], appendChild(child: unknown): unknown, setAttribute(name: string, value: string): void, textContent: string }} NodeLike */
+/** @typedef {{ createElement(tag: string): NodeLike }} DocLike */
+
+export const STAGES = /** @type {ReadonlyArray<PipelineStage>} */ ([
+  "reading-directory",
+  "validating",
+  "decompressing",
+  "parsing",
+  "loading",
+  "building",
+]);
+
+export const STAGE_LABELS = /** @type {Readonly<Record<PipelineStage, string>>} */ ({
+  "reading-directory": "Reading directory",
+  validating: "Validating",
+  decompressing: "Decompressing",
+  parsing: "Parsing",
+  loading: "Loading",
+  building: "Building",
+});
+
+const COUNT_FORMAT = new Intl.NumberFormat("en-US");
+const MS_FORMAT = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
+
+/**
+ * @param {DocLike} doc
+ * @param {string} tag
+ * @param {string | null} [className]
+ * @param {string} [text]
+ * @returns {NodeLike}
+ */
+function el(doc, tag, className, text) {
+  const node = doc.createElement(tag);
+  if (className) node.className = className;
+  if (text != null) node.textContent = text;
+  return node;
+}
+
+/** @param {PipelineErrorPayload} error */
+export function classifyOutcome(error) {
+  return error.code === "feed_no_pathways" ? "partial" : "error";
+}
+
+/**
+ * @param {DocLike} doc
+ * @param {number} value
+ * @returns {NodeLike}
+ */
+export function renderBytes(doc, value) {
+  const wrap = el(doc, "span", "bytes");
+  wrap.appendChild(el(doc, "span", "num", COUNT_FORMAT.format(value)));
+  wrap.appendChild(el(doc, "span", "unit", "bytes"));
+  return wrap;
+}
+
+/**
+ * @param {DocLike} doc
+ * @param {number} value
+ * @param {string} unit
+ * @returns {NodeLike}
+ */
+function renderMeasure(doc, value, unit) {
+  const wrap = el(doc, "span", "bytes");
+  wrap.appendChild(el(doc, "span", "num", MS_FORMAT.format(value)));
+  wrap.appendChild(el(doc, "span", "unit", unit));
+  return wrap;
+}
+
+/**
+ * @param {DocLike} doc
+ * @param {ReadonlyArray<Diagnostic>} diagnostics
+ * @returns {NodeLike}
+ */
+export function renderDiagnostics(doc, diagnostics) {
+  if (diagnostics.length === 0) {
+    return el(doc, "p", "empty-note", "No diagnostics. The feed parsed cleanly.");
+  }
+
+  const labels = ["Severity", "Code", "Entity", "Message"];
+  const table = el(doc, "table", "table diagnostics");
+  const headRow = el(doc, "tr");
+  for (const label of labels) headRow.appendChild(el(doc, "th", null, label));
+  const thead = el(doc, "thead");
+  thead.appendChild(headRow);
+  table.appendChild(thead);
+
+  const tbody = el(doc, "tbody");
+  for (const item of diagnostics) {
+    const row = el(doc, "tr", `sev-${item.severity}`);
+    const cells = [
+      el(doc, "td", `sev sev-${item.severity}`, item.severity === "error" ? "Error" : "Warning"),
+      el(doc, "td", "cell-code", item.code),
+      el(doc, "td", null, item.entityId == null ? item.entityType : `${item.entityType} ${item.entityId}`),
+      el(doc, "td", null, item.message),
+    ];
+    cells.forEach((cell, i) => {
+      cell.setAttribute("data-label", labels[i]);
+      row.appendChild(cell);
+    });
+    tbody.appendChild(row);
+  }
+  table.appendChild(tbody);
+  return table;
+}
+
+/**
+ * @param {DocLike} doc
+ * @param {PipelineErrorPayload} error
+ * @returns {NodeLike}
+ */
+export function renderProblem(doc, error) {
+  const outcome = classifyOutcome(error);
+  const root = el(doc, "div", `problem state-${outcome}`);
+
+  const title = el(
+    doc,
+    "h2",
+    "problem-title",
+    outcome === "partial" ? "No pathways in this feed" : "Load failed",
+  );
+  title.setAttribute("tabindex", "-1");
+  root.appendChild(title);
+  root.appendChild(el(doc, "p", "problem-message", error.message));
+  root.appendChild(
+    el(
+      doc,
+      "p",
+      "problem-recovery",
+      outcome === "partial"
+        ? "This archive parsed, but it has no pathways.txt member, so there is nothing to route. Choose a feed that includes pathways."
+        : "The feed could not be processed. Check the file and choose it again.",
+    ),
+  );
+  root.appendChild(el(doc, "p", "problem-code", `Code: ${error.code}`));
+  return root;
+}
+
+/**
+ * @param {DocLike} doc
+ * @param {"deflate" | "worker"} reason
+ * @returns {NodeLike}
+ */
+export function renderUnsupported(doc, reason) {
+  const root = el(doc, "div", "problem state-unsupported");
+  const title = el(doc, "h2", "problem-title", "Browser not supported");
+  title.setAttribute("tabindex", "-1");
+  root.appendChild(title);
+  root.appendChild(
+    el(
+      doc,
+      "p",
+      "problem-message",
+      reason === "worker"
+        ? "Web workers are unavailable in this browser, so the feed cannot be processed."
+        : "This browser cannot decompress GTFS archives.",
+    ),
+  );
+  root.appendChild(
+    el(
+      doc,
+      "p",
+      "problem-recovery",
+      "Requires Chromium 80+, Firefox 113+, or Safari 16.4+ (DecompressionStream with deflate-raw).",
+    ),
+  );
+  return root;
+}
+
+/**
+ * @param {DocLike} doc
+ * @param {PipelineStage | null} currentStage
+ * @param {number | null} done
+ * @param {number | null} total
+ * @returns {NodeLike}
+ */
+export function renderStepper(doc, currentStage, done, total) {
+  const list = el(doc, "ol", "stepper");
+  const activeIndex = currentStage == null ? STAGES.length : STAGES.indexOf(currentStage);
+
+  STAGES.forEach((stage, i) => {
+    const item = el(doc, "li", "stepper-step");
+    const marker = el(doc, "span", "stepper-marker");
+    if (i < activeIndex) {
+      item.className += " is-done";
+      marker.textContent = "✓";
+    } else if (i === activeIndex) {
+      item.className += " is-active";
+      item.setAttribute("aria-current", "step");
+    }
+    item.appendChild(marker);
+    item.appendChild(el(doc, "span", "stepper-label", STAGE_LABELS[stage]));
+    if (i === activeIndex && total != null) {
+      item.appendChild(
+        el(doc, "span", "stepper-count num", `${COUNT_FORMAT.format(done ?? 0)} of ${COUNT_FORMAT.format(total)}`),
+      );
+    }
+    list.appendChild(item);
+  });
+  return list;
+}
+
+/**
+ * @param {DocLike} doc
+ * @param {string} label
+ * @param {NodeLike} value
+ * @returns {NodeLike}
+ */
+function measureRow(doc, label, value) {
+  const row = el(doc, "tr");
+  row.appendChild(el(doc, "td", null, label));
+  const cell = el(doc, "td", "num");
+  cell.appendChild(value);
+  row.appendChild(cell);
+  return row;
+}
+
+/**
+ * @param {DocLike} doc
+ * @param {PipelineSummary} summaryData
+ * @param {string} fileName
+ * @returns {NodeLike}
+ */
+export function renderSummaryPanel(doc, summaryData, fileName) {
+  const root = el(doc, "section", "panel");
+
+  const head = el(doc, "div", "panel-head");
+  const title = el(doc, "h2", "panel-title", "Feed loaded");
+  title.setAttribute("tabindex", "-1");
+  head.appendChild(title);
+  const meta = el(doc, "p", "panel-meta");
+  meta.appendChild(el(doc, "span", "panel-file", fileName));
+  meta.appendChild(el(doc, "span", "panel-meta-sep", "·"));
+  meta.appendChild(renderBytes(doc, summaryData.archiveBytes));
+  head.appendChild(meta);
+  root.appendChild(head);
+
+  const grid = el(doc, "div", "panel-grid");
+
+  const membersCol = el(doc, "section", "panel-col");
+  membersCol.appendChild(el(doc, "h3", "panel-col-title", "Members"));
+  const membersTable = el(doc, "table", "table members");
+  const membersHead = el(doc, "tr");
+  membersHead.appendChild(el(doc, "th", null, "File"));
+  membersHead.appendChild(el(doc, "th", null, "Role"));
+  membersHead.appendChild(el(doc, "th", "num", "Compressed"));
+  membersHead.appendChild(el(doc, "th", "num", "Uncompressed"));
+  const membersHeadWrap = el(doc, "thead");
+  membersHeadWrap.appendChild(membersHead);
+  membersTable.appendChild(membersHeadWrap);
+  const membersBody = el(doc, "tbody");
+  for (const member of summaryData.members) {
+    const row = el(doc, "tr");
+    row.appendChild(el(doc, "td", "cell-file", member.name));
+    row.appendChild(el(doc, "td", null, member.role));
+    const compressed = el(doc, "td", "num");
+    compressed.appendChild(renderBytes(doc, member.compressedBytes));
+    row.appendChild(compressed);
+    const uncompressed = el(doc, "td", "num");
+    uncompressed.appendChild(renderBytes(doc, member.uncompressedBytes));
+    row.appendChild(uncompressed);
+    membersBody.appendChild(row);
+  }
+  membersTable.appendChild(membersBody);
+  const membersWrap = el(doc, "div", "table-wrap");
+  membersWrap.appendChild(membersTable);
+  membersCol.appendChild(membersWrap);
+  grid.appendChild(membersCol);
+
+  const numbersCol = el(doc, "section", "panel-col");
+
+  const rowsBlock = el(doc, "section", "panel-block");
+  rowsBlock.appendChild(el(doc, "h3", "panel-col-title", "Rows"));
+  const rowsTable = el(doc, "table", "table");
+  const rowsBody = el(doc, "tbody");
+  rowsBody.appendChild(measureRow(doc, "stops", el(doc, "span", "num", COUNT_FORMAT.format(summaryData.rowCounts.stops))));
+  rowsBody.appendChild(measureRow(doc, "pathways", el(doc, "span", "num", COUNT_FORMAT.format(summaryData.rowCounts.pathways))));
+  rowsBody.appendChild(measureRow(doc, "levels", el(doc, "span", "num", COUNT_FORMAT.format(summaryData.rowCounts.levels))));
+  rowsTable.appendChild(rowsBody);
+  rowsBlock.appendChild(rowsTable);
+  numbersCol.appendChild(rowsBlock);
+
+  const bytesBlock = el(doc, "section", "panel-block");
+  bytesBlock.appendChild(el(doc, "h3", "panel-col-title", "Bytes"));
+  const bytesTable = el(doc, "table", "table");
+  const bytesBody = el(doc, "tbody");
+  bytesBody.appendChild(measureRow(doc, "Archive", renderBytes(doc, summaryData.archiveBytes)));
+  bytesBody.appendChild(measureRow(doc, "Sliced", renderBytes(doc, summaryData.bytes.sliced)));
+  bytesBody.appendChild(measureRow(doc, "Decompressed", renderBytes(doc, summaryData.bytes.decompressed)));
+  bytesBody.appendChild(measureRow(doc, "Nested inflated", renderBytes(doc, summaryData.bytes.nestedInflated)));
+  bytesTable.appendChild(bytesBody);
+  bytesBlock.appendChild(bytesTable);
+  numbersCol.appendChild(bytesBlock);
+
+  const timingsBlock = el(doc, "section", "panel-block");
+  timingsBlock.appendChild(el(doc, "h3", "panel-col-title", "Timings"));
+  const timingsTable = el(doc, "table", "table");
+  const timingsBody = el(doc, "tbody");
+  for (const stage of STAGES) {
+    timingsBody.appendChild(measureRow(doc, STAGE_LABELS[stage], renderMeasure(doc, summaryData.timings[stage], "ms")));
+  }
+  timingsBody.appendChild(measureRow(doc, "Total", renderMeasure(doc, summaryData.timings.total, "ms")));
+  timingsTable.appendChild(timingsBody);
+  timingsBlock.appendChild(timingsTable);
+  numbersCol.appendChild(timingsBlock);
+
+  grid.appendChild(numbersCol);
+  root.appendChild(grid);
+
+  const diagBlock = el(doc, "section", "panel-block panel-diag");
+  diagBlock.appendChild(el(doc, "h3", "panel-col-title", "Diagnostics"));
+  diagBlock.appendChild(renderDiagnostics(doc, summaryData.diagnostics));
+  root.appendChild(diagBlock);
+
+  return root;
+}
+
+/** @param {HTMLElement} container */
+function reset(container) {
+  while (container.firstChild) container.removeChild(container.firstChild);
+}
+
+/** @param {Document} doc */
+function initPage(doc) {
+  const client = createPipelineClient(new URL("./worker.js", import.meta.url).href);
+
+  const stateRegion = /** @type {HTMLElement} */ (doc.getElementById("state"));
+  const statusRegion = /** @type {HTMLElement} */ (doc.getElementById("status"));
+  const panelRegion = /** @type {HTMLElement} */ (doc.getElementById("panel"));
+  const dropTarget = /** @type {HTMLElement} */ (doc.getElementById("drop-target"));
+  const fileInput = /** @type {HTMLInputElement} */ (doc.getElementById("feed-file"));
+  const chooseButton = /** @type {HTMLButtonElement} */ (doc.getElementById("choose-feed"));
+
+  let generation = 0;
+  let sessionId = /** @type {string | null} */ (null);
+  let blocked = false;
+
+  /** @param {string} message */
+  function announce(message) {
+    statusRegion.textContent = "";
+    statusRegion.textContent = message;
+  }
+
+  /** @param {Node} node */
+  function setState(node) {
+    reset(stateRegion);
+    stateRegion.appendChild(node);
+  }
+
+  function clearState() {
+    reset(stateRegion);
+  }
+
+  function disablePicker() {
+    blocked = true;
+    chooseButton.disabled = true;
+    dropTarget.classList.add("is-disabled");
+    dropTarget.setAttribute("aria-disabled", "true");
+  }
+
+  /** @param {any} root */
+  function focusHeading(root) {
+    const heading = /** @type {HTMLElement | null} */ (
+      root.querySelector(".panel-title, .problem-title")
+    );
+    if (heading) heading.focus();
+  }
+
+  /** @param {File} file */
+  function startLoad(file) {
+    if (blocked) return;
+    const gen = ++generation;
+
+    const root = el(doc, "div", "loading");
+    const title = el(doc, "h2", "loading-title", `Loading ${file.name}`);
+    const stepperHost = /** @type {any} */ (el(doc, "div", "stepper-host"));
+    stepperHost.appendChild(renderStepper(doc, STAGES[0], null, null));
+    const cancelButton = /** @type {any} */ (el(doc, "button", "btn btn-secondary", "Cancel load"));
+    cancelButton.setAttribute("type", "button");
+    cancelButton.addEventListener("click", () => {
+      announce("Cancelling load.");
+      cancelButton.setAttribute("disabled", "");
+      client.cancel(sessionId ?? "").catch(() => {});
+    });
+    root.appendChild(title);
+    root.appendChild(stepperHost);
+    root.appendChild(cancelButton);
+    setState(/** @type {any} */ (root));
+    announce(`Loading ${file.name}.`);
+
+    client
+      .load(file, (stage, done, total) => {
+        if (gen !== generation) return;
+        reset(stepperHost);
+        stepperHost.appendChild(renderStepper(doc, /** @type {PipelineStage} */ (stage), done, total));
+      })
+      .then((summaryData) => {
+        if (gen !== generation) return;
+        const previous = sessionId;
+        sessionId = summaryData.sessionId;
+        if (previous) client.release(previous).catch(() => {});
+        clearState();
+        const panel = renderSummaryPanel(doc, summaryData, file.name);
+        reset(panelRegion);
+        panelRegion.appendChild(/** @type {any} */ (panel));
+        announce(`Loaded ${file.name}. Confirmation below.`);
+        focusHeading(panel);
+      })
+      .catch((/** @type {unknown} */ err) => {
+        if (gen !== generation) return;
+        /** @type {PipelineErrorPayload} */
+        const payload =
+          err && typeof err === "object" && "code" in err
+            ? /** @type {PipelineErrorPayload} */ (err)
+            : { code: "internal_error", message: String(err), detail: null };
+        if (payload.code === "pipeline_cancelled") {
+          clearState();
+          announce("Load cancelled.");
+          return;
+        }
+        const node = renderProblem(doc, payload);
+        setState(/** @type {any} */ (node));
+        announce(
+          classifyOutcome(payload) === "partial"
+            ? `No pathways in ${file.name}.`
+            : `Load failed: ${payload.message}`,
+        );
+        focusHeading(node);
+      });
+  }
+
+  function pickFile() {
+    if (!blocked) fileInput.click();
+  }
+
+  chooseButton.addEventListener("click", (event) => {
+    event.stopPropagation();
+    pickFile();
+  });
+
+  fileInput.addEventListener("change", () => {
+    const file = fileInput.files && fileInput.files[0];
+    fileInput.value = "";
+    if (file) startLoad(file);
+  });
+
+  dropTarget.addEventListener("click", (event) => {
+    const target = /** @type {Element | null} */ (event.target);
+    if (target && target.closest("button")) return;
+    pickFile();
+  });
+
+  dropTarget.addEventListener("keydown", (event) => {
+    const key = /** @type {KeyboardEvent} */ (event).key;
+    if (key === "Enter" || key === " ") {
+      event.preventDefault();
+      pickFile();
+    }
+  });
+
+  for (const type of ["dragenter", "dragover"]) {
+    dropTarget.addEventListener(type, (event) => {
+      event.preventDefault();
+      if (!blocked) dropTarget.classList.add("is-dragover");
+    });
+  }
+  for (const type of ["dragleave", "dragend"]) {
+    dropTarget.addEventListener(type, () => {
+      dropTarget.classList.remove("is-dragover");
+    });
+  }
+  dropTarget.addEventListener("drop", (event) => {
+    event.preventDefault();
+    dropTarget.classList.remove("is-dragover");
+    const dragEvent = /** @type {DragEvent} */ (event);
+    const file = dragEvent.dataTransfer && dragEvent.dataTransfer.files && dragEvent.dataTransfer.files[0];
+    if (file) startLoad(file);
+  });
+
+  client
+    .capabilities()
+    .then((caps) => {
+      if (!caps.deflateRaw) {
+        const node = renderUnsupported(doc, "deflate");
+        setState(/** @type {any} */ (node));
+        disablePicker();
+        announce("This browser is not supported.");
+      }
+    })
+    .catch(() => {
+      const node = renderUnsupported(doc, "worker");
+      setState(/** @type {any} */ (node));
+      disablePicker();
+      announce("This browser is not supported.");
+    });
+}
+
+if (typeof document !== "undefined") {
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => initPage(document));
+  } else {
+    initPage(document);
+  }
+}
