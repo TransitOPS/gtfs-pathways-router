@@ -39,6 +39,25 @@ two connected station elements:
   )
 ```
 
+`plan/2` returns an `%PathwaysRouter.Itinerary{}`. For a single 80-meter
+pathway with a 60-second traversal time, the value is:
+
+```elixir
+%PathwaysRouter.Itinerary{
+  duration_seconds: 60,
+  distance_meters: 80.0,
+  generalized_cost: 120,
+  steps: [
+    %{
+      relative_direction: :depart,
+      street_name: "pathway",
+      distance_meters: 80.0,
+      name_derived?: true
+    }
+  ]
+}
+```
+
 The input can contain one station or many station closures. Each `plan/2` call
 routes one origin/destination pair through the loaded pathway graph; callers can
 plan any number of pairs without rebuilding it. The router needs only

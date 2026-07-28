@@ -4,12 +4,12 @@ When a transit agency produces GTFS Pathways data, the team that made it wants t
 
 `gtfs-pathways-router` extracts OTP's in-station routing into small standalone libraries. Load three GTFS files, ask for a trip between any two station elements, get an itinerary with turn-by-turn signage steps.
 
-Three implementations are planned:
+The repository has two implemented libraries and one planned implementation:
 
 | Language | Status | Reason |
 | --- | --- | --- |
 | Elixir | Implemented and release-gated | Integration into Pathways Studio, an Elixir GTFS Pathways editing tool |
-| Python | Planned; not yet developed | In-station planning for the transit-data community without a Java service |
+| Python | Implemented and release-gated | In-station planning for the transit-data community without a Java service |
 | JavaScript | Planned; not yet developed | Same, in the browser and in Node |
 
 Related documents in this folder:
@@ -146,8 +146,8 @@ Everything not on this list is a parity target.
 
 ## 4. Testing: golden tests against a pinned OTP
 
-One corpus is designed to be shared by all three planned implementations. It is
-currently executed only by the Elixir implementation.
+One corpus is designed to be shared by all three implementations. It is
+currently executed by the Elixir and Python implementations.
 
 ### Setup
 
@@ -186,16 +186,20 @@ The station feed we verified against is the first corpus entry. It exercises sig
 
 ### Implementation status
 
-Only the Elixir package under `elixir/` has been developed. It provides GTFS
-CSV loading, validated station-graph construction, deterministic Dijkstra
-search, walking and wheelchair costs, elevator decomposition, signage steps,
-diagnostics, and a reusable `plan/2` API.
+The Elixir package under `elixir/` provides GTFS CSV loading, validated
+station-graph construction, deterministic Dijkstra search, walking and
+wheelchair costs, elevator decomposition, signage steps, diagnostics, and a
+reusable `plan/2` API.
 
-The Python and JavaScript implementations are still planned work. There is no
-Python package, JavaScript/TypeScript package, browser build, Node package, or
-cross-language release artifact in this repository today. `PORTING.md` records
-the invariants and language-specific traps those future implementations must
-follow; it is guidance, not evidence that either port exists.
+The Python package under `python/` provides the same in-station planning
+boundary as a typed, zero-runtime-dependency library. Its release gate builds
+and inspects the wheel and sdist, runs a clean-install smoke test, and checks
+repository parity against the shared corpus. See `python/README.md` for
+installation and usage.
+
+The JavaScript/TypeScript implementation remains planned. There is no browser
+build or Node package yet. `PORTING.md` records the invariants and
+language-specific traps that implementation must follow.
 
 ### How the Elixir implementation is verified
 
