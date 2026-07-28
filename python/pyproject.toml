@@ -49,6 +49,18 @@ include = [
     "pyproject.toml",
     "tox.ini",
 ]
+exclude = [
+    "**/__pycache__/**",
+    "**/*.py[cod]",
+    ".artifacts/**",
+    ".hypothesis/**",
+    ".mypy_cache/**",
+    ".pytest_cache/**",
+    ".ruff_cache/**",
+    ".tox/**",
+    "build/**",
+    "dist/**",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -56,15 +56,13 @@ def test_row_alias_is_mapping_of_str_to_object() -> None:
     assert row["stop_id"] == "S1"
 
 
-def test_load_is_not_re_exported_from_init() -> None:
+def test_init_re_exports_public_facade_functions() -> None:
     """cross-step-contract: _api.load is the public seam (step 10)."""
     import pathways_router
 
-    assert not hasattr(pathways_router, "load")
-    assert not hasattr(pathways_router, "load_files")
-    assert not hasattr(pathways_router, "build")
-    assert not hasattr(pathways_router, "plan")
-    assert not hasattr(pathways_router, "route")
+    for name in ("load", "load_files", "build", "plan", "route"):
+        assert name in pathways_router.__all__
+        assert callable(getattr(pathways_router, name))
 
 
 def test_init_re_exports_step_2_concrete_names() -> None:
@@ -1434,5 +1432,6 @@ def test_well_formed_entities_remain_routable_after_ill_formed_drops() -> None:
     assert _feed_level_ids(result.feed) == []
     built = build(result.feed)
     assert built.graph is not None
-    assert "S1" in {v.id for v in built.graph._vertices}
-    assert "S2" in {v.id for v in built.graph._vertices}
+    vertex_ids = {getattr(vertex, "id", None) for vertex in built.graph._vertices}
+    assert "S1" in vertex_ids
+    assert "S2" in vertex_ids

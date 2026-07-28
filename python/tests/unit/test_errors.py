@@ -174,15 +174,8 @@ def test_pathways_router_error_repr_does_not_reveal_diagnostics_identity() -> No
     assert err1.diagnostics is not err2.diagnostics
 
 
-def test_init_public_surface_only_re_exports_concrete_names() -> None:
-    """``__all__`` re-exports only concrete names implemented to date.
-
-    Step 10 owns the first complete ``__all__``; placeholder or reserved names
-    for facade functions, itinerary values, or as-yet-unimplemented graph
-    builders are never exported ahead of their owning step. Step 6 added
-    ``BuildResult`` and ``Graph`` (the opaque graph shell is real even though
-    the builder is step 7).
-    """
+def test_init_public_surface_re_exports_only_concrete_documented_names() -> None:
+    """The completed facade exports the exact documented public surface."""
     expected = {
         "BuildResult",
         "Diagnostic",
@@ -193,36 +186,39 @@ def test_init_public_surface_only_re_exports_concrete_names() -> None:
         "Feed",
         "FeedFileError",
         "Graph",
+        "Itinerary",
         "LoadResult",
         "NoPathError",
         "PathwaysRouterError",
         "Preferences",
+        "RelativeDirection",
         "Row",
+        "RouteResult",
         "RoutingError",
         "SameOriginAndDestinationError",
+        "Step",
         "UnknownElementError",
         "WalkPreferences",
         "WheelchairPreferences",
+        "build",
+        "load",
+        "load_files",
+        "plan",
+        "route",
     }
     assert set(pathways_router.__all__) == expected
     for name in expected:
         assert hasattr(pathways_router, name)
 
 
-def test_later_step_modules_are_not_imported_in_init() -> None:
-    """cross-step-contract: __init__ does not pre-import step 3+ modules.
-
-    Step 2 added ``_feed`` to ``__init__``'s re-exports; that import is now
-    permitted. The remaining private modules are owned by later steps.
-    """
-    import sys
-
-    pre = set(sys.modules)
+def test_init_imports_only_the_private_modules_needed_for_public_values() -> None:
+    """The public facade imports concrete implementations, never placeholders."""
     # Force a fresh import side-effect check.
     import importlib
+    import sys
 
     importlib.import_module("pathways_router")
-    reserved = [
+    concrete = [
         "pathways_router._api",
         "pathways_router._csv",
         "pathways_router._preferences",
@@ -233,10 +229,8 @@ def test_later_step_modules_are_not_imported_in_init() -> None:
         "pathways_router._search",
         "pathways_router._itinerary",
     ]
-    newly = set(sys.modules) - pre
-    assert not any(name in newly for name in reserved), (
-        f"init imported reserved module: {newly & set(reserved)}"
-    )
+    loaded = set(sys.modules)
+    assert all(name in loaded for name in concrete)
 
 
 def test_runtime_package_does_not_resolve_parent_paths(

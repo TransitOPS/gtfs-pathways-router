@@ -108,12 +108,12 @@ def test_csv_module_exports_only_load_files() -> None:
     assert callable(_csv.load_files)
 
 
-def test_load_files_is_not_re_exported_from_init() -> None:
+def test_load_files_is_re_exported_from_init() -> None:
     """cross-step-contract: step 10 owns the public ``load_files`` facade."""
     import pathways_router
 
-    assert not hasattr(pathways_router, "load_files")
-    assert "load_files" not in pathways_router.__all__
+    assert callable(pathways_router.load_files)
+    assert "load_files" in pathways_router.__all__
 
 
 def test_csv_module_only_imports_errors_and_feed() -> None:
