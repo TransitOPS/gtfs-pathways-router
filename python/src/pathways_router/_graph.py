@@ -3,7 +3,7 @@ the immutable station-graph builder (step 7).
 
 The graph primitives and builder defined here are consumed by step 9's Dijkstra
 search and step 10's public facade. Every vertex and edge sort key is delegated
-to ``_ordering`` (currently fail-closed pending the common byte grammar).
+to ``_ordering`` (``ordering-v1``).
 
 Architecture §4 "Graph, search, and itinerary" — every pathway edge stores an
 ``angle`` from ``direction_angle`` over its OWN endpoints, computed INDEPENDENTLY
@@ -24,18 +24,14 @@ D4: elevator level resolution uses the all-element lookup (any station element
 with a ``level_id`` resolves through ``feed._levels``, not just regular stops
 like the pinned OTP source). Equal or missing levels fall back to one.
 
-D5: builder diagnostics are NOT re-emitted — the eight loader diagnostics
-(``_feed.load``) cover every documented fault. The builder skips silently
-when an endpoint vertex is unresolvable, preserving unaffected routable
-content (CRIT-008 / INV-005).
+D5: builder diagnostics are NOT re-emitted — loader diagnostics cover every
+documented fault. The builder skips silently when an endpoint vertex is
+unresolvable, preserving unaffected routable content (CRIT-008 / INV-005).
 
-STEP 7 CHECKPOINT (INV-004 currently UNMET): the canonical common-edge-byte
-SORT is deferred because ``_ordering.edge_sort_bytes`` is fail-closed pending
-the unpublished common grammar. Adjacency lists are frozen tuples in
-deterministic construction order (the order edges were appended during the
-feed iteration). NEVER uses a Python ``sorted(...)``, tuple-key, ``json.dumps``,
-or insertion-counter fallback (CRIT-005). When the grammar is published, the
-sort path is added here and only here.
+Outgoing and incoming adjacency lists are frozen tuples sorted by
+``_ordering.edge_sort_bytes`` (INV-004). Sort uses only the common byte key;
+no Python tuple-order, ``json.dumps``, or insertion-counter fallback
+(CRIT-005).
 
 Acyclic import graph (CRIT-003):
     _graph -> _diagnostics, _feed, _geometry, _ordering
@@ -61,10 +57,8 @@ from ._feed import (
 )
 from ._geometry import direction_angle as _direction_angle
 from ._geometry import distance as _distance
-from ._ordering import edge_sort_bytes as _edge_sort_bytes  # noqa: F401 - step 9 wiring
-from ._ordering import (
-    vertex_sort_bytes as _vertex_sort_bytes,  # noqa: F401 - step 9 wiring
-)
+from ._ordering import edge_sort_bytes as _edge_sort_bytes
+from ._ordering import vertex_sort_bytes as _vertex_sort_bytes  # noqa: F401
 
 __all__ = ["BuildResult", "Graph"]
 
@@ -248,10 +242,8 @@ class BuildResult:
 # ---------------------------------------------------------------------------
 #
 # ``build`` constructs the complete immutable station graph topology over an
-# immutable ``Feed``. Topology is real and complete; the canonical common-
-# edge-byte adjacency SORT is deferred (INV-004 checkpoint) until
-# ``_ordering.edge_sort_bytes`` is published. Adjacency lists are frozen
-# tuples in deterministic construction order.
+# immutable ``Feed``. Adjacency lists are frozen tuples sorted by common
+# edge-sort bytes (INV-004).
 #
 # Construction order (matches the pinned ``AddTransitEntitiesToGraph``):
 #   1. Vertices for addressable station elements (location_type 0/2/3/4 with
@@ -265,8 +257,8 @@ class BuildResult:
 #      vertices per bidirectional pathway, fixed ``math.pi`` board angle,
 #      and three-valued hop accessibility hardcoded to ``POSSIBLE`` (C43).
 #
-# All eight documented diagnostics are emitted by the loader (``_feed.load``);
-# the builder does NOT double-count them. Faulty elements are skipped silently
+# Documented diagnostics are emitted by the loader (``_feed.load``); the
+# builder does NOT double-count them. Faulty elements are skipped silently
 # while unaffected routable content is preserved (CRIT-008 / INV-005).
 
 
@@ -397,12 +389,8 @@ def _build_ordinary_pathway_edges(
     assert to_stop.lat is not None and to_stop.lon is not None
     # Per-direction angle: each computed from its OWN endpoint order, NOT
     # the negation of the other.
-    fwd_angle = _direction_angle(
-        from_stop.lat, from_stop.lon, to_stop.lat, to_stop.lon
-    )
-    rev_angle = _direction_angle(
-        to_stop.lat, to_stop.lon, from_stop.lat, from_stop.lon
-    )
+    fwd_angle = _direction_angle(from_stop.lat, from_stop.lon, to_stop.lat, to_stop.lon)
+    rev_angle = _direction_angle(to_stop.lat, to_stop.lon, from_stop.lat, from_stop.lon)
 
     wheelchair = _is_wheelchair_accessible(pathway.mode)
 
@@ -608,19 +596,10 @@ def _append_elevator_chain(
 def _freeze_adjacency(
     adjacency: dict[_VertexKey, list[_Edge]],
 ) -> dict[_VertexKey, tuple[_Edge, ...]]:
-    """Freeze each adjacency list into an immutable tuple.
-
-    STEP 7 CHECKPOINT (INV-004 currently UNMET): preserves deterministic
-    construction order. The canonical common-edge-byte SORT is deferred until
-    ``_ordering.edge_sort_bytes`` is published. NEVER substitutes a Python
-    ``sorted(...)``, tuple-key, ``json.dumps``, or insertion-counter fallback
-    (CRIT-005). When the grammar is published, this body switches to
-    ``tuple(sorted(edges, key=_edge_sort_bytes))`` and the source-inspection
-    test that forbids ``sorted(`` is updated in lockstep.
-    """
+    """Sort each adjacency list by common edge bytes and freeze as a tuple."""
     frozen: dict[_VertexKey, tuple[_Edge, ...]] = {}
     for vk, edges in adjacency.items():
-        frozen[vk] = tuple(edges)
+        frozen[vk] = tuple(sorted(edges, key=_edge_sort_bytes))
     return frozen
 
 
@@ -629,18 +608,16 @@ def build(feed: _Feed) -> BuildResult:
 
     Returns a :class:`BuildResult` whose ``graph`` is the opaque immutable
     station graph and whose ``diagnostics`` is a tuple of builder-emitted
-    diagnostics (currently empty — all eight documented diagnostics are
-    emitted by :func:`pathways_router._feed.load`; the builder does not
-    double-count them).
+    diagnostics (currently empty — documented diagnostics are emitted by
+    :func:`pathways_router._feed.load`; the builder does not double-count
+    them).
 
-    Topology is built in deterministic construction order. The canonical
-    common-edge-byte adjacency SORT is deferred until the ordering grammar is
-    published (INV-004 checkpoint). Adjacency lists are frozen tuples.
+    Outgoing and incoming adjacency lists are sorted by
+    ``_ordering.edge_sort_bytes`` and frozen as tuples (INV-004).
     """
     vertices_by_id, vertices_map, out_adj, in_adj = _index_vertices(feed)
 
     # Ordinary pathways (skip elevators — handled in the elevator pass below).
-    # Iterate pathways in feed order to keep construction order deterministic.
     for pathway in feed._pathways.values():
         from_v = vertices_by_id.get(pathway.from_stop_id)
         to_v = vertices_by_id.get(pathway.to_stop_id)
@@ -660,8 +637,6 @@ def build(feed: _Feed) -> BuildResult:
     # ``parent_station`` references, not pathway rows).
     _build_boarding_area_edges(feed, vertices_by_id, out_adj, in_adj)
 
-    # Freeze adjacency lists as immutable tuples (construction order under
-    # the INV-004 checkpoint; canonical sort deferred).
     out_frozen = _freeze_adjacency(out_adj)
     in_frozen = _freeze_adjacency(in_adj)
 

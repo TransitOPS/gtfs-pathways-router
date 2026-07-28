@@ -1,9 +1,8 @@
 """Unit tests for ``pathways_router._graph`` primitive types and opaque shells.
 
-Step 6 checkpoint: the private immutable vertex/edge records and the opaque
-``Graph``/``BuildResult`` shells are defined here so that step 7 can build
-real graphs and step 9 can search them. Sort keys are delegated to
-``_ordering`` (currently fail-closed).
+The private immutable vertex/edge records and opaque ``Graph``/``BuildResult``
+shells provide the graph boundary that steps 7 and 9 build and search. Sort
+keys are delegated to the published ``ordering-v1`` consumer.
 
 Covers: AC-3 (``Graph`` rejects direct construction, exposes no supported
 mutable state, can be reused concurrently for read-only planning), AC-16
@@ -70,8 +69,12 @@ def test_vertex_kind_enum_closed_to_four_element_kinds() -> None:
     """The four station-element vertex kinds match D1's addressable set and
     the Elixir ``Vertex.element_key`` clause list. Elevator-hop identity is
     a distinct key type (``_ElevatorHopKey``), not a fifth ``_VertexKind``."""
-    assert {_VertexKind.STOP, _VertexKind.ENTRANCE,
-            _VertexKind.PATHWAY_NODE, _VertexKind.BOARDING_AREA} == set(_VertexKind)
+    assert {
+        _VertexKind.STOP,
+        _VertexKind.ENTRANCE,
+        _VertexKind.PATHWAY_NODE,
+        _VertexKind.BOARDING_AREA,
+    } == set(_VertexKind)
     assert len(_VertexKind) == 4
 
 
@@ -210,11 +213,22 @@ def test_pathway_edge_carries_full_semantic_field_set() -> None:
     field_names = {f.name for f in dataclasses.fields(edge)}
     # Required semantic fields per §4 "Graph, search, and itinerary".
     for required in (
-        "kind", "from_vertex", "to_vertex",
-        "traversal_time", "distance", "steps", "slope", "angle",
-        "wheelchair_accessible", "signposted_as", "pathway_id", "mode",
+        "kind",
+        "from_vertex",
+        "to_vertex",
+        "traversal_time",
+        "distance",
+        "steps",
+        "slope",
+        "angle",
+        "wheelchair_accessible",
+        "signposted_as",
+        "pathway_id",
+        "mode",
         # elevator-hop fields exist on the unified record even when unused
-        "travel_time", "levels", "accessibility",
+        "travel_time",
+        "levels",
+        "accessibility",
     ):
         assert required in field_names, f"missing required edge field {required!r}"
     assert edge.angle == 1.23
@@ -276,13 +290,21 @@ def test_edge_is_hashable() -> None:
     a = _Vertex(kind=_VertexKind.STOP, id="A")
     b = _Vertex(kind=_VertexKind.STOP, id="B")
     edge = _Edge(
-        kind=_EdgeKind.PATHWAY, from_vertex=a, to_vertex=b,
-        pathway_id="PW1", mode=_PathwayMode.WALKWAY,
+        kind=_EdgeKind.PATHWAY,
+        from_vertex=a,
+        to_vertex=b,
+        pathway_id="PW1",
+        mode=_PathwayMode.WALKWAY,
     )
-    assert hash(edge) == hash(_Edge(
-        kind=_EdgeKind.PATHWAY, from_vertex=a, to_vertex=b,
-        pathway_id="PW1", mode=_PathwayMode.WALKWAY,
-    ))
+    assert hash(edge) == hash(
+        _Edge(
+            kind=_EdgeKind.PATHWAY,
+            from_vertex=a,
+            to_vertex=b,
+            pathway_id="PW1",
+            mode=_PathwayMode.WALKWAY,
+        )
+    )
 
 
 def test_edge_from_to_accept_elevator_hop_key_vertices() -> None:
@@ -295,7 +317,9 @@ def test_edge_from_to_accept_elevator_hop_key_vertices() -> None:
     hop_b = _ElevatorHopKey(element=b, pathway_id="PW1")
     board = _Edge(kind=_EdgeKind.ELEVATOR_BOARD, from_vertex=a, to_vertex=hop_a)
     hop = _Edge(
-        kind=_EdgeKind.ELEVATOR_HOP, from_vertex=hop_a, to_vertex=hop_b,
+        kind=_EdgeKind.ELEVATOR_HOP,
+        from_vertex=hop_a,
+        to_vertex=hop_b,
         accessibility=_Accessibility.POSSIBLE,
     )
     alight = _Edge(kind=_EdgeKind.ELEVATOR_ALIGHT, from_vertex=hop_b, to_vertex=b)
@@ -468,9 +492,8 @@ def test_graph_module_all_lists_only_public_names() -> None:
 def _construct_minimal_graph() -> Graph:
     """Build a tiny valid graph using the private module token.
 
-    Step 7 will provide the real ``build`` function; this helper exercises
-    the opaque shell directly so the primitive types and token gate are
-    covered by the step 6 checkpoint.
+    The real builder provides complete topology; this helper isolates the
+    opaque shell's construction token and immutability boundary.
     """
     from pathways_router._graph import _VertexKey
 

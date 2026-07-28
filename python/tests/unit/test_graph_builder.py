@@ -1,12 +1,9 @@
 """Unit tests for ``pathways_router._graph.build`` — the immutable station
 graph builder (step 7).
 
-Step 7 CHECKPOINT: the graph topology (vertices, edges, elevator decomposition,
-boarding-area links, diagnostics preservation) is fully built; the canonical
-common-edge-byte SORT is deferred because ``_ordering.edge_sort_bytes`` is
-fail-closed pending the unpublished common grammar. Adjacency lists are
-frozen tuples in deterministic construction order. No Python sort fallback
-is used (CRIT-005 / INV-004 unmet for this checkpoint).
+The graph topology (vertices, edges, elevator decomposition, boarding-area
+links, diagnostics preservation) is fully built. Adjacency lists are frozen
+tuples sorted by the published common edge bytes (CRIT-005 / INV-004).
 
 Covers: AC-11 (recoverable faults preserve unaffected routing), AC-16
 (ordinary/reverse pathways, boarding-area links, elevators, accessibility,
@@ -23,9 +20,9 @@ CRIT-003 (``_graph → _diagnostics, _feed, _geometry, _ordering`` only),
 CRIT-004 (no shared artifact writes), CRIT-005 (no Python sort fallback),
 CRIT-007 (no numeric work outside named narrowing sites). Risk lenses:
 ``cross-step-contract``. Live invariants: INV-001 (OTP construction
-semantics), INV-002 (deeply immutable graph), INV-004 (currently UNMET —
-canonical sort deferred; documented), INV-005 (recoverable diagnostics
-preserve valid routing), INV-007 (``_graph.build`` does not modify feed).
+semantics), INV-002 (deeply immutable graph), INV-004 (canonical byte
+ordering), INV-005 (recoverable diagnostics preserve valid routing), INV-007
+(``_graph.build`` does not modify feed).
 """
 
 from __future__ import annotations
@@ -54,7 +51,6 @@ from pathways_router._graph import (
     _VertexKind,
 )
 from pathways_router._graph import build as graph_build
-from pathways_router._ordering import OrderingGrammarNotPublishedError
 from pathways_router._ordering import edge_sort_bytes as _edge_sort_bytes
 from tests._feed_builder import level_row, pathway_row, stop_row
 
@@ -147,9 +143,8 @@ def _vertex_key_projection(vk: _Vertex | _ElevatorHopKey) -> tuple[Any, ...]:
 def _all_edges(graph: Graph) -> frozenset[_Edge]:
     """Return all edges in the graph as a hashable frozenset.
 
-    Used by permutation tests where adjacency ORDER may differ across input
-    permutations (INV-004 checkpoint caveat) but the SET of edges and their
-    semantic content must be identical.
+    Used by permutation tests to isolate topology while the companion
+    adjacency projection verifies common-byte ordering.
     """
     seen: set[_Edge] = set()
     for edges in graph._out_edges.values():
@@ -185,9 +180,7 @@ def _find_edge(
         ):
             continue
         return edge
-    raise AssertionError(
-        f"no {kind.value} edge found from={from_id!r} to={to_id!r}"
-    )
+    raise AssertionError(f"no {kind.value} edge found from={from_id!r} to={to_id!r}")
 
 
 # ---------------------------------------------------------------------------
@@ -244,9 +237,7 @@ def test_vertices_created_for_each_supported_location_type_with_coords() -> None
     (location_type=1) or elements with unresolved coordinates."""
     feed = _make_feed(
         stops=[
-            stop_row(
-                stop_id="S1", location_type=0, stop_lat=39.95, stop_lon=-75.16
-            ),
+            stop_row(stop_id="S1", location_type=0, stop_lat=39.95, stop_lon=-75.16),
             stop_row(
                 stop_id="E1", location_type=2, stop_lat=39.9501, stop_lon=-75.1601
             ),
@@ -1098,13 +1089,12 @@ def test_simultaneous_fault_graph_preserves_unaffected_routing() -> None:
     good_a = _Vertex(kind=_VertexKind.STOP, id="GOOD_A")
     good_b = _Vertex(kind=_VertexKind.STOP, id="GOOD_B")
     out_a = _edges_out(build_result.graph, good_a)
-    assert any(
-        e.to_vertex == good_b for e in out_a if e.kind is _EdgeKind.PATHWAY
-    ), "unaffected pathway must remain routable"
+    assert any(e.to_vertex == good_b for e in out_a if e.kind is _EdgeKind.PATHWAY), (
+        "unaffected pathway must remain routable"
+    )
     # No edge to NO_COORD was built.
     assert not any(
-        isinstance(e.to_vertex, _Vertex) and e.to_vertex.id == "NO_COORD"
-        for e in out_a
+        isinstance(e.to_vertex, _Vertex) and e.to_vertex.id == "NO_COORD" for e in out_a
     )
 
     # The applicable diagnostics were reported by the loader (not re-emitted
@@ -1148,18 +1138,12 @@ def test_unknown_pathway_mode_still_builds_edge() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Permutation invariance (INV-004 checkpoint caveat: SETS, not order)
+# Permutation invariance (INV-004: topology and adjacency order)
 # ---------------------------------------------------------------------------
 
 
-def test_one_hundred_input_permutations_produce_identical_edge_sets() -> None:
-    """100 input permutations produce identical graph edge SETS.
-
-    INV-004 CHECKPOINT CAVEAT: because ``_ordering.edge_sort_bytes`` is fail-
-    closed, adjacency ORDER within a vertex may differ across permutations
-    (deterministic construction order tracks input order). The SET of edges
-    and each edge's semantic content must be identical, proving the topology
-    is row-order independent."""
+def test_one_hundred_input_permutations_produce_identical_graph_projections() -> None:
+    """Common-byte ordering makes topology and every adjacency tuple stable."""
     base_stops = [
         stop_row(
             stop_id=f"S{i}",
@@ -1184,6 +1168,10 @@ def test_one_hundred_input_permutations_produce_identical_edge_sets() -> None:
     baseline_projection = frozenset(
         _edge_projection(e) for e in _all_edges(baseline.graph)
     )
+    baseline_adjacency = {
+        _vertex_key_projection(vertex): tuple(_edge_projection(edge) for edge in edges)
+        for vertex, edges in baseline.graph._out_edges.items()
+    }
 
     rng = random.Random(0xC0FFEE)
     for i in range(100):
@@ -1196,13 +1184,19 @@ def test_one_hundred_input_permutations_produce_identical_edge_sets() -> None:
         assert projection == baseline_projection, (
             f"permutation {i}: edge SET diverged from baseline"
         )
+        adjacency = {
+            _vertex_key_projection(vertex): tuple(
+                _edge_projection(edge) for edge in edges
+            )
+            for vertex, edges in result.graph._out_edges.items()
+        }
+        assert adjacency == baseline_adjacency, (
+            f"permutation {i}: adjacency order diverged from baseline"
+        )
 
 
-def test_adjacency_order_within_vertex_is_construction_order_pre_grammar() -> None:
-    """INV-004 CHECKPOINT: with the common ordering grammar unpublished,
-    adjacency lists are in deterministic CONSTRUCTION ORDER (the order edges
-    were appended during build), NOT common-canonical order. Two pathways on
-    the same vertex appear in pathway-record iteration order."""
+def test_adjacency_order_within_vertex_is_common_byte_order() -> None:
+    """INV-004: edge sort bytes decide adjacency order, not row order."""
     feed = _make_feed(
         stops=[
             stop_row(stop_id="HUB", stop_lat=39.95, stop_lon=-75.16),
@@ -1211,18 +1205,18 @@ def test_adjacency_order_within_vertex_is_construction_order_pre_grammar() -> No
         ],
         pathways=[
             pathway_row(
-                pathway_id="PW_A",
-                pathway_mode=1,
-                from_stop_id="HUB",
-                to_stop_id="A",
-                is_bidirectional=0,
-                length=1.0,
-            ),
-            pathway_row(
                 pathway_id="PW_B",
                 pathway_mode=1,
                 from_stop_id="HUB",
                 to_stop_id="B",
+                is_bidirectional=0,
+                length=1.0,
+            ),
+            pathway_row(
+                pathway_id="PW_A",
+                pathway_mode=1,
+                from_stop_id="HUB",
+                to_stop_id="A",
                 is_bidirectional=0,
                 length=2.0,
             ),
@@ -1232,17 +1226,21 @@ def test_adjacency_order_within_vertex_is_construction_order_pre_grammar() -> No
     hub = _Vertex(kind=_VertexKind.STOP, id="HUB")
     out = _edges_out(result.graph, hub)
     assert len(out) == 2
-    # Construction order: PW_A appended first, then PW_B.
+    # Input rows are B then A, while common bytes sort the endpoint A then B.
     assert out[0].pathway_id == "PW_A"
     assert out[1].pathway_id == "PW_B"
 
 
-def test_ordering_edge_sort_bytes_currently_fails_closed() -> None:
-    """Documents the INV-004 checkpoint boundary: ``_ordering.edge_sort_bytes``
-    raises until the common grammar is published. The builder does NOT bypass
-    this by substituting a Python fallback sort."""
-    with pytest.raises(OrderingGrammarNotPublishedError):
-        _edge_sort_bytes(object())
+def test_ordering_edge_sort_bytes_consumes_published_grammar() -> None:
+    edge = _Edge(
+        kind=_EdgeKind.PATHWAY,
+        from_vertex=_Vertex(kind=_VertexKind.STOP, id="from"),
+        to_vertex=_Vertex(kind=_VertexKind.STOP, id="to"),
+        pathway_id="pw-1",
+    )
+    assert _edge_sort_bytes(edge).hex() == (
+        "6500706174687761790073746f700066726f6d0073746f7000746f0070772d3100"
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -1317,16 +1315,10 @@ def test_graph_out_edges_and_in_edges_are_consistent() -> None:
 # ---------------------------------------------------------------------------
 
 
-def test_graph_source_has_no_python_sort_on_edges() -> None:
-    """CRIT-005 checkpoint: ``_graph`` source contains no ``sorted(`` call,
-    no ``key=lambda`` fallback, and no tuple-order rich-comparison methods.
-    The canonical common-edge-byte sort is deferred until the grammar is
-    published."""
+def test_graph_source_sorts_edges_by_common_bytes_only() -> None:
+    """CRIT-005: Python's sort may use only the common byte-key adapter."""
     source = _strip_docstrings(inspect.getsource(_graph))
-    assert "sorted(" not in source, (
-        "_graph must not call sorted() on edges: the canonical common sort is "
-        "deferred until the ordering grammar is published; no Python fallback."
-    )
+    assert "sorted(edges, key=_edge_sort_bytes)" in source
     assert "key=lambda" not in source
     assert "def __lt__" not in source
     assert "def __gt__" not in source
