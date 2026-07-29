@@ -385,3 +385,53 @@ class TestAggregateGate:
         combined = "\n".join(bodies)
         assert "needs" in combined
         assert "success" in combined
+
+
+COMPAT_WATCH_PATH = REPO_ROOT / ".github" / "workflows" / "compat-watch.yml"
+
+
+def load_compat_watch() -> dict:
+    return yaml.safe_load(COMPAT_WATCH_PATH.read_text())
+
+
+class TestCompatWatch:
+    def test_declares_schedule_and_workflow_dispatch(self):
+        wf = load_compat_watch()
+        triggers = get_triggers(wf)
+        assert "schedule" in triggers
+        assert "workflow_dispatch" in triggers
+
+    def test_permissions_contents_read(self):
+        wf = load_compat_watch()
+        assert wf["permissions"] == {"contents": "read"}
+
+    def test_all_uses_sha_pinned_with_comment(self):
+        raw = COMPAT_WATCH_PATH.read_text()
+        for line in raw.splitlines():
+            if "uses:" in line and "@" in line:
+                assert USES_COMMENT_RE.match(line), f"missing # vN comment: {line}"
+        for value in collect_uses_values(load_compat_watch()):
+            assert USES_SHA_RE.match(value), f"unpinned uses: {value}"
+
+    def test_every_job_declares_timeout(self):
+        wf = load_compat_watch()
+        for name, job in wf["jobs"].items():
+            assert "timeout-minutes" in job, f"job {name} missing timeout-minutes"
+
+    def test_python_latest_tools_sets_constraints_env(self):
+        wf = load_compat_watch()
+        env = wf["jobs"]["python-latest-tools"]["env"]
+        assert env["PATHWAYS_ROUTER_CONSTRAINTS"] == "ci/constraints-latest.txt"
+
+    def test_no_compat_watch_job_in_ci_needs(self):
+        ci_wf = load_workflow()
+        cw_wf = load_compat_watch()
+        ci_needs = set(ci_wf["jobs"]["ci"]["needs"])
+        cw_jobs = set(cw_wf["jobs"].keys()) - {"support"}
+        assert ci_needs.isdisjoint(cw_jobs)
+
+    def test_no_literal_python_version_list(self):
+        wf = load_compat_watch()
+        job = wf["jobs"]["python-latest-tools"]
+        matrix = job["strategy"]["matrix"]
+        assert "fromJSON" in matrix
