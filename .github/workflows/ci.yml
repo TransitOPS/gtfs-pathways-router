@@ -308,3 +308,69 @@ jobs:
         run: |
           echo "## JS browser tests" >> "$GITHUB_STEP_SUMMARY"
           echo "- Playwright chromium tests passed" >> "$GITHUB_STEP_SUMMARY"
+
+  perf:
+    needs: support
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: ${{ needs.support.outputs.python-quality-version }}
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version: "24.x"
+          check-latest: true
+
+      - run: pip install --constraint ci/constraints.txt tox
+        working-directory: python
+
+      - run: tox -e performance
+        working-directory: python
+        env:
+          PIP_CONSTRAINT: ${{ github.workspace }}/ci/constraints.txt
+
+      - run: npm ci
+        working-directory: javascript
+
+      - run: npm run test:perf
+        working-directory: javascript
+
+      - name: Record environment
+        run: |
+          echo "## Performance (blocking)" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Python and Node performance tests passed" >> "$GITHUB_STEP_SUMMARY"
+
+  beam-perf-advisory:
+    needs: support
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    continue-on-error: true
+    env:
+      MIX_ENV: test
+    defaults:
+      run:
+        working-directory: elixir
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: erlef/setup-beam@988e02bfe678367a02564f65ca2e37726dc0268f # v1
+        with:
+          elixir-version: ${{ needs.support.outputs.beam-primary-elixir }}
+          otp-version: ${{ needs.support.outputs.beam-primary-otp }}
+
+      - run: mix deps.get
+
+      - run: mix test test/pathways_router/performance_test.exs --include performance
+
+      - name: Record environment
+        run: |
+          echo "## BEAM performance (advisory)" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Timings recorded" >> "$GITHUB_STEP_SUMMARY"

@@ -326,3 +326,33 @@ class TestJsStaticAndBrowser:
         wf = load_workflow()
         assert "strategy" not in wf["jobs"]["js-static"]
         assert "strategy" not in wf["jobs"]["js-browser"]
+
+
+class TestPerfJobs:
+    def test_perf_runs_tox_performance_and_npm_test_perf(self):
+        wf = load_workflow()
+        bodies = collect_run_bodies(wf["jobs"]["perf"])
+        assert any("tox -e performance" in b for b in bodies)
+        assert any("npm run test:perf" in b for b in bodies)
+
+    def test_perf_no_continue_on_error(self):
+        wf = load_workflow()
+        assert "continue-on-error" not in wf["jobs"]["perf"]
+
+    def test_beam_perf_advisory_continue_on_error(self):
+        wf = load_workflow()
+        assert wf["jobs"]["beam-perf-advisory"]["continue-on-error"] is True
+
+    def test_beam_perf_advisory_include_performance(self):
+        wf = load_workflow()
+        bodies = collect_run_bodies(wf["jobs"]["beam-perf-advisory"])
+        assert any("--include performance" in b for b in bodies)
+
+    def test_no_other_job_passes_include_performance(self):
+        wf = load_workflow()
+        for name, job in wf["jobs"].items():
+            if name == "beam-perf-advisory":
+                continue
+            bodies = collect_run_bodies(job)
+            for body in bodies:
+                assert "--include performance" not in body
