@@ -15,10 +15,12 @@ from support_matrix import (
     Manifest,
     NodeRole,
     PythonTarget,
+    build_matrices,
     collect_declarations,
     diff_manifest,
     engines_admits_major,
     load_manifest as load_manifest_validated,
+    main,
     parse_engines_ranges,
     satisfies_tilde_gt,
 )
@@ -493,3 +495,208 @@ class TestCollectDeclarations:
         decl = collect_declarations(tmp_path, node_roles_reader=stub_reader)
         assert "ci-py311" in decl.tox_ci_envs
         assert "ci-py312" in decl.tox_ci_envs
+
+
+def _full_manifest() -> Manifest:
+    return Manifest(
+        version=1,
+        beam=(
+            BeamPair(role="1.19-otp-min", elixir="1.19.5", otp="26.2.5", primary=False),
+            BeamPair(role="1.19-otp-max", elixir="1.19.5", otp="28.1.2", primary=False),
+            BeamPair(role="1.20-otp-min", elixir="1.20.2", otp="27.3.4", primary=False),
+            BeamPair(role="1.20-otp-max", elixir="1.20.2", otp="29.0.1", primary=True),
+        ),
+        python=(
+            PythonTarget(version="3.11", tox_env="ci-py311", quality=True),
+            PythonTarget(version="3.12", tox_env="ci-py312", quality=False),
+            PythonTarget(version="3.13", tox_env="ci-py313", quality=False),
+            PythonTarget(version="3.14", tox_env="ci-py314", quality=False),
+        ),
+        node=(
+            NodeRole(role="22-floor@22.13.0", major=22, floor="22.13.0", exact=True, setup_version="22.13.0", check_latest=False),
+            NodeRole(role="22-latest", major=22, floor="22.13.0", exact=False, setup_version="22.x", check_latest=True),
+            NodeRole(role="24-floor@24.0.0", major=24, floor="24.0.0", exact=True, setup_version="24.0.0", check_latest=False),
+            NodeRole(role="24-latest", major=24, floor="24.0.0", exact=False, setup_version="24.x", check_latest=True),
+            NodeRole(role="26-floor@26.0.0", major=26, floor="26.0.0", exact=True, setup_version="26.0.0", check_latest=False),
+            NodeRole(role="26-latest", major=26, floor="26.0.0", exact=False, setup_version="26.x", check_latest=True),
+        ),
+    )
+
+
+class TestBuildMatrices:
+    def test_emits_exactly_seven_documented_keys(self):
+        matrices = build_matrices(_full_manifest())
+        assert set(matrices.keys()) == {
+            "beam-compat-matrix",
+            "beam-primary-elixir",
+            "beam-primary-otp",
+            "beam-primary-role",
+            "python-matrix",
+            "python-quality-version",
+            "node-matrix",
+        }
+
+    def test_beam_compat_excludes_primary_and_preserves_order(self):
+        matrices = build_matrices(_full_manifest())
+        include = matrices["beam-compat-matrix"]["include"]
+        assert [e["role"] for e in include] == ["1.19-otp-min", "1.19-otp-max", "1.20-otp-min"]
+        assert matrices["beam-primary-elixir"] == "1.20.2"
+        assert matrices["beam-primary-otp"] == "29.0.1"
+        assert matrices["beam-primary-role"] == "1.20-otp-max"
+
+    def test_node_matrix_six_entries_with_check_latest(self):
+        matrices = build_matrices(_full_manifest())
+        include = matrices["node-matrix"]["include"]
+        assert len(include) == 6
+        assert [e["role"] for e in include] == [
+            "22-floor@22.13.0", "22-latest",
+            "24-floor@24.0.0", "24-latest",
+            "26-floor@26.0.0", "26-latest",
+        ]
+        latest_true = [e for e in include if e["check_latest"] is True]
+        assert len(latest_true) == 3
+        assert all("latest" in e["role"] for e in latest_true)
+
+    def test_python_matrix_and_quality_version(self):
+        matrices = build_matrices(_full_manifest())
+        include = matrices["python-matrix"]["include"]
+        assert len(include) == 4
+        assert include[0] == {"version": "3.11", "tox_env": "ci-py311"}
+        assert matrices["python-quality-version"] == "3.11"
+
+
+def _make_fixture_tree(tmp_path: Path, manifest_data: dict, tox_envs: list[str]) -> Path:
+    (tmp_path / "ci").mkdir(exist_ok=True)
+    (tmp_path / "ci" / "support-matrix.json").write_text(json.dumps(manifest_data))
+
+    (tmp_path / "python").mkdir(exist_ok=True)
+    classifiers = ",\n".join(
+        f'  "Programming Language :: Python :: {t["version"]}"'
+        for t in manifest_data["python"]["targets"]
+    )
+    (tmp_path / "python" / "pyproject.toml").write_text(
+        f'[project]\nrequires-python = ">=3.11"\nclassifiers = [\n{classifiers},\n]\n'
+    )
+    tox_sections = "\n".join(
+        f"[testenv:{env}]\ndeps = pytest>=8\ncommands = pytest\n"
+        for env in tox_envs
+    )
+    (tmp_path / "python" / "tox.ini").write_text(
+        f"[tox]\nenvlist = {','.join(tox_envs)}\n\n{tox_sections}"
+    )
+
+    (tmp_path / "javascript").mkdir(exist_ok=True)
+    (tmp_path / "javascript" / "package.json").write_text(
+        json.dumps({"engines": {"node": ">=22.13.0 <23 || >=24.0.0 <25 || >=26.0.0 <27"}})
+    )
+
+    (tmp_path / "elixir").mkdir(exist_ok=True)
+    (tmp_path / "elixir" / "mix.exs").write_text('elixir: "~> 1.19"\n')
+
+    (tmp_path / "javascript" / "scripts").mkdir(exist_ok=True)
+    roles_json = json.dumps([
+        {"role": r["role"], "major": r["major"], "floor": r["floor"], "exact": r["exact"]}
+        for r in manifest_data["node"]["roles"]
+    ])
+    (tmp_path / "javascript" / "scripts" / "verify-node-evidence.mjs").write_text(
+        f"export const REQUIRED_NODE_ROLES = {roles_json};\n"
+    )
+    return tmp_path
+
+
+def _fixture_manifest_data() -> dict:
+    return json.loads(MANIFEST_PATH.read_text())
+
+
+class TestMainCheck:
+    def test_returns_zero_for_agreeing_fixture(self, tmp_path, monkeypatch):
+        data = _fixture_manifest_data()
+        tox_envs = [t["tox_env"] for t in data["python"]["targets"]]
+        _make_fixture_tree(tmp_path, data, tox_envs)
+
+        import support_matrix
+        monkeypatch.setattr(support_matrix, "read_node_roles", lambda repo_root: tuple(
+            {"role": r["role"], "major": r["major"], "floor": r["floor"], "exact": r["exact"]}
+            for r in data["node"]["roles"]
+        ))
+
+        result = main(["check"], repo_root=tmp_path)
+        assert result == 0
+
+    def test_returns_one_for_diverging_fixture(self, tmp_path, monkeypatch, capsys):
+        data = _fixture_manifest_data()
+        _make_fixture_tree(tmp_path, data, ["ci-py311"])
+
+        import support_matrix
+        monkeypatch.setattr(support_matrix, "read_node_roles", lambda repo_root: tuple(
+            {"role": r["role"], "major": r["major"], "floor": r["floor"], "exact": r["exact"]}
+            for r in data["node"]["roles"]
+        ))
+
+        result = main(["check"], repo_root=tmp_path)
+        assert result == 1
+        captured = capsys.readouterr()
+        assert "ci-py312" in captured.out
+
+    def test_unknown_subcommand_returns_nonzero(self, tmp_path):
+        assert main(["bogus"], repo_root=tmp_path) != 0
+
+
+class TestMainEmit:
+    def test_writes_seven_single_line_entries(self, tmp_path, monkeypatch):
+        data = _fixture_manifest_data()
+        tox_envs = [t["tox_env"] for t in data["python"]["targets"]]
+        _make_fixture_tree(tmp_path, data, tox_envs)
+
+        import support_matrix
+        monkeypatch.setattr(support_matrix, "read_node_roles", lambda repo_root: tuple(
+            {"role": r["role"], "major": r["major"], "floor": r["floor"], "exact": r["exact"]}
+            for r in data["node"]["roles"]
+        ))
+
+        out_file = tmp_path / "output.txt"
+        result = main(["emit", "--output", str(out_file)], repo_root=tmp_path)
+        assert result == 0
+
+        lines = out_file.read_text().strip().split("\n")
+        assert len(lines) == 7
+
+        keys = []
+        for line in lines:
+            key, _, value = line.partition("=")
+            keys.append(key)
+            if key in ("beam-compat-matrix", "python-matrix", "node-matrix"):
+                parsed = json.loads(value)
+                assert isinstance(parsed["include"], list)
+
+        assert keys == [
+            "beam-compat-matrix",
+            "beam-primary-elixir",
+            "beam-primary-otp",
+            "beam-primary-role",
+            "python-matrix",
+            "python-quality-version",
+            "node-matrix",
+        ]
+
+    def test_appends_not_truncates(self, tmp_path, monkeypatch):
+        data = _fixture_manifest_data()
+        tox_envs = [t["tox_env"] for t in data["python"]["targets"]]
+        _make_fixture_tree(tmp_path, data, tox_envs)
+
+        import support_matrix
+        monkeypatch.setattr(support_matrix, "read_node_roles", lambda repo_root: tuple(
+            {"role": r["role"], "major": r["major"], "floor": r["floor"], "exact": r["exact"]}
+            for r in data["node"]["roles"]
+        ))
+
+        out_file = tmp_path / "output.txt"
+        out_file.write_text("existing=value\n")
+        result = main(["emit", "--output", str(out_file)], repo_root=tmp_path)
+        assert result == 0
+        lines = out_file.read_text().strip().split("\n")
+        assert lines[0] == "existing=value"
+        assert len(lines) == 8
+
+    def test_missing_output_returns_nonzero(self, tmp_path):
+        assert main(["emit"], repo_root=tmp_path) != 0

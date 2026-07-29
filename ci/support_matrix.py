@@ -6,6 +6,7 @@ import configparser
 import json
 import re
 import subprocess
+import sys
 import tomllib
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
@@ -406,3 +407,81 @@ def diff_manifest(manifest: Manifest, declarations: Declarations) -> list[str]:
         )
 
     return divergences
+
+
+def build_matrices(manifest: Manifest) -> dict[str, object]:
+    primary = next(p for p in manifest.beam if p.primary)
+    return {
+        "beam-compat-matrix": {
+            "include": [
+                {"role": p.role, "elixir": p.elixir, "otp": p.otp}
+                for p in manifest.beam
+                if not p.primary
+            ]
+        },
+        "beam-primary-elixir": primary.elixir,
+        "beam-primary-otp": primary.otp,
+        "beam-primary-role": primary.role,
+        "python-matrix": {
+            "include": [
+                {"version": t.version, "tox_env": t.tox_env}
+                for t in manifest.python
+            ]
+        },
+        "python-quality-version": next(t for t in manifest.python if t.quality).version,
+        "node-matrix": {
+            "include": [
+                {"role": r.role, "setup_version": r.setup_version, "check_latest": r.check_latest}
+                for r in manifest.node
+            ]
+        },
+    }
+
+
+def main(argv: Sequence[str], *, repo_root: Path | None = None) -> int:
+    if repo_root is None:
+        repo_root = Path(__file__).resolve().parent.parent
+
+    if not argv:
+        return 1
+
+    command = argv[0]
+
+    if command == "check":
+        manifest = load_manifest(repo_root / "ci" / "support-matrix.json")
+        declarations = collect_declarations(repo_root)
+        divergences = diff_manifest(manifest, declarations)
+        for d in divergences:
+            print(d)
+        return 1 if divergences else 0
+
+    if command == "emit":
+        output_path: str | None = None
+        args = list(argv[1:])
+        i = 0
+        while i < len(args):
+            if args[i] == "--output":
+                if i + 1 < len(args):
+                    output_path = args[i + 1]
+                    i += 2
+                else:
+                    return 1
+            else:
+                i += 1
+        if output_path is None:
+            return 1
+        manifest = load_manifest(repo_root / "ci" / "support-matrix.json")
+        matrices = build_matrices(manifest)
+        with open(output_path, "a") as f:
+            for key, value in matrices.items():
+                if isinstance(value, dict):
+                    f.write(f"{key}={json.dumps(value, separators=(',', ':'))}\n")
+                else:
+                    f.write(f"{key}={value}\n")
+        return 0
+
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))
