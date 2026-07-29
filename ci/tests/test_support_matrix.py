@@ -700,3 +700,30 @@ class TestMainEmit:
 
     def test_missing_output_returns_nonzero(self, tmp_path):
         assert main(["emit"], repo_root=tmp_path) != 0
+
+
+CONSTRAINTS_PATH = REPO_ROOT / "ci" / "constraints.txt"
+CONSTRAINTS_LATEST_PATH = REPO_ROOT / "ci" / "constraints-latest.txt"
+PIN_RE = re.compile(r"^[A-Za-z0-9_.-]+==[0-9][^\s]*$")
+EXPECTED_PINS = {"tox", "pytest", "hypothesis", "build", "twine", "mypy", "ruff", "pyyaml"}
+
+
+def _requirement_lines(path: Path) -> list[str]:
+    return [
+        line.strip()
+        for line in path.read_text().splitlines()
+        if line.strip() and not line.strip().startswith("#")
+    ]
+
+
+class TestConstraints:
+    def test_every_line_is_strict_pin(self):
+        for line in _requirement_lines(CONSTRAINTS_PATH):
+            assert PIN_RE.match(line), f"not a strict pin: {line!r}"
+
+    def test_pinned_set_equals_expected(self):
+        names = {line.split("==")[0] for line in _requirement_lines(CONSTRAINTS_PATH)}
+        assert names == EXPECTED_PINS
+
+    def test_constraints_latest_has_no_requirements(self):
+        assert _requirement_lines(CONSTRAINTS_LATEST_PATH) == []
