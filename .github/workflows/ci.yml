@@ -142,3 +142,67 @@ jobs:
           echo "## BEAM compat" >> "$GITHUB_STEP_SUMMARY"
           echo "- Elixir: ${{ matrix.elixir }}" >> "$GITHUB_STEP_SUMMARY"
           echo "- OTP: ${{ matrix.otp }}" >> "$GITHUB_STEP_SUMMARY"
+
+  python-compat:
+    needs: support
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: python
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.support.outputs.python-matrix) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: ${{ matrix.version }}
+          cache: pip
+          cache-dependency-path: ci/constraints.txt
+
+      - run: pip install --constraint ../ci/constraints.txt tox
+
+      - run: mkdir -p .artifacts
+
+      - run: tox -e ${{ matrix.tox_env }}
+
+      - run: python ../ci/check_skips.py junit --allowlist ../ci/expected-skips.json --report .artifacts/junit-${{ matrix.tox_env }}.xml
+
+      - name: Record environment
+        run: |
+          echo "## Python compat" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Python: ${{ matrix.version }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- tox env: ${{ matrix.tox_env }}" >> "$GITHUB_STEP_SUMMARY"
+
+  python-quality:
+    needs: support
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: python
+    env:
+      PIP_CONSTRAINT: "${{ github.workspace }}/ci/constraints.txt"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: ${{ needs.support.outputs.python-quality-version }}
+          cache: pip
+          cache-dependency-path: ci/constraints.txt
+
+      - run: pip install --constraint ../ci/constraints.txt tox
+
+      - run: tox -e lint,type,package
+
+      - name: Record environment
+        run: |
+          echo "## Python quality" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Python: ${{ needs.support.outputs.python-quality-version }}" >> "$GITHUB_STEP_SUMMARY"

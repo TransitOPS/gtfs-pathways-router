@@ -203,3 +203,46 @@ class TestBeamJobs:
                 assert "--include external" not in body
                 assert "--include jvm" not in body
                 assert "--include performance" not in body
+
+
+class TestPythonJobs:
+    def test_python_compat_matrix_from_json(self):
+        wf = load_workflow()
+        matrix = wf["jobs"]["python-compat"]["strategy"]["matrix"]
+        assert matrix == "${{ fromJSON(needs.support.outputs.python-matrix) }}"
+
+    def test_python_compat_fail_fast_false(self):
+        wf = load_workflow()
+        assert wf["jobs"]["python-compat"]["strategy"]["fail-fast"] is False
+
+    def test_python_compat_runs_tox_and_check_skips(self):
+        wf = load_workflow()
+        bodies = collect_run_bodies(wf["jobs"]["python-compat"])
+        assert any("tox -e ${{ matrix.tox_env }}" in b for b in bodies)
+        assert any("check_skips.py junit" in b for b in bodies)
+
+    def test_python_quality_runs_lint_type_package(self):
+        wf = load_workflow()
+        bodies = collect_run_bodies(wf["jobs"]["python-quality"])
+        assert any("tox -e lint,type,package" in b for b in bodies)
+
+    def test_python_quality_version_from_output(self):
+        wf = load_workflow()
+        job = wf["jobs"]["python-quality"]
+        for step in job.get("steps", []):
+            if "actions/setup-python" in step.get("uses", ""):
+                version = step["with"]["python-version"]
+                assert version == "${{ needs.support.outputs.python-quality-version }}"
+
+    def test_python_quality_sets_pip_constraint(self):
+        wf = load_workflow()
+        env = wf["jobs"]["python-quality"]["env"]
+        assert "PIP_CONSTRAINT" in env
+
+    def test_no_tox_release_or_parity(self):
+        wf = load_workflow()
+        for job in wf["jobs"].values():
+            bodies = collect_run_bodies(job)
+            for body in bodies:
+                assert "tox -e release" not in body
+                assert "tox -e parity" not in body
