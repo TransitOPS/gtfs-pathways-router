@@ -246,3 +246,49 @@ class TestPythonJobs:
             for body in bodies:
                 assert "tox -e release" not in body
                 assert "tox -e parity" not in body
+
+
+class TestNodeCompat:
+    def test_node_compat_matrix_from_json(self):
+        wf = load_workflow()
+        matrix = wf["jobs"]["node-compat"]["strategy"]["matrix"]
+        assert matrix == "${{ fromJSON(needs.support.outputs.node-matrix) }}"
+
+    def test_node_compat_fail_fast_false(self):
+        wf = load_workflow()
+        assert wf["jobs"]["node-compat"]["strategy"]["fail-fast"] is False
+
+    def test_node_compat_setup_node_params(self):
+        wf = load_workflow()
+        job = wf["jobs"]["node-compat"]
+        for step in job.get("steps", []):
+            if "actions/setup-node" in step.get("uses", ""):
+                assert step["with"]["node-version"] == "${{ matrix.setup_version }}"
+                assert step["with"]["check-latest"] == "${{ matrix.check_latest }}"
+
+    def test_node_compat_runs_npm_ci_and_test(self):
+        wf = load_workflow()
+        bodies = collect_run_bodies(wf["jobs"]["node-compat"])
+        assert any("npm ci" in b for b in bodies)
+        assert any("npm run test:ci" in b for b in bodies)
+
+    def test_node_compat_sets_shared_mode(self):
+        wf = load_workflow()
+        job = wf["jobs"]["node-compat"]
+        for step in job.get("steps", []):
+            if "run" in step and "npm run test:ci" in step["run"]:
+                assert step.get("env", {}).get("PATHWAYS_ROUTER_SHARED_MODE") == "repository"
+
+    def test_node_compat_runs_check_skips(self):
+        wf = load_workflow()
+        bodies = collect_run_bodies(wf["jobs"]["node-compat"])
+        assert any("check_skips.py junit" in b for b in bodies)
+
+    def test_no_forbidden_references_workflow_wide(self):
+        wf = load_workflow()
+        for job in wf["jobs"].values():
+            bodies = collect_run_bodies(job)
+            for body in bodies:
+                assert "PATHWAYS_ROUTER_NODE_EVIDENCE" not in body
+                assert "PATHWAYS_ROUTER_SEPTA_OLNEY_CASE_DIR" not in body
+                assert "release:check" not in body
