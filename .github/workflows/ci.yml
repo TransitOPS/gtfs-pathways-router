@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: true
+
+jobs:
+  support:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      beam-compat-matrix: ${{ steps.matrix.outputs.beam-compat-matrix }}
+      beam-primary-elixir: ${{ steps.matrix.outputs.beam-primary-elixir }}
+      beam-primary-otp: ${{ steps.matrix.outputs.beam-primary-otp }}
+      beam-primary-role: ${{ steps.matrix.outputs.beam-primary-role }}
+      python-matrix: ${{ steps.matrix.outputs.python-matrix }}
+      python-quality-version: ${{ steps.matrix.outputs.python-quality-version }}
+      node-matrix: ${{ steps.matrix.outputs.node-matrix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version: "24.x"
+          check-latest: true
+
+      - name: Install CI tooling
+        run: pip install --constraint ci/constraints.txt pytest pyyaml ruff mypy
+
+      - name: Lint CI scripts
+        run: ruff check ci
+
+      - name: Type-check CI scripts
+        run: mypy --strict ci
+
+      - name: Run CI test suite
+        run: python -m pytest ci/tests -q
+
+      - name: Validate support manifest
+        run: python ci/support_matrix.py check
+
+      - name: Enforce Elixir skip policy
+        run: python ci/check_skips.py elixir --allowlist ci/expected-skips.json --elixir-root elixir
+
+      - name: Emit matrices
+        id: matrix
+        run: python ci/support_matrix.py emit --output "$GITHUB_OUTPUT"
+
+      - name: Record environment
+        run: |
+          echo "## Support job environment" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Python: $(python --version)" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Node: $(node --version)" >> "$GITHUB_STEP_SUMMARY"

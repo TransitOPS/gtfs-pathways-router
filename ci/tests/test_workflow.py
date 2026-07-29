@@ -1,0 +1,149 @@
+"""YAML contract suite for .github/workflows/ci.yml."""
+
+import re
+from pathlib import Path
+
+import pytest
+import yaml
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+WORKFLOW_PATH = REPO_ROOT / ".github" / "workflows" / "ci.yml"
+
+USES_SHA_RE = re.compile(r"^[\w.-]+/[\w.-]+(/[\w.-]+)*@[0-9a-f]{40}$")
+USES_COMMENT_RE = re.compile(r"^\s*-?\s*uses:\s*\S+\s+#\s*v\d+\s*$")
+
+
+def load_workflow() -> dict:
+    return yaml.safe_load(WORKFLOW_PATH.read_text())
+
+
+def collect_uses_values(tree: dict) -> list[str]:
+    values: list[str] = []
+    for job in tree.get("jobs", {}).values():
+        for step in job.get("steps", []):
+            if "uses" in step:
+                values.append(step["uses"])
+    return values
+
+
+def collect_run_bodies(job: dict) -> list[str]:
+    bodies: list[str] = []
+    for step in job.get("steps", []):
+        if "run" in step:
+            bodies.append(step["run"])
+    return bodies
+
+
+def get_triggers(workflow: dict) -> dict:
+    return workflow.get(True, workflow.get("on", {}))
+
+
+class TestTriggers:
+    def test_pull_request_and_push_present(self):
+        triggers = get_triggers(load_workflow())
+        assert "pull_request" in triggers
+        assert "push" in triggers
+
+    def test_push_restricted_to_main(self):
+        triggers = get_triggers(load_workflow())
+        push = triggers["push"]
+        assert push["branches"] == ["main"]
+
+    def test_no_path_filters(self):
+        triggers = get_triggers(load_workflow())
+        for name, cfg in triggers.items():
+            if cfg is None:
+                continue
+            assert "paths" not in cfg, f"{name} declares paths"
+            assert "paths-ignore" not in cfg, f"{name} declares paths-ignore"
+
+
+class TestSecurityPosture:
+    def test_permissions_exactly_contents_read(self):
+        wf = load_workflow()
+        assert wf["permissions"] == {"contents": "read"}
+
+    def test_concurrency_cancel_in_progress(self):
+        wf = load_workflow()
+        assert wf["concurrency"]["cancel-in-progress"] is True
+
+    def test_concurrency_group_references_workflow_and_ref(self):
+        wf = load_workflow()
+        group = wf["concurrency"]["group"]
+        assert "github.workflow" in group
+        assert "github.ref" in group
+
+
+class TestActionPinning:
+    def test_all_uses_match_sha_pattern(self):
+        for value in collect_uses_values(load_workflow()):
+            assert USES_SHA_RE.match(value), f"unpinned uses: {value}"
+
+    def test_all_uses_lines_have_version_comment(self):
+        raw = WORKFLOW_PATH.read_text()
+        for line in raw.splitlines():
+            if "uses:" in line and "@" in line:
+                assert USES_COMMENT_RE.match(line), f"missing # vN comment: {line}"
+
+    def test_checkout_sets_persist_credentials_false(self):
+        wf = load_workflow()
+        for job in wf["jobs"].values():
+            for step in job.get("steps", []):
+                uses = step.get("uses", "")
+                if "actions/checkout" in uses:
+                    assert step.get("with", {}).get("persist-credentials") is False
+
+
+class TestJobStructure:
+    def test_every_job_declares_timeout(self):
+        wf = load_workflow()
+        for name, job in wf["jobs"].items():
+            assert "timeout-minutes" in job, f"job {name} missing timeout-minutes"
+
+    def test_support_job_declares_seven_outputs(self):
+        wf = load_workflow()
+        outputs = wf["jobs"]["support"]["outputs"]
+        expected_keys = [
+            "beam-compat-matrix",
+            "beam-primary-elixir",
+            "beam-primary-otp",
+            "beam-primary-role",
+            "python-matrix",
+            "python-quality-version",
+            "node-matrix",
+        ]
+        assert sorted(outputs.keys()) == sorted(expected_keys)
+
+    def test_support_outputs_map_to_matrix_step(self):
+        wf = load_workflow()
+        outputs = wf["jobs"]["support"]["outputs"]
+        for key, expr in outputs.items():
+            expected = "${{ steps.matrix.outputs." + key + " }}"
+            assert expr == expected, f"{key}: {expr!r} != {expected!r}"
+
+
+class TestSupportRunSteps:
+    def test_includes_support_matrix_check(self):
+        wf = load_workflow()
+        bodies = collect_run_bodies(wf["jobs"]["support"])
+        assert any("support_matrix.py check" in b for b in bodies)
+
+    def test_includes_check_skips_elixir(self):
+        wf = load_workflow()
+        bodies = collect_run_bodies(wf["jobs"]["support"])
+        assert any("check_skips.py elixir" in b for b in bodies)
+
+    def test_includes_pytest_ci_tests(self):
+        wf = load_workflow()
+        bodies = collect_run_bodies(wf["jobs"]["support"])
+        assert any("pytest ci/tests" in b for b in bodies)
+
+    def test_includes_ruff_check(self):
+        wf = load_workflow()
+        bodies = collect_run_bodies(wf["jobs"]["support"])
+        assert any("ruff check ci" in b for b in bodies)
+
+    def test_includes_mypy_strict(self):
+        wf = load_workflow()
+        bodies = collect_run_bodies(wf["jobs"]["support"])
+        assert any("mypy --strict ci" in b for b in bodies)
