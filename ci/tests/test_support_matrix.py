@@ -702,6 +702,87 @@ class TestMainEmit:
         assert main(["emit"], repo_root=tmp_path) != 0
 
 
+TOX_INI_PATH = REPO_ROOT / "python" / "tox.ini"
+
+EXPECTED_TOX_COMMANDS: dict[str, str] = {
+    "testenv:py{311,312,313,314}": (
+        "pytest tests/unit tests/integration tests/property --shared-mode=standalone -q"
+    ),
+    "testenv:parity": (
+        "pytest tests/unit tests/integration tests/corpus --shared-mode=repository -q"
+    ),
+    "testenv:release": (
+        "python -m build --outdir {envtmpdir}/dist\n"
+        "python -m twine check {envtmpdir}/dist/*\n"
+        "python -m pip install --force-reinstall --no-deps {envtmpdir}/dist/pathways_router-0.1.0-py3-none-any.whl\n"
+        "pytest tests/integration/test_distribution.py --shared-mode=standalone -q\n"
+        "mypy --strict tests/integration/typecheck_consumer.py\n"
+        "pytest tests/unit tests/integration tests/corpus --shared-mode=repository -q"
+    ),
+}
+
+
+def _parse_tox() -> "configparser.ConfigParser":
+    import configparser
+
+    parser = configparser.ConfigParser(interpolation=None)
+    parser.read(TOX_INI_PATH)
+    return parser
+
+
+class TestToxEnvironments:
+    def test_ci_env_exists_for_every_manifest_target(self):
+        targets = load_manifest()["python"]["targets"]
+        parser = _parse_tox()
+        envlist = parser.get("tox", "envlist")
+        for t in targets:
+            env = t["tox_env"]
+            assert env.startswith("ci-py")
+            factor = env.removeprefix("ci-py")
+            assert f"ci-py{{{','.join(_tox_factors(parser))}}}" in envlist or env in envlist
+            section = f"testenv:ci-py{{{','.join(_tox_factors(parser))}}}"
+            assert parser.has_section(section), f"missing section {section}"
+
+    def test_ci_env_commands_have_repository_mode_corpus_and_junit(self):
+        parser = _parse_tox()
+        section = "testenv:ci-py{311,312,313,314}"
+        commands = parser.get(section, "commands")
+        assert "--shared-mode=repository" in commands
+        assert "tests/corpus" in commands
+        assert "--junitxml=" in commands
+        assert ".artifacts" in commands
+
+    def test_ci_env_pip_constraint_uses_toxinidir_outside_env_substitution(self):
+        parser = _parse_tox()
+        section = "testenv:ci-py{311,312,313,314}"
+        setenv = parser.get(section, "setenv")
+        assert "PIP_CONSTRAINT" in setenv
+        value = setenv.split("=", 1)[1].strip()
+        assert value.endswith("{env:PATHWAYS_ROUTER_CONSTRAINTS:ci/constraints.txt}")
+        assert value.startswith("{toxinidir}/../")
+        assert "{toxinidir}" not in value.split("{env:")[1]
+
+    def test_standalone_environments_byte_identical_to_expected(self):
+        parser = _parse_tox()
+        for section, expected in EXPECTED_TOX_COMMANDS.items():
+            actual = parser.get(section, "commands").strip()
+            assert actual == expected, f"{section} commands drifted"
+
+    def test_passenv_declared_in_quality_environments(self):
+        parser = _parse_tox()
+        for section in ("testenv:lint", "testenv:type", "testenv:package", "testenv:performance"):
+            passenv = parser.get(section, "passenv")
+            assert "PIP_CONSTRAINT" in passenv, f"{section} missing PIP_CONSTRAINT in passenv"
+
+
+def _tox_factors(parser: "configparser.ConfigParser") -> list[str]:
+    for section in parser.sections():
+        if section.startswith("testenv:ci-py{"):
+            inner = section.split("{")[1].rstrip("}")
+            return inner.split(",")
+    return []
+
+
 CONSTRAINTS_PATH = REPO_ROOT / "ci" / "constraints.txt"
 CONSTRAINTS_LATEST_PATH = REPO_ROOT / "ci" / "constraints-latest.txt"
 PIN_RE = re.compile(r"^[A-Za-z0-9_.-]+==[0-9][^\s]*$")
