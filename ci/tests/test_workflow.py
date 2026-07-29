@@ -147,3 +147,59 @@ class TestSupportRunSteps:
         wf = load_workflow()
         bodies = collect_run_bodies(wf["jobs"]["support"])
         assert any("mypy --strict ci" in b for b in bodies)
+
+
+class TestBeamJobs:
+    def test_beam_primary_needs_support(self):
+        wf = load_workflow()
+        assert wf["jobs"]["beam-primary"]["needs"] == "support"
+
+    def test_beam_compat_needs_support(self):
+        wf = load_workflow()
+        assert wf["jobs"]["beam-compat"]["needs"] == "support"
+
+    def test_beam_compat_fail_fast_false(self):
+        wf = load_workflow()
+        strategy = wf["jobs"]["beam-compat"]["strategy"]
+        assert strategy["fail-fast"] is False
+
+    def test_beam_compat_matrix_from_json(self):
+        wf = load_workflow()
+        matrix = wf["jobs"]["beam-compat"]["strategy"]["matrix"]
+        assert matrix == "${{ fromJSON(needs.support.outputs.beam-compat-matrix) }}"
+
+    def test_beam_primary_runs_mix_check(self):
+        wf = load_workflow()
+        bodies = collect_run_bodies(wf["jobs"]["beam-primary"])
+        assert any("mix check" in b for b in bodies)
+
+    def test_beam_compat_does_not_run_mix_check(self):
+        wf = load_workflow()
+        bodies = collect_run_bodies(wf["jobs"]["beam-compat"])
+        assert not any("mix check" in b for b in bodies)
+
+    def test_beam_compat_runs_compile_and_test(self):
+        wf = load_workflow()
+        bodies = collect_run_bodies(wf["jobs"]["beam-compat"])
+        assert any("mix compile --warnings-as-errors" in b for b in bodies)
+        assert any("mix test" in b for b in bodies)
+
+    def test_beam_cache_paths_exclude_build(self):
+        wf = load_workflow()
+        for job_name in ("beam-primary", "beam-compat"):
+            job = wf["jobs"][job_name]
+            for step in job.get("steps", []):
+                if "actions/cache" in step.get("uses", ""):
+                    path = step["with"]["path"]
+                    assert "_build" not in path
+
+    def test_beam_no_forbidden_references(self):
+        wf = load_workflow()
+        for job_name in ("beam-primary", "beam-compat"):
+            job = wf["jobs"][job_name]
+            bodies = collect_run_bodies(job)
+            for body in bodies:
+                assert "PATHWAYS_ROUTER_SEPTA_OLNEY_CASE_DIR" not in body
+                assert "--include external" not in body
+                assert "--include jvm" not in body
+                assert "--include performance" not in body

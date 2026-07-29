@@ -65,3 +65,80 @@ jobs:
           echo "## Support job environment" >> "$GITHUB_STEP_SUMMARY"
           echo "- Python: $(python --version)" >> "$GITHUB_STEP_SUMMARY"
           echo "- Node: $(node --version)" >> "$GITHUB_STEP_SUMMARY"
+
+  beam-primary:
+    needs: support
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      MIX_ENV: test
+    defaults:
+      run:
+        working-directory: elixir
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: erlef/setup-beam@988e02bfe678367a02564f65ca2e37726dc0268f # v1
+        with:
+          elixir-version: ${{ needs.support.outputs.beam-primary-elixir }}
+          otp-version: ${{ needs.support.outputs.beam-primary-otp }}
+
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            elixir/deps
+            elixir/priv/plts
+          key: ${{ runner.os }}-otp-${{ needs.support.outputs.beam-primary-otp }}-elixir-${{ needs.support.outputs.beam-primary-elixir }}-${{ hashFiles('elixir/mix.lock') }}
+
+      - run: mix deps.get
+
+      - run: mix check
+
+      - name: Record environment
+        run: |
+          echo "## BEAM primary" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Elixir: ${{ needs.support.outputs.beam-primary-elixir }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- OTP: ${{ needs.support.outputs.beam-primary-otp }}" >> "$GITHUB_STEP_SUMMARY"
+
+  beam-compat:
+    needs: support
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      MIX_ENV: test
+    defaults:
+      run:
+        working-directory: elixir
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.support.outputs.beam-compat-matrix) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: erlef/setup-beam@988e02bfe678367a02564f65ca2e37726dc0268f # v1
+        with:
+          elixir-version: ${{ matrix.elixir }}
+          otp-version: ${{ matrix.otp }}
+
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            elixir/deps
+            elixir/priv/plts
+          key: ${{ runner.os }}-otp-${{ matrix.otp }}-elixir-${{ matrix.elixir }}-${{ hashFiles('elixir/mix.lock') }}
+
+      - run: mix deps.get
+
+      - run: mix compile --warnings-as-errors
+
+      - run: mix test
+
+      - name: Record environment
+        run: |
+          echo "## BEAM compat" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Elixir: ${{ matrix.elixir }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- OTP: ${{ matrix.otp }}" >> "$GITHUB_STEP_SUMMARY"
