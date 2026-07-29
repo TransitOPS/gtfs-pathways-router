@@ -783,6 +783,58 @@ def _tox_factors(parser: "configparser.ConfigParser") -> list[str]:
     return []
 
 
+PACKAGE_JSON_PATH = REPO_ROOT / "javascript" / "package.json"
+
+EXPECTED_UNCHANGED_SCRIPTS: dict[str, str] = {
+    "test": "node --test --test-concurrency=1 'test/unit/*.test.js' 'test/distribution/*.test.js'",
+    "test:perf": "node --test test/performance/build.test.js",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "release:check": "node scripts/release-check.mjs",
+}
+
+
+def _load_package_json() -> dict:
+    return json.loads(PACKAGE_JSON_PATH.read_text())
+
+
+class TestPackageJsonScripts:
+    def test_package_json_test_ci_names_six_directories_as_glob_patterns(self):
+        scripts = _load_package_json()["scripts"]
+        cmd = scripts["test:ci"]
+        for directory in ("unit", "release", "integration", "property", "corpus", "distribution"):
+            assert f"'test/{directory}/**/*.test.js'" in cmd, f"missing glob for {directory}"
+
+    def test_package_json_test_ci_sets_concurrency_one(self):
+        scripts = _load_package_json()["scripts"]
+        assert "--test-concurrency=1" in scripts["test:ci"]
+
+    def test_package_json_test_ci_declares_spec_and_junit_reporters(self):
+        scripts = _load_package_json()["scripts"]
+        cmd = scripts["test:ci"]
+        assert "--test-reporter=spec" in cmd
+        assert "--test-reporter-destination=stdout" in cmd
+        assert "--test-reporter=junit" in cmd
+        assert "--test-reporter-destination=.artifacts/junit-node.xml" in cmd
+
+    def test_package_json_test_ci_contains_no_release_check(self):
+        scripts = _load_package_json()["scripts"]
+        cmd = scripts["test:ci"]
+        assert "release-check" not in cmd
+        assert "release:check" not in cmd
+
+    def test_package_json_test_browser_names_both_browser_test_files(self):
+        scripts = _load_package_json()["scripts"]
+        cmd = scripts["test:browser"]
+        assert "test/browser/native/native.test.js" in cmd
+        assert "test/browser/bundled/bundled.test.js" in cmd
+
+    def test_package_json_existing_scripts_unchanged(self):
+        scripts = _load_package_json()["scripts"]
+        for name, expected in EXPECTED_UNCHANGED_SCRIPTS.items():
+            assert scripts[name] == expected, f"script {name!r} drifted"
+
+
 CONSTRAINTS_PATH = REPO_ROOT / "ci" / "constraints.txt"
 CONSTRAINTS_LATEST_PATH = REPO_ROOT / "ci" / "constraints-latest.txt"
 PIN_RE = re.compile(r"^[A-Za-z0-9_.-]+==[0-9][^\s]*$")

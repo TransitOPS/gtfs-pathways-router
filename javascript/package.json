@@ -31,7 +31,9 @@
     "format": "prettier --write .",
     "typecheck": "tsc --noEmit",
     "build:types": "node scripts/build-types.mjs",
-    "release:check": "node scripts/release-check.mjs"
+    "release:check": "node scripts/release-check.mjs",
+    "test:ci": "node --test --test-concurrency=1 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=.artifacts/junit-node.xml 'test/unit/**/*.test.js' 'test/release/**/*.test.js' 'test/integration/**/*.test.js' 'test/property/**/*.test.js' 'test/corpus/**/*.test.js' 'test/distribution/**/*.test.js'",
+    "test:browser": "playwright test test/browser/native/native.test.js test/browser/bundled/bundled.test.js"
   },
   "dependencies": {
     "csv-parse": "^7.0.1",
