@@ -292,3 +292,37 @@ class TestNodeCompat:
                 assert "PATHWAYS_ROUTER_NODE_EVIDENCE" not in body
                 assert "PATHWAYS_ROUTER_SEPTA_OLNEY_CASE_DIR" not in body
                 assert "release:check" not in body
+
+
+class TestJsStaticAndBrowser:
+    def test_js_static_runs_lint_and_typecheck(self):
+        wf = load_workflow()
+        bodies = collect_run_bodies(wf["jobs"]["js-static"])
+        assert any("npm run lint" in b for b in bodies)
+        assert any("npm run typecheck" in b for b in bodies)
+
+    def test_js_static_no_test_command(self):
+        wf = load_workflow()
+        bodies = collect_run_bodies(wf["jobs"]["js-static"])
+        for body in bodies:
+            assert "npm run test" not in body
+
+    def test_js_browser_runs_playwright_then_test(self):
+        wf = load_workflow()
+        bodies = collect_run_bodies(wf["jobs"]["js-browser"])
+        assert any("playwright install --with-deps chromium" in b for b in bodies)
+        assert any("npm run test:browser" in b for b in bodies)
+
+    def test_playwright_install_exactly_one_job(self):
+        wf = load_workflow()
+        count = 0
+        for job in wf["jobs"].values():
+            bodies = collect_run_bodies(job)
+            if any("playwright install" in b for b in bodies):
+                count += 1
+        assert count == 1
+
+    def test_js_jobs_no_matrix(self):
+        wf = load_workflow()
+        assert "strategy" not in wf["jobs"]["js-static"]
+        assert "strategy" not in wf["jobs"]["js-browser"]
