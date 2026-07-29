@@ -356,3 +356,32 @@ class TestPerfJobs:
             bodies = collect_run_bodies(job)
             for body in bodies:
                 assert "--include performance" not in body
+
+
+class TestAggregateGate:
+    def test_ci_job_exists_with_if_always(self):
+        wf = load_workflow()
+        assert "ci" in wf["jobs"]
+        assert wf["jobs"]["ci"]["if"] == "always()"
+
+    def test_ci_needs_equals_all_minus_self_and_advisory(self):
+        wf = load_workflow()
+        all_jobs = set(wf["jobs"].keys())
+        advisory_jobs = {
+            name for name, job in wf["jobs"].items()
+            if job.get("continue-on-error") is True
+        }
+        expected = all_jobs - {"ci"} - advisory_jobs
+        actual = set(wf["jobs"]["ci"]["needs"])
+        assert actual == expected
+
+    def test_beam_perf_advisory_not_in_ci_needs(self):
+        wf = load_workflow()
+        assert "beam-perf-advisory" not in wf["jobs"]["ci"]["needs"]
+
+    def test_ci_step_references_needs_and_success(self):
+        wf = load_workflow()
+        bodies = collect_run_bodies(wf["jobs"]["ci"])
+        combined = "\n".join(bodies)
+        assert "needs" in combined
+        assert "success" in combined

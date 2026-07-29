@@ -374,3 +374,24 @@ jobs:
         run: |
           echo "## BEAM performance (advisory)" >> "$GITHUB_STEP_SUMMARY"
           echo "- Timings recorded" >> "$GITHUB_STEP_SUMMARY"
+
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: always()
+    needs: [support, beam-primary, beam-compat, python-compat, python-quality, node-compat, js-static, js-browser, perf]
+    steps:
+      - name: Verify every required job succeeded
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          echo "$NEEDS" | python3 -c "
+          import json, sys
+          needs = json.load(sys.stdin)
+          failed = [name for name, info in needs.items() if info['result'] != 'success']
+          if failed:
+              for name in failed:
+                  print(f'FAILED: {name} -> {needs[name][\"result\"]}')
+              sys.exit(1)
+          print('All required jobs succeeded.')
+          "
