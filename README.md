@@ -80,10 +80,10 @@ from that file; the tables below restate it for humans.
 
 | Language | Runtime | Role |
 | --- | --- | --- |
-| Elixir | 1.19.5 / OTP 26.2.5 | oldest supported minor, lowest OTP |
-| Elixir | 1.19.5 / OTP 28.1.2 | oldest supported minor, highest OTP |
-| Elixir | 1.20.2 / OTP 27.3.4 | newest supported minor, lowest OTP |
-| Elixir | 1.20.2 / OTP 29.0.1 | **primary** — newest minor, highest OTP |
+| Elixir | 1.19.5 / OTP 26.2.5.21 | oldest supported minor, lowest OTP |
+| Elixir | 1.19.5 / OTP 28.5.0.4 | oldest supported minor, highest OTP |
+| Elixir | 1.20.2 / OTP 27.3.4.15 | newest supported minor, lowest OTP |
+| Elixir | 1.20.2 / OTP 29.0.4 | **primary** — newest minor, highest OTP |
 | Python | 3.11 | quality target (lint, mypy, packaging) |
 | Python | 3.12 | behavior only |
 | Python | 3.13 | behavior only |

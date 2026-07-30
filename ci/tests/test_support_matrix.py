@@ -22,7 +22,7 @@ from support_matrix import (
     collect_declarations,
     diff_manifest,
     engines_admits_major,
-    load_manifest as load_manifest_validated,
+    load_manifest,
     main,
     parse_engines_ranges,
     satisfies_tilde_gt,
@@ -32,15 +32,19 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 MANIFEST_PATH = REPO_ROOT / "ci" / "support-matrix.json"
 
 DOTTED_VERSION = re.compile(r"^\d+\.\d+\.\d+$")
+# OTP publishes four-component patch releases (for example 26.2.5.21), so the
+# BEAM manifest must admit three or four components while still rejecting
+# ranges and "latest".
+OTP_VERSION = re.compile(r"^\d+\.\d+\.\d+(\.\d+)?$")
 
 
-def load_manifest() -> dict[str, Any]:
+def read_manifest_json() -> dict[str, Any]:
     manifest: dict[str, Any] = json.loads(MANIFEST_PATH.read_text())
     return manifest
 
 
 def test_manifest_parses_with_version_and_sections() -> None:
-    m = load_manifest()
+    m = read_manifest_json()
     assert m["version"] == 1
     assert "beam" in m
     assert "python" in m
@@ -48,26 +52,26 @@ def test_manifest_parses_with_version_and_sections() -> None:
 
 
 def test_exactly_one_primary_beam_pair() -> None:
-    pairs = load_manifest()["beam"]["pairs"]
+    pairs = read_manifest_json()["beam"]["pairs"]
     primaries = [p for p in pairs if p["primary"]]
     assert len(primaries) == 1
 
 
 def test_beam_pairs_cover_at_least_two_elixir_minors() -> None:
-    pairs = load_manifest()["beam"]["pairs"]
+    pairs = read_manifest_json()["beam"]["pairs"]
     minors = {".".join(p["elixir"].split(".")[:2]) for p in pairs}
     assert len(minors) >= 2
 
 
 def test_beam_versions_are_exact_dotted() -> None:
-    pairs = load_manifest()["beam"]["pairs"]
+    pairs = read_manifest_json()["beam"]["pairs"]
     for p in pairs:
         assert DOTTED_VERSION.match(p["elixir"]), f"bad elixir: {p['elixir']}"
-        assert DOTTED_VERSION.match(p["otp"]), f"bad otp: {p['otp']}"
+        assert OTP_VERSION.match(p["otp"]), f"bad otp: {p['otp']}"
 
 
 def test_exactly_one_python_quality_target_and_it_is_lowest() -> None:
-    targets = load_manifest()["python"]["targets"]
+    targets = read_manifest_json()["python"]["targets"]
     quality = [t for t in targets if t["quality"]]
     assert len(quality) == 1
     versions = [tuple(int(x) for x in t["version"].split(".")) for t in targets]
@@ -76,7 +80,7 @@ def test_exactly_one_python_quality_target_and_it_is_lowest() -> None:
 
 
 def test_python_tox_env_matches_version() -> None:
-    targets = load_manifest()["python"]["targets"]
+    targets = read_manifest_json()["python"]["targets"]
     for t in targets:
         major, minor = t["version"].split(".")
         expected = f"ci-py{major}{minor}"
@@ -84,14 +88,14 @@ def test_python_tox_env_matches_version() -> None:
 
 
 def test_six_node_roles_with_unique_identifiers() -> None:
-    roles = load_manifest()["node"]["roles"]
+    roles = read_manifest_json()["node"]["roles"]
     assert len(roles) == 6
     identifiers = [r["role"] for r in roles]
     assert len(set(identifiers)) == 6
 
 
 def test_node_role_setup_version_and_check_latest_agree_with_exact() -> None:
-    roles = load_manifest()["node"]["roles"]
+    roles = read_manifest_json()["node"]["roles"]
     for r in roles:
         if r["exact"]:
             assert r["setup_version"] == r["floor"]
@@ -195,13 +199,13 @@ class TestLoadManifest:
         data = self._valid_manifest()
         data["version"] = 2
         with pytest.raises(ValueError, match="version"):
-            load_manifest_validated(self._write_manifest(tmp_path, data))
+            load_manifest(self._write_manifest(tmp_path, data))
 
     def test_raises_on_missing_node(self, tmp_path: Path) -> None:
         data = self._valid_manifest()
         del data["node"]
         with pytest.raises(ValueError, match="node"):
-            load_manifest_validated(self._write_manifest(tmp_path, data))
+            load_manifest(self._write_manifest(tmp_path, data))
 
     @pytest.mark.parametrize(
         ("section", "key"),
@@ -213,7 +217,7 @@ class TestLoadManifest:
         data = self._valid_manifest()
         del data[section][key]
         with pytest.raises(ValueError, match=rf"{section}\.{key}"):
-            load_manifest_validated(self._write_manifest(tmp_path, data))
+            load_manifest(self._write_manifest(tmp_path, data))
 
     @pytest.mark.parametrize(
         ("section", "key"),
@@ -225,13 +229,13 @@ class TestLoadManifest:
         data = self._valid_manifest()
         data[section][key] = {}
         with pytest.raises(ValueError, match=rf"{section}\.{key}"):
-            load_manifest_validated(self._write_manifest(tmp_path, data))
+            load_manifest(self._write_manifest(tmp_path, data))
 
     def test_raises_on_unknown_top_level_key(self, tmp_path: Path) -> None:
         data = self._valid_manifest()
         data["extra"] = True
         with pytest.raises(ValueError, match="extra"):
-            load_manifest_validated(self._write_manifest(tmp_path, data))
+            load_manifest(self._write_manifest(tmp_path, data))
 
     def test_raises_on_duplicate_node_role(self, tmp_path: Path) -> None:
         data = self._valid_manifest()
@@ -239,7 +243,7 @@ class TestLoadManifest:
             {"role": "r1", "major": 24, "floor": "24.0.0", "exact": False, "setup_version": "24.x", "check_latest": True}
         )
         with pytest.raises(ValueError, match="r1"):
-            load_manifest_validated(self._write_manifest(tmp_path, data))
+            load_manifest(self._write_manifest(tmp_path, data))
 
 
 def test_read_node_roles_reports_timeout(
@@ -794,7 +798,7 @@ def _parse_tox() -> configparser.ConfigParser:
 
 class TestToxEnvironments:
     def test_ci_env_exists_for_every_manifest_target(self) -> None:
-        targets = load_manifest()["python"]["targets"]
+        targets = read_manifest_json()["python"]["targets"]
         parser = _parse_tox()
         envlist = parser.get("tox", "envlist")
         factors = _tox_factors(parser)

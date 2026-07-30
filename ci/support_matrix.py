@@ -57,6 +57,9 @@ class Declarations:
     elixir_requirement: str
 
 
+# A malformed manifest is one failure mode with one exception type: every
+# rejection below raises ValueError, including the structural type checks that
+# Ruff's TRY004 would rather see as TypeError. Callers catch one class.
 _ALLOWED_TOP_LEVEL = frozenset({"version", "beam", "python", "node"})
 _REQUIRED_TOP_LEVEL = frozenset({"version", "beam", "python", "node"})
 
@@ -65,7 +68,7 @@ def load_manifest(path: Path) -> Manifest:
     raw = json.loads(path.read_text())
 
     if not isinstance(raw, dict):
-        raise ValueError("manifest must be a JSON object")
+        raise ValueError("manifest must be a JSON object")  # noqa: TRY004
 
     if raw.get("version") != 1:
         raise ValueError(f"unsupported manifest version: {raw.get('version')}")
@@ -82,10 +85,10 @@ def load_manifest(path: Path) -> Manifest:
     for section, key in (("beam", "pairs"), ("python", "targets"), ("node", "roles")):
         section_value = raw[section]
         if not isinstance(section_value, dict):
-            raise ValueError(f"{section} must be an object")
+            raise ValueError(f"{section} must be an object")  # noqa: TRY004
         nested_value = section_value.get(key)
         if not isinstance(nested_value, list):
-            raise ValueError(f"{section}.{key} must be a list")
+            raise ValueError(f"{section}.{key} must be a list")  # noqa: TRY004
         nested_lists[section] = nested_value
 
     beam_pairs: list[BeamPair] = []
@@ -136,8 +139,10 @@ def read_node_roles(repo_root: Path) -> tuple[dict[str, object], ...]:
                 "node",
                 "--input-type=module",
                 "-e",
-                "import {REQUIRED_NODE_ROLES} from './javascript/scripts/verify-node-evidence.mjs'; "
-                "process.stdout.write(JSON.stringify(REQUIRED_NODE_ROLES));",
+                (
+                    "import {REQUIRED_NODE_ROLES} from './javascript/scripts/verify-node-evidence.mjs'; "
+                    "process.stdout.write(JSON.stringify(REQUIRED_NODE_ROLES));"
+                ),
             ],
             cwd=repo_root,
             capture_output=True,

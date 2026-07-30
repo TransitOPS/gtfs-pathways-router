@@ -308,22 +308,8 @@ defmodule PathwaysRouter.CorpusLoader do
   defp normalize_weight(_), do: {:error, :schema}
 
   defp descriptor_identity(%{"space" => "v", "kind" => kind} = descriptor) do
-    with {:ok, kind} <- standard_kind(kind) do
-      case descriptor do
-        %{"id" => id} ->
-          with {:ok, id} <- materialize_field(id),
-               do: {:ok, %{space: :vertex, identity: {kind, id}}}
-
-        %{"element" => element, "pathway_id" => pathway_id} when kind == :elevator_hop ->
-          with {:ok, element} <- descriptor_element(element),
-               {:ok, pathway_id} <- materialize_field(pathway_id) do
-            {:ok, %{space: :vertex, identity: {:elevator_hop, element, pathway_id}}}
-          end
-
-        _ ->
-          {:error, :schema}
-      end
-    end
+    with {:ok, kind} <- standard_kind(kind),
+         do: vertex_identity(kind, descriptor)
   end
 
   defp descriptor_identity(
@@ -331,22 +317,34 @@ defmodule PathwaysRouter.CorpusLoader do
        ) do
     with {:ok, kind} <- edge_kind(kind),
          {:ok, from} <- descriptor_element(from),
-         {:ok, to} <- descriptor_element(to) do
-      case {kind, descriptor} do
-        {:pathway, %{"pathway_id" => pathway_id}} ->
-          with {:ok, pathway_id} <- materialize_field(pathway_id),
-               do: {:ok, %{space: :edge, identity: {:pathway, from, to, pathway_id}}}
-
-        {:pathway, _} ->
-          {:error, :schema}
-
-        _ ->
-          {:ok, %{space: :edge, identity: {kind, from, to}}}
-      end
-    end
+         {:ok, to} <- descriptor_element(to),
+         do: edge_identity(kind, descriptor, from, to)
   end
 
   defp descriptor_identity(_), do: {:error, :schema}
+
+  defp vertex_identity(kind, %{"id" => id}) do
+    with {:ok, id} <- materialize_field(id),
+         do: {:ok, %{space: :vertex, identity: {kind, id}}}
+  end
+
+  defp vertex_identity(:elevator_hop, %{"element" => element, "pathway_id" => pathway_id}) do
+    with {:ok, element} <- descriptor_element(element),
+         {:ok, pathway_id} <- materialize_field(pathway_id),
+         do: {:ok, %{space: :vertex, identity: {:elevator_hop, element, pathway_id}}}
+  end
+
+  defp vertex_identity(_kind, _descriptor), do: {:error, :schema}
+
+  defp edge_identity(:pathway, %{"pathway_id" => pathway_id}, from, to) do
+    with {:ok, pathway_id} <- materialize_field(pathway_id),
+         do: {:ok, %{space: :edge, identity: {:pathway, from, to, pathway_id}}}
+  end
+
+  defp edge_identity(:pathway, _descriptor, _from, _to), do: {:error, :schema}
+
+  defp edge_identity(kind, _descriptor, from, to),
+    do: {:ok, %{space: :edge, identity: {kind, from, to}}}
 
   defp descriptor_element(%{"kind" => kind, "id" => id}),
     do:

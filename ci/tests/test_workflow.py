@@ -496,3 +496,11 @@ class TestCompatWatch:
         assert job["needs"] == "support"
         matrix = job["strategy"]["matrix"]
         assert matrix == "${{ fromJSON(needs.support.outputs.node-latest-matrix) }}"
+
+    def test_report_failure_job_notifies_on_failure(self) -> None:
+        wf = load_compat_watch()
+        job = wf["jobs"]["report-failure"]
+        assert job["if"] == "failure()"
+        assert job["permissions"] == {"contents": "read", "issues": "write"}
+        other_jobs = set(wf["jobs"].keys()) - {"report-failure"}
+        assert set(job["needs"]) == other_jobs

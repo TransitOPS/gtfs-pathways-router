@@ -3,13 +3,13 @@
   "beam": {
     "provenance": {
       "source": "https://elixir-lang.org/docs.html",
-      "resolved_on": "2026-07-29"
+      "resolved_on": "2026-07-30"
     },
     "pairs": [
-      { "role": "1.19-otp-min", "elixir": "1.19.5", "otp": "26.2.5", "primary": false },
-      { "role": "1.19-otp-max", "elixir": "1.19.5", "otp": "28.1.2", "primary": false },
-      { "role": "1.20-otp-min", "elixir": "1.20.2", "otp": "27.3.4", "primary": false },
-      { "role": "1.20-otp-max", "elixir": "1.20.2", "otp": "29.0.1", "primary": true }
+      { "role": "1.19-otp-min", "elixir": "1.19.5", "otp": "26.2.5.21", "primary": false },
+      { "role": "1.19-otp-max", "elixir": "1.19.5", "otp": "28.5.0.4", "primary": false },
+      { "role": "1.20-otp-min", "elixir": "1.20.2", "otp": "27.3.4.15", "primary": false },
+      { "role": "1.20-otp-max", "elixir": "1.20.2", "otp": "29.0.4", "primary": true }
     ]
   },
   "python": {
