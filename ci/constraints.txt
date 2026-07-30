@@ -9,3 +9,4 @@ twine==6.1.0
 mypy==1.17.0
 ruff==0.12.4
 pyyaml==6.0.2
+types-PyYAML==6.0.12.20260724

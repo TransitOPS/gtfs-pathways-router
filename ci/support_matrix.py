@@ -11,6 +11,7 @@ import tomllib
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 
 @dataclass(frozen=True, slots=True)
@@ -63,6 +64,9 @@ _REQUIRED_TOP_LEVEL = frozenset({"version", "beam", "python", "node"})
 def load_manifest(path: Path) -> Manifest:
     raw = json.loads(path.read_text())
 
+    if not isinstance(raw, dict):
+        raise ValueError("manifest must be a JSON object")
+
     if raw.get("version") != 1:
         raise ValueError(f"unsupported manifest version: {raw.get('version')}")
 
@@ -74,9 +78,19 @@ def load_manifest(path: Path) -> Manifest:
     if unexpected:
         raise ValueError(f"unexpected top-level keys: {sorted(unexpected)}")
 
+    nested_lists: dict[str, list[Any]] = {}
+    for section, key in (("beam", "pairs"), ("python", "targets"), ("node", "roles")):
+        section_value = raw[section]
+        if not isinstance(section_value, dict):
+            raise ValueError(f"{section} must be an object")
+        nested_value = section_value.get(key)
+        if not isinstance(nested_value, list):
+            raise ValueError(f"{section}.{key} must be a list")
+        nested_lists[section] = nested_value
+
     beam_pairs: list[BeamPair] = []
     beam_roles: set[str] = set()
-    for p in raw["beam"]["pairs"]:
+    for p in nested_lists["beam"]:
         if p["role"] in beam_roles:
             raise ValueError(f"duplicate beam role: {p['role']}")
         beam_roles.add(p["role"])
@@ -84,7 +98,7 @@ def load_manifest(path: Path) -> Manifest:
 
     python_targets: list[PythonTarget] = []
     python_versions: set[str] = set()
-    for t in raw["python"]["targets"]:
+    for t in nested_lists["python"]:
         if t["version"] in python_versions:
             raise ValueError(f"duplicate python version: {t['version']}")
         python_versions.add(t["version"])
@@ -92,7 +106,7 @@ def load_manifest(path: Path) -> Manifest:
 
     node_roles: list[NodeRole] = []
     node_role_ids: set[str] = set()
-    for r in raw["node"]["roles"]:
+    for r in nested_lists["node"]:
         if r["role"] in node_role_ids:
             raise ValueError(f"duplicate node role: {r['role']}")
         node_role_ids.add(r["role"])
@@ -116,19 +130,23 @@ def load_manifest(path: Path) -> Manifest:
 
 
 def read_node_roles(repo_root: Path) -> tuple[dict[str, object], ...]:
-    result = subprocess.run(
-        [
-            "node",
-            "--input-type=module",
-            "-e",
-            "import {REQUIRED_NODE_ROLES} from './javascript/scripts/verify-node-evidence.mjs'; "
-            "process.stdout.write(JSON.stringify(REQUIRED_NODE_ROLES));",
-        ],
-        cwd=repo_root,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    try:
+        result = subprocess.run(
+            [
+                "node",
+                "--input-type=module",
+                "-e",
+                "import {REQUIRED_NODE_ROLES} from './javascript/scripts/verify-node-evidence.mjs'; "
+                "process.stdout.write(JSON.stringify(REQUIRED_NODE_ROLES));",
+            ],
+            cwd=repo_root,
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=30,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise RuntimeError("node role reader timed out after 30 seconds") from exc
     if result.returncode != 0:
         raise RuntimeError(f"node exited {result.returncode}: {result.stderr}")
     return tuple(json.loads(result.stdout))
@@ -200,14 +218,6 @@ def collect_declarations(
         node_required_roles=node_required_roles,
         elixir_requirement=elixir_requirement,
     )
-
-
-def _parse_version_tuple(version: str) -> tuple[int, ...]:
-    parts = version.split(".")
-    try:
-        return tuple(int(p) for p in parts)
-    except ValueError:
-        raise ValueError(f"malformed version: {version}") from None
 
 
 def satisfies_tilde_gt(requirement: str, version: str) -> bool:
@@ -381,7 +391,9 @@ def diff_manifest(manifest: Manifest, declarations: Declarations) -> list[str]:
                 f"node role {mr.role} check_latest contradicts exact={mr.exact}: got {mr.check_latest}"
             )
 
-    if declarations.node_engines:
+    if not declarations.node_engines:
+        divergences.append("engines.node is missing or empty")
+    else:
         for mr in manifest_roles:
             if not engines_admits_major(declarations.node_engines, mr.major, mr.floor):
                 divergences.append(
@@ -409,7 +421,7 @@ def diff_manifest(manifest: Manifest, declarations: Declarations) -> list[str]:
     return divergences
 
 
-def build_matrices(manifest: Manifest) -> dict[str, object]:
+def build_matrices(manifest: Manifest) -> dict[str, Any]:
     primary = next(p for p in manifest.beam if p.primary)
     return {
         "beam-compat-matrix": {
@@ -433,6 +445,13 @@ def build_matrices(manifest: Manifest) -> dict[str, object]:
             "include": [
                 {"role": r.role, "setup_version": r.setup_version, "check_latest": r.check_latest}
                 for r in manifest.node
+            ]
+        },
+        "node-latest-matrix": {
+            "include": [
+                {"role": r.role, "setup_version": r.setup_version}
+                for r in manifest.node
+                if r.check_latest
             ]
         },
     }

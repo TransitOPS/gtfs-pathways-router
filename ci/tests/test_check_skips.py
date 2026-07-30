@@ -62,7 +62,7 @@ TRUNCATED_XML = """\
 
 
 class TestParseJunitSkips:
-    def test_pytest_shape_returns_one_skip(self, tmp_path: Path):
+    def test_pytest_shape_returns_one_skip(self, tmp_path: Path) -> None:
         report = tmp_path / "pytest.xml"
         report.write_text(PYTEST_XML)
         skips = parse_junit_skips([report])
@@ -73,7 +73,7 @@ class TestParseJunitSkips:
         assert "PATHWAYS_ROUTER_SEPTA_OLNEY_CASE_DIR" in s.message
         assert s.source == str(report)
 
-    def test_node_shape_returns_one_skip(self, tmp_path: Path):
+    def test_node_shape_returns_one_skip(self, tmp_path: Path) -> None:
         report = tmp_path / "node.xml"
         report.write_text(NODE_XML)
         skips = parse_junit_skips([report])
@@ -83,18 +83,18 @@ class TestParseJunitSkips:
         assert s.name == "skipped one"
         assert "PATHWAYS_ROUTER_SEPTA_OLNEY_CASE_DIR" in s.message
 
-    def test_no_message_attribute_returns_empty_string(self, tmp_path: Path):
+    def test_no_message_attribute_returns_empty_string(self, tmp_path: Path) -> None:
         report = tmp_path / "nomsg.xml"
         report.write_text(NO_MESSAGE_XML)
         skips = parse_junit_skips([report])
         assert len(skips) == 1
         assert skips[0].message == ""
 
-    def test_missing_report_raises_file_not_found(self, tmp_path: Path):
+    def test_missing_report_raises_file_not_found(self, tmp_path: Path) -> None:
         with pytest.raises(FileNotFoundError):
             parse_junit_skips([tmp_path / "missing.xml"])
 
-    def test_truncated_xml_raises_value_error(self, tmp_path: Path):
+    def test_truncated_xml_raises_value_error(self, tmp_path: Path) -> None:
         report = tmp_path / "bad.xml"
         report.write_text(TRUNCATED_XML)
         with pytest.raises(ValueError):
@@ -109,7 +109,7 @@ class TestUnexpectedSkips:
         reason="opt-in",
     )
 
-    def test_matching_skip_is_allowed(self):
+    def test_matching_skip_is_allowed(self) -> None:
         skip = SkippedCase(
             source="r.xml",
             classname="tests.corpus.test_probe",
@@ -118,7 +118,7 @@ class TestUnexpectedSkips:
         )
         assert unexpected_skips([skip], [self.ALLOWANCE]) == []
 
-    def test_name_matches_but_message_does_not(self):
+    def test_name_matches_but_message_does_not(self) -> None:
         skip = SkippedCase(
             source="r.xml",
             classname="tests.corpus.test_probe",
@@ -128,7 +128,7 @@ class TestUnexpectedSkips:
         result = unexpected_skips([skip], [self.ALLOWANCE])
         assert result == [skip]
 
-    def test_empty_allowances_returns_all(self):
+    def test_empty_allowances_returns_all(self) -> None:
         skip = SkippedCase(
             source="r.xml",
             classname="a",
@@ -158,7 +158,7 @@ class TestElixirSkipViolations:
         skip_tag_files=("test/corpus_test.exs",),
     )
 
-    def test_correct_helper_and_allowlisted_file(self, tmp_path: Path):
+    def test_correct_helper_and_allowlisted_file(self, tmp_path: Path) -> None:
         _make_elixir_tree(
             tmp_path,
             ELIXIR_HELPER_OK,
@@ -166,18 +166,18 @@ class TestElixirSkipViolations:
         )
         assert elixir_skip_violations(tmp_path, self.POLICY) == []
 
-    def test_helper_drops_performance(self, tmp_path: Path):
+    def test_helper_drops_performance(self, tmp_path: Path) -> None:
         _make_elixir_tree(tmp_path, ELIXIR_HELPER_MISSING_PERF, {})
         violations = elixir_skip_violations(tmp_path, self.POLICY)
         assert len(violations) == 1
         assert "excluded_tags" in violations[0] or "exclude" in violations[0]
 
-    def test_helper_adds_fourth_tag(self, tmp_path: Path):
+    def test_helper_adds_fourth_tag(self, tmp_path: Path) -> None:
         _make_elixir_tree(tmp_path, ELIXIR_HELPER_EXTRA_TAG, {})
         violations = elixir_skip_violations(tmp_path, self.POLICY)
         assert len(violations) == 1
 
-    def test_moduletag_skip_in_non_allowlisted_file(self, tmp_path: Path):
+    def test_moduletag_skip_in_non_allowlisted_file(self, tmp_path: Path) -> None:
         _make_elixir_tree(
             tmp_path,
             ELIXIR_HELPER_OK,
@@ -188,9 +188,26 @@ class TestElixirSkipViolations:
         assert "other_test.exs" in violations[0]
         assert ":2" in violations[0]
 
+    def test_skip_tag_text_in_comments_and_strings_is_ignored(
+        self, tmp_path: Path
+    ) -> None:
+        _make_elixir_tree(
+            tmp_path,
+            ELIXIR_HELPER_OK,
+            {
+                "other_test.exs": (
+                    "defmodule Y do\n"
+                    "  # @tag :skip documents the policy\n"
+                    '  @message "@tag :skip is not an annotation"\n'
+                    "end\n"
+                )
+            },
+        )
+        assert elixir_skip_violations(tmp_path, self.POLICY) == []
+
 
 class TestMainJunit:
-    def test_unmatched_skip_returns_1(self, tmp_path: Path, capsys):
+    def test_unmatched_skip_returns_1(self, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
         report = tmp_path / "r.xml"
         report.write_text(
             '<testsuites><testsuite><testcase classname="a.b" name="test_x">'
@@ -202,7 +219,7 @@ class TestMainJunit:
         assert rc == 1
         assert "a.b::test_x" in capsys.readouterr().out
 
-    def test_all_allowed_returns_0(self, tmp_path: Path):
+    def test_all_allowed_returns_0(self, tmp_path: Path) -> None:
         report = tmp_path / "r.xml"
         report.write_text(
             '<testsuites><testsuite><testcase classname="a.b" name="test_x">'
@@ -217,9 +234,33 @@ class TestMainJunit:
         rc = main(["junit", "--allowlist", str(allowlist), "--report", str(report)])
         assert rc == 0
 
+    def test_no_reports_returns_usage_error(
+        self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        allowlist = tmp_path / "allow.json"
+        allowlist.write_text('{"version":1,"junit":[]}')
+        rc = main(["junit", "--allowlist", str(allowlist)])
+        assert rc == 2
+        assert "--report required" in capsys.readouterr().err
+
+    @pytest.mark.parametrize(
+        "argv",
+        (
+            ["junit", "--allowlist"],
+            ["junit", "--report"],
+            ["elixir", "--allowlist"],
+            ["elixir", "--elixir-root"],
+        ),
+    )
+    def test_option_without_value_returns_usage_error(
+        self, argv: list[str], capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        assert main(argv) == 2
+        assert "requires a value" in capsys.readouterr().err
+
 
 class TestMainElixir:
-    def test_policy_violation_returns_1(self, tmp_path: Path, capsys):
+    def test_policy_violation_returns_1(self, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
         _make_elixir_tree(tmp_path, ELIXIR_HELPER_MISSING_PERF, {})
         allowlist = tmp_path / "allow.json"
         allowlist.write_text(
@@ -229,7 +270,7 @@ class TestMainElixir:
         assert rc == 1
         assert capsys.readouterr().out.strip() != ""
 
-    def test_real_repo_elixir_passes(self):
+    def test_real_repo_elixir_passes(self) -> None:
         rc = main([
             "elixir",
             "--allowlist", str(REPO_ROOT / "ci" / "expected-skips.json"),

@@ -10,6 +10,7 @@ import xml.etree.ElementTree as ET
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 
 @dataclass(frozen=True, slots=True)
@@ -76,7 +77,7 @@ def unexpected_skips(
 
 _EXCLUDE_RE = re.compile(r"ExUnit\.configure\(exclude:\s*\[([^\]]*)\]")
 _ATOM_RE = re.compile(r":(\w+)")
-_SKIP_TAG_RE = re.compile(r"@(?:module)?tag\s+:skip\b")
+_SKIP_TAG_RE = re.compile(r"^\s*@(?:module)?tag\s+:skip\b", re.MULTILINE)
 
 
 def elixir_skip_violations(elixir_root: Path, policy: ElixirPolicy) -> list[str]:
@@ -106,8 +107,9 @@ def elixir_skip_violations(elixir_root: Path, policy: ElixirPolicy) -> list[str]
     return violations
 
 
-def _load_allowlist(path: Path) -> dict:
-    return json.loads(path.read_text())
+def _load_allowlist(path: Path) -> dict[str, Any]:
+    data: dict[str, Any] = json.loads(path.read_text())
+    return data
 
 
 def main(argv: Sequence[str]) -> int:
@@ -125,15 +127,24 @@ def main(argv: Sequence[str]) -> int:
         i = 0
         while i < len(rest):
             if rest[i] == "--allowlist":
+                if i + 1 >= len(rest):
+                    print("--allowlist requires a value", file=sys.stderr)
+                    return 2
                 allowlist_path = Path(rest[i + 1])
                 i += 2
             elif rest[i] == "--report":
+                if i + 1 >= len(rest):
+                    print("--report requires a value", file=sys.stderr)
+                    return 2
                 reports.append(Path(rest[i + 1]))
                 i += 2
             else:
                 i += 1
         if allowlist_path is None:
             print("--allowlist required", file=sys.stderr)
+            return 2
+        if not reports:
+            print("--report required", file=sys.stderr)
             return 2
         data = _load_allowlist(allowlist_path)
         allowances = [
@@ -157,9 +168,15 @@ def main(argv: Sequence[str]) -> int:
         i = 0
         while i < len(rest):
             if rest[i] == "--allowlist":
+                if i + 1 >= len(rest):
+                    print("--allowlist requires a value", file=sys.stderr)
+                    return 2
                 allowlist_path = Path(rest[i + 1])
                 i += 2
             elif rest[i] == "--elixir-root":
+                if i + 1 >= len(rest):
+                    print("--elixir-root requires a value", file=sys.stderr)
+                    return 2
                 elixir_root = Path(rest[i + 1])
                 i += 2
             else:
@@ -174,8 +191,8 @@ def main(argv: Sequence[str]) -> int:
             skip_tag_files=tuple(elixir_data.get("skip_tag_files", [])),
         )
         violations_strs = elixir_skip_violations(elixir_root, policy)
-        for v in violations_strs:
-            print(v)
+        for violation in violations_strs:
+            print(violation)
         return 1 if violations_strs else 0
 
     print(f"unknown subcommand: {subcommand}", file=sys.stderr)

@@ -39,7 +39,7 @@ jobs:
           check-latest: true
 
       - name: Install CI tooling
-        run: pip install --constraint ci/constraints.txt pytest pyyaml ruff mypy
+        run: pip install --constraint ci/constraints.txt pytest pyyaml ruff mypy types-PyYAML
 
       - name: Lint CI scripts
         run: ruff check ci
@@ -80,7 +80,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: erlef/setup-beam@988e02bfe678367a02564f65ca2e37726dc0268f # v1
+      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1
         with:
           elixir-version: ${{ needs.support.outputs.beam-primary-elixir }}
           otp-version: ${{ needs.support.outputs.beam-primary-otp }}
@@ -119,7 +119,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: erlef/setup-beam@988e02bfe678367a02564f65ca2e37726dc0268f # v1
+      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1
         with:
           elixir-version: ${{ matrix.elixir }}
           otp-version: ${{ matrix.otp }}
@@ -247,7 +247,7 @@ jobs:
         run: |
           echo "## Node compat" >> "$GITHUB_STEP_SUMMARY"
           echo "- Role: ${{ matrix.role }}" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Node: ${{ matrix.setup_version }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Node: $(node --version)" >> "$GITHUB_STEP_SUMMARY"
 
   js-static:
     runs-on: ubuntu-latest
@@ -276,6 +276,7 @@ jobs:
       - name: Record environment
         run: |
           echo "## JS static analysis" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Node: $(node --version)" >> "$GITHUB_STEP_SUMMARY"
           echo "- lint and typecheck passed" >> "$GITHUB_STEP_SUMMARY"
 
   js-browser:
@@ -307,6 +308,7 @@ jobs:
       - name: Record environment
         run: |
           echo "## JS browser tests" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Node: $(node --version)" >> "$GITHUB_STEP_SUMMARY"
           echo "- Playwright chromium tests passed" >> "$GITHUB_STEP_SUMMARY"
 
   perf:
@@ -327,7 +329,7 @@ jobs:
           node-version: "24.x"
           check-latest: true
 
-      - run: pip install --constraint ci/constraints.txt tox
+      - run: pip install --constraint ../ci/constraints.txt tox
         working-directory: python
 
       - run: tox -e performance
@@ -361,7 +363,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: erlef/setup-beam@988e02bfe678367a02564f65ca2e37726dc0268f # v1
+      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1
         with:
           elixir-version: ${{ needs.support.outputs.beam-primary-elixir }}
           otp-version: ${{ needs.support.outputs.beam-primary-otp }}
@@ -385,13 +387,16 @@ jobs:
         env:
           NEEDS: ${{ toJSON(needs) }}
         run: |
-          echo "$NEEDS" | python3 -c "
-          import json, sys
-          needs = json.load(sys.stdin)
+          python3 - <<'PY'
+          import json
+          import os
+          import sys
+
+          needs = json.loads(os.environ["NEEDS"])
           failed = [name for name, info in needs.items() if info['result'] != 'success']
           if failed:
               for name in failed:
-                  print(f'FAILED: {name} -> {needs[name][\"result\"]}')
+                  print(f'FAILED: {name} -> {needs[name]["result"]}')
               sys.exit(1)
           print('All required jobs succeeded.')
-          "
+          PY
