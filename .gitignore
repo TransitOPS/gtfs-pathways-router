@@ -11,3 +11,5 @@ erl_crash.dump
 .elixir_ls/
 .DS_Store
 .specs
+ci/.artifacts/
+__pycache__/

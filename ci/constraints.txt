@@ -1,0 +1,12 @@
+# Pins direct CI tooling only; transitive dependencies float.
+# ci/constraints-latest.txt is the deliberate unpinned counterpart
+# used by the scheduled compatibility-watch workflow.
+tox==4.58.0
+pytest==9.1.1
+hypothesis==6.163.0
+build==1.5.0
+twine==7.0.0
+mypy==2.3.0
+ruff==0.16.0
+pyyaml==6.0.3
+types-PyYAML==6.0.12.20260724

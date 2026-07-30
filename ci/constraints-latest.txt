@@ -1,0 +1,4 @@
+# Deliberate unpinned counterpart to ci/constraints.txt.
+# Used by the scheduled compatibility-watch workflow to test
+# against the newest compatible tooling releases.
+# This file contains no requirement lines.

@@ -70,6 +70,64 @@ Language-specific installation and usage:
 - `python/README.md`: Python package, zero runtime dependencies, Python 3.11+.
 - `javascript/README.md`: JavaScript/ESM package for Node 22+ and browsers.
 
+## Supported runtimes
+
+The machine-readable authority for what this repository tests is
+[`ci/support-matrix.json`](ci/support-matrix.json). Every CI matrix is generated
+from that file; the tables below restate it for humans.
+
+### Tested matrix
+
+| Language | Runtime | Role |
+| --- | --- | --- |
+| Elixir | 1.19.5 / OTP 26.2.5.21 | oldest supported minor, lowest OTP |
+| Elixir | 1.19.5 / OTP 28.5.0.4 | oldest supported minor, highest OTP |
+| Elixir | 1.20.2 / OTP 27.3.4.15 | newest supported minor, lowest OTP |
+| Elixir | 1.20.2 / OTP 29.0.4 | **primary** — newest minor, highest OTP |
+| Python | 3.11 | quality target (lint, mypy, packaging) |
+| Python | 3.12 | behavior only |
+| Python | 3.13 | behavior only |
+| Python | 3.14 | behavior only |
+| Node | 22.13.0 (floor) | exact floor |
+| Node | 22.x (latest) | latest patch on major 22 |
+| Node | 24.0.0 (floor) | exact floor |
+| Node | 24.x (latest) | latest patch on major 24 |
+| Node | 26.0.0 (floor) | exact floor |
+| Node | 26.x (latest) | latest patch on major 26 |
+
+### Elixir/OTP policy
+
+`elixir/mix.exs` declares `elixir: "~> 1.19"`, which admits every stable 1.x
+minor from 1.19 onward. Mix has no field for an OTP requirement, so this section
+and the manifest are the OTP declaration: for each supported Elixir minor, CI
+tests the lowest and highest OTP major that minor supports, pinned to exact
+patch versions. The upstream compatibility listing at
+<https://elixir-lang.org/docs.html> is the source; `beam.provenance` in the
+manifest records the resolution date.
+
+### Python policy
+
+`requires-python = ">=3.11"` carries no upper bound. Supported means tested:
+a Python minor is supported when it appears in the manifest and has a matching
+`ci-py*` tox environment. Newer minors are untested until listed.
+
+### Presubmit/release boundary
+
+CI runs hermetic suites only. The following are release-only and never gate a
+pull request:
+
+- External SEPTA data downloads and verification
+- Real-JVM capture against the pinned OTP JAR
+- Generated differential runs (random feeds through a real OTP build)
+- `npm run release:check` (requires six-runtime evidence and a prepared SEPTA case)
+
+### Dependency metadata
+
+Elixir and JavaScript have deterministic lockfiles (`mix.lock`,
+`package-lock.json`). Python CI tooling is pinned by `ci/constraints.txt`,
+which pins direct dependencies only; transitive dependencies float because a
+full transitive lock cannot remain installable across CPython 3.11–3.14.
+
 ---
 
 ## Standing on OTP's shoulders

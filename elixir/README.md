@@ -22,6 +22,21 @@ end
 
 Documentation is available at <https://hexdocs.pm/pathways_router>.
 
+## Supported Elixir and OTP versions
+
+This package requires Elixir `~> 1.19`. Mix has no field for an OTP requirement,
+so the supported OTP range is declared in the repository's
+[`ci/support-matrix.json`](../ci/support-matrix.json):
+
+| Elixir | OTP range tested |
+| --- | --- |
+| 1.19.x | 26 through 28 |
+| 1.20.x | 27 through 29 |
+
+CI tests each minor on its lowest and highest supported OTP major. The upstream
+compatibility listing at <https://elixir-lang.org/docs.html> is the source of
+truth for which OTP majors each Elixir minor supports.
+
 ## Routing
 
 Load the three GTFS Pathways tables once, build the graph, and plan between any

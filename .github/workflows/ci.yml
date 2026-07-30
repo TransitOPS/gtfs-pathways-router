@@ -1,0 +1,404 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: true
+
+jobs:
+  support:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      beam-compat-matrix: ${{ steps.matrix.outputs.beam-compat-matrix }}
+      beam-primary-elixir: ${{ steps.matrix.outputs.beam-primary-elixir }}
+      beam-primary-otp: ${{ steps.matrix.outputs.beam-primary-otp }}
+      beam-primary-role: ${{ steps.matrix.outputs.beam-primary-role }}
+      python-matrix: ${{ steps.matrix.outputs.python-matrix }}
+      python-quality-version: ${{ steps.matrix.outputs.python-quality-version }}
+      node-matrix: ${{ steps.matrix.outputs.node-matrix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version: "24.x"
+          check-latest: true
+
+      - name: Install CI tooling
+        run: pip install --constraint ci/constraints.txt pytest pyyaml ruff mypy types-PyYAML
+
+      - name: Lint CI scripts
+        run: ruff check ci
+
+      - name: Type-check CI scripts
+        run: mypy --strict ci
+
+      - name: Run CI test suite
+        run: python -m pytest ci/tests -q
+
+      - name: Validate support manifest
+        run: python ci/support_matrix.py check
+
+      - name: Enforce Elixir skip policy
+        run: python ci/check_skips.py elixir --allowlist ci/expected-skips.json --elixir-root elixir
+
+      - name: Emit matrices
+        id: matrix
+        run: python ci/support_matrix.py emit --output "$GITHUB_OUTPUT"
+
+      - name: Record environment
+        run: |
+          echo "## Support job environment" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Python: $(python --version)" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Node: $(node --version)" >> "$GITHUB_STEP_SUMMARY"
+
+  beam-primary:
+    needs: support
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      MIX_ENV: test
+    defaults:
+      run:
+        working-directory: elixir
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1
+        with:
+          elixir-version: ${{ needs.support.outputs.beam-primary-elixir }}
+          otp-version: ${{ needs.support.outputs.beam-primary-otp }}
+
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            elixir/deps
+            elixir/priv/plts
+          key: ${{ runner.os }}-otp-${{ needs.support.outputs.beam-primary-otp }}-elixir-${{ needs.support.outputs.beam-primary-elixir }}-${{ hashFiles('elixir/mix.lock') }}
+
+      - run: mix deps.get
+
+      - run: mix check
+
+      - name: Record environment
+        run: |
+          echo "## BEAM primary" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Elixir: ${{ needs.support.outputs.beam-primary-elixir }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- OTP: ${{ needs.support.outputs.beam-primary-otp }}" >> "$GITHUB_STEP_SUMMARY"
+
+  beam-compat:
+    needs: support
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      MIX_ENV: test
+    defaults:
+      run:
+        working-directory: elixir
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.support.outputs.beam-compat-matrix) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1
+        with:
+          elixir-version: ${{ matrix.elixir }}
+          otp-version: ${{ matrix.otp }}
+
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            elixir/deps
+            elixir/priv/plts
+          key: ${{ runner.os }}-otp-${{ matrix.otp }}-elixir-${{ matrix.elixir }}-${{ hashFiles('elixir/mix.lock') }}
+
+      - run: mix deps.get
+
+      - run: mix compile --warnings-as-errors
+
+      - run: mix test
+
+      - name: Record environment
+        run: |
+          echo "## BEAM compat" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Elixir: ${{ matrix.elixir }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- OTP: ${{ matrix.otp }}" >> "$GITHUB_STEP_SUMMARY"
+
+  python-compat:
+    needs: support
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: python
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.support.outputs.python-matrix) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: ${{ matrix.version }}
+          cache: pip
+          cache-dependency-path: ci/constraints.txt
+
+      - run: pip install --constraint ../ci/constraints.txt tox
+
+      - run: mkdir -p .artifacts
+
+      - run: tox -e ${{ matrix.tox_env }}
+
+      - run: python ../ci/check_skips.py junit --allowlist ../ci/expected-skips.json --report .artifacts/junit-${{ matrix.tox_env }}.xml
+
+      - name: Record environment
+        run: |
+          echo "## Python compat" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Python: ${{ matrix.version }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- tox env: ${{ matrix.tox_env }}" >> "$GITHUB_STEP_SUMMARY"
+
+  python-quality:
+    needs: support
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: python
+    env:
+      PIP_CONSTRAINT: "${{ github.workspace }}/ci/constraints.txt"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: ${{ needs.support.outputs.python-quality-version }}
+          cache: pip
+          cache-dependency-path: ci/constraints.txt
+
+      - run: pip install --constraint ../ci/constraints.txt tox
+
+      - run: tox -e lint,type,package
+
+      - name: Record environment
+        run: |
+          echo "## Python quality" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Python: ${{ needs.support.outputs.python-quality-version }}" >> "$GITHUB_STEP_SUMMARY"
+
+  node-compat:
+    needs: support
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: javascript
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.support.outputs.node-matrix) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version: ${{ matrix.setup_version }}
+          check-latest: ${{ matrix.check_latest }}
+          cache: npm
+          cache-dependency-path: javascript/package-lock.json
+
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+
+      - run: npm ci
+
+      - run: npm run build:types
+
+      - run: mkdir -p .artifacts
+
+      - run: npm run test:ci
+        env:
+          PATHWAYS_ROUTER_SHARED_MODE: repository
+
+      - run: python ../ci/check_skips.py junit --allowlist ../ci/expected-skips.json --report .artifacts/junit-node.xml
+
+      - name: Record environment
+        run: |
+          echo "## Node compat" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Role: ${{ matrix.role }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Node: $(node --version)" >> "$GITHUB_STEP_SUMMARY"
+
+  js-static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: javascript
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version: "24.x"
+          check-latest: true
+          cache: npm
+          cache-dependency-path: javascript/package-lock.json
+
+      - run: npm ci
+
+      - run: npm run lint
+
+      - run: npm run typecheck
+
+      - name: Record environment
+        run: |
+          echo "## JS static analysis" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Node: $(node --version)" >> "$GITHUB_STEP_SUMMARY"
+          echo "- lint and typecheck passed" >> "$GITHUB_STEP_SUMMARY"
+
+  js-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: javascript
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version: "24.x"
+          check-latest: true
+          cache: npm
+          cache-dependency-path: javascript/package-lock.json
+
+      - run: npm ci
+
+      - run: npx playwright install --with-deps chromium
+
+      - run: npm run test:browser
+        env:
+          PATHWAYS_ROUTER_SHARED_MODE: repository
+
+      - name: Record environment
+        run: |
+          echo "## JS browser tests" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Node: $(node --version)" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Playwright chromium tests passed" >> "$GITHUB_STEP_SUMMARY"
+
+  perf:
+    needs: support
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: ${{ needs.support.outputs.python-quality-version }}
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version: "24.x"
+          check-latest: true
+
+      - run: pip install --constraint ../ci/constraints.txt tox
+        working-directory: python
+
+      - run: tox -e performance
+        working-directory: python
+        env:
+          PIP_CONSTRAINT: ${{ github.workspace }}/ci/constraints.txt
+
+      - run: npm ci
+        working-directory: javascript
+
+      - run: npm run test:perf
+        working-directory: javascript
+
+      - name: Record environment
+        run: |
+          echo "## Performance (blocking)" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Python and Node performance tests passed" >> "$GITHUB_STEP_SUMMARY"
+
+  beam-perf-advisory:
+    needs: support
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    continue-on-error: true
+    env:
+      MIX_ENV: test
+    defaults:
+      run:
+        working-directory: elixir
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1
+        with:
+          elixir-version: ${{ needs.support.outputs.beam-primary-elixir }}
+          otp-version: ${{ needs.support.outputs.beam-primary-otp }}
+
+      - run: mix deps.get
+
+      - run: mix test test/pathways_router/performance_test.exs --include performance
+
+      - name: Record environment
+        run: |
+          echo "## BEAM performance (advisory)" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Timings recorded" >> "$GITHUB_STEP_SUMMARY"
+
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: always()
+    needs: [support, beam-primary, beam-compat, python-compat, python-quality, node-compat, js-static, js-browser, perf]
+    steps:
+      - name: Verify every required job succeeded
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import sys
+
+          needs = json.loads(os.environ["NEEDS"])
+          failed = [name for name, info in needs.items() if info['result'] != 'success']
+          if failed:
+              for name in failed:
+                  print(f'FAILED: {name} -> {needs[name]["result"]}')
+              sys.exit(1)
+          print('All required jobs succeeded.')
+          PY

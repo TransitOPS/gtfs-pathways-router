@@ -2,4 +2,5 @@ node_modules/
 /types/
 /test-results/
 /playwright-report/
+.artifacts/
 *.tgz

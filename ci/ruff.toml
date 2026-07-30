@@ -1,0 +1,5 @@
+# The scripts in ci/ run on CPython 3.13 in the support job. Declaring the
+# target version here is not cosmetic: with no config Ruff falls back to its
+# default target and classifies 3.11+ stdlib modules such as tomllib as
+# third-party imports.
+target-version = "py313"

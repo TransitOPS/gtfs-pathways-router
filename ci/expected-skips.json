@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "junit": [
+    {
+      "id": "septa-olney-opt-in",
+      "name_pattern": "*",
+      "message_pattern": "*PATHWAYS_ROUTER_SEPTA_OLNEY_CASE_DIR*",
+      "reason": "prepared SEPTA Olney case is release-only external data; skipped in both pytest and node --test"
+    },
+    {
+      "id": "python-standalone-parity-sentinel",
+      "name_pattern": "tests.corpus.test_cases::test_standalone_parity_is_unavailable",
+      "message_pattern": "standalone collection sentinel",
+      "reason": "permanent marker that represents standalone parity as one honest skip"
+    }
+  ],
+  "elixir": {
+    "excluded_tags": ["external", "jvm", "performance"],
+    "skip_tag_files": ["test/corpus_test.exs"]
+  }
+}

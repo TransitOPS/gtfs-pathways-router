@@ -1,8 +1,9 @@
 defmodule PathwaysRouter.Dev.Differential.OrderingABTest do
   use ExUnit.Case, async: true
 
-  alias PathwaysRouter.Dev.Differential.OrderingAB
+  alias Mix.Tasks.Pathways.OrderingAb
   alias PathwaysRouter.Dev.Differential.Generator
+  alias PathwaysRouter.Dev.Differential.OrderingAB
   alias PathwaysRouter.Ordering
 
   test "new strategy matches the public planner for every sampled query" do
@@ -161,7 +162,7 @@ defmodule PathwaysRouter.Dev.Differential.OrderingABTest do
 
     output =
       ExUnit.CaptureIO.capture_io(fn ->
-        Mix.Tasks.Pathways.OrderingAb.run(["--seed", "1", "--feeds", "1"])
+        OrderingAb.run(["--seed", "1", "--feeds", "1"])
       end)
 
     assert output =~ "Reachable queries:"

@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "beam": {
+    "provenance": {
+      "source": "https://elixir-lang.org/docs.html",
+      "resolved_on": "2026-07-30"
+    },
+    "pairs": [
+      { "role": "1.19-otp-min", "elixir": "1.19.5", "otp": "26.2.5.21", "primary": false },
+      { "role": "1.19-otp-max", "elixir": "1.19.5", "otp": "28.5.0.4", "primary": false },
+      { "role": "1.20-otp-min", "elixir": "1.20.2", "otp": "27.3.4.15", "primary": false },
+      { "role": "1.20-otp-max", "elixir": "1.20.2", "otp": "29.0.4", "primary": true }
+    ]
+  },
+  "python": {
+    "policy": "supported == tested; requires-python has no upper bound and newer minors are untested until listed here",
+    "targets": [
+      { "version": "3.11", "tox_env": "ci-py311", "quality": true },
+      { "version": "3.12", "tox_env": "ci-py312", "quality": false },
+      { "version": "3.13", "tox_env": "ci-py313", "quality": false },
+      { "version": "3.14", "tox_env": "ci-py314", "quality": false }
+    ]
+  },
+  "node": {
+    "roles": [
+      { "role": "22-floor@22.13.0", "major": 22, "floor": "22.13.0", "exact": true, "setup_version": "22.13.0", "check_latest": false },
+      { "role": "22-latest", "major": 22, "floor": "22.13.0", "exact": false, "setup_version": "22.x", "check_latest": true },
+      { "role": "24-floor@24.0.0", "major": 24, "floor": "24.0.0", "exact": true, "setup_version": "24.0.0", "check_latest": false },
+      { "role": "24-latest", "major": 24, "floor": "24.0.0", "exact": false, "setup_version": "24.x", "check_latest": true },
+      { "role": "26-floor@26.0.0", "major": 26, "floor": "26.0.0", "exact": true, "setup_version": "26.0.0", "check_latest": false },
+      { "role": "26-latest", "major": 26, "floor": "26.0.0", "exact": false, "setup_version": "26.x", "check_latest": true }
+    ]
+  }
+}

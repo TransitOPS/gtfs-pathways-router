@@ -1,0 +1,121 @@
+name: Compatibility watch
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  support:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      python-matrix: ${{ steps.matrix.outputs.python-matrix }}
+      node-latest-matrix: ${{ steps.matrix.outputs.node-latest-matrix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+      - name: Emit matrices
+        id: matrix
+        run: python ci/support_matrix.py emit --output "$GITHUB_OUTPUT"
+
+  node-latest:
+    needs: support
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: javascript
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.support.outputs.node-latest-matrix) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version: ${{ matrix.setup_version }}
+          check-latest: true
+          cache: npm
+          cache-dependency-path: javascript/package-lock.json
+      - run: npm ci
+      - run: mkdir -p .artifacts
+      - run: npm run test:ci
+        env:
+          PATHWAYS_ROUTER_SHARED_MODE: repository
+
+  python-latest-tools:
+    needs: support
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: python
+    env:
+      PATHWAYS_ROUTER_CONSTRAINTS: ci/constraints-latest.txt
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.support.outputs.python-matrix) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: ${{ matrix.version }}
+          cache: pip
+          cache-dependency-path: ci/constraints-latest.txt
+      - run: pip install tox
+      - run: mkdir -p .artifacts
+      - run: tox -e ${{ matrix.tox_env }}
+
+  beam-latest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      MIX_ENV: test
+    defaults:
+      run:
+        working-directory: elixir
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1
+        with:
+          elixir-version: "latest"
+          otp-version: "latest"
+      - run: mix deps.get
+      - run: mix compile --warnings-as-errors
+      - run: mix test
+
+  report-failure:
+    needs: [support, node-latest, python-latest-tools, beam-latest]
+    if: failure()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Open or update tracking issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Compatibility watch failed"
+          existing="$(gh issue list --repo "$REPO" --state open --search "in:title \"$title\"" --json number --jq '.[0].number')"
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --repo "$REPO" --body "Still failing: $RUN_URL"
+          else
+            gh issue create --repo "$REPO" --title "$title" --body "The scheduled compatibility-watch workflow failed. Run: $RUN_URL"
+          fi
