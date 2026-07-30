@@ -235,6 +235,8 @@ jobs:
 
       - run: npm ci
 
+      - run: npm run build:types
+
       - run: mkdir -p .artifacts
 
       - run: npm run test:ci
